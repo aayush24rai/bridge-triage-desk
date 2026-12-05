@@ -465,6 +465,7 @@ function renderDetail() {
     ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
     <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    ${typeof Timeline !== 'undefined' ? Timeline.html(b) : ''}
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 

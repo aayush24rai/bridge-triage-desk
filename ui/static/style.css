@@ -331,3 +331,30 @@ button.sec:hover{background:#f3f5f8}
 .rfp-row.rfp-new{outline:2px solid #0b3d6e;background:#e7f0fb}
 
 .bcc-chip.need.guess{background:#fef3c7;border-color:#f5c453;color:#92400e}
+
+/* Expected timeline (ui/static/timeline.js) */
+.timeline{margin:12px 0 4px;padding:10px 12px 8px;border:1px solid var(--line);border-radius:8px;background:#f7f9fc}
+.timeline h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:700}
+.tl-steps{list-style:none;margin:0;padding:0}
+.tl-step{display:flex;gap:10px;align-items:flex-start;position:relative;padding:0 0 10px}
+.tl-step:last-child{padding-bottom:0}
+.tl-rail{position:relative;flex:0 0 12px;width:12px;align-self:stretch}
+.tl-dot{position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #8aa0b5;box-sizing:border-box;z-index:1}
+.tl-rail::after{content:'';position:absolute;left:50%;top:14px;bottom:-10px;width:2px;margin-left:-1px;background:#d4dde6}
+.tl-step:last-child .tl-rail::after{display:none}
+.tl-step.is-now .tl-dot{border-color:var(--brand);background:var(--brand)}
+.tl-step.is-done .tl-dot{border-color:var(--ok);background:var(--ok)}
+.tl-main{flex:1;min-width:0}
+.tl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tl-title{font-weight:650;font-size:13.5px;line-height:1.3}
+.tl-when{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px;font-size:12.5px;color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
+.tl-assumed{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#8a5a12;background:#fef3c7;border-radius:99px;padding:1px 6px;white-space:nowrap}
+.tl-note{font-size:11.5px;color:var(--mute);margin-top:1px}
+.tl-foot{margin:8px 0 0;font-size:11px;color:var(--mute);line-height:1.35}
+@media (max-width:800px){
+  .timeline{padding:10px 10px 8px}
+  .tl-title{font-size:13px}
+  .tl-top{flex-direction:column;align-items:flex-start;gap:2px}
+  .tl-when{white-space:normal;font-size:12px;justify-content:flex-start;text-align:left}
+  .timeline .info-tip{width:28px;height:28px;min-width:28px;min-height:28px}
+}
