@@ -1,0 +1,194 @@
+"""Bridge Triage Desk UI server. Run from the repo root or anywhere:
+
+    python ui/server/app.py            # http://localhost:8787
+
+Reads engine/output/bridges.json (B1/B2's file) if it exists, else ui/sample/bridges.sample.json
+(the page then shows a SAMPLE DATA banner). Approve / Edit / Reject go through engine/decision_log.py,
+the same writer the Excel import uses, into engine/output/decision_log.csv.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+UI = Path(__file__).resolve().parents[1]
+REPO = UI.parent
+sys.path.insert(0, str(REPO / "engine"))
+sys.path.insert(0, str(Path(__file__).parent))
+import bot_hook  # noqa: E402
+import decision_log as dl  # noqa: E402
+import email_draft as drafts  # noqa: E402
+
+SAMPLE = UI / "sample" / "bridges.sample.json"
+GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
+app = FastAPI(title="Bridge Triage Desk")
+_cache = {"key": None, "data": None}
+
+
+def config() -> dict:
+    p = UI / "config.json"
+    c = json.loads(p.read_text()) if p.exists() else {}
+    return {"mode": c.get("mode", "mock"), "webhook_url": c.get("webhook_url", ""), "webhook_key": c.get("webhook_key", "")}
+
+
+def load_bridges() -> dict:
+    """Real file wins; sample is the fallback. Re-read whenever the file changes (B1 re-runs rules.py)."""
+    real = dl.bridges_path()
+    path, source = (real, "engine") if real.exists() else (SAMPLE, "sample")
+    key = (str(path), path.stat().st_mtime_ns)
+    if _cache["key"] != key:
+        raw = json.loads(path.read_text())
+        by_sn = {}
+        for b in raw:
+            b = {k: v for k, v in b.items() if k != "_sample"}
+            b.setdefault("suggested_action", dl.suggested_action(b))
+            by_sn[b["structure_number"]] = b
+        _cache.update(key=key, data={"source": source, "path": str(path.relative_to(REPO)), "by_sn": by_sn})
+    return _cache["data"]
+
+
+@app.get("/api/bridges")
+def api_bridges():
+    d = load_bridges()
+    bridges = list(d["by_sn"].values())
+    bridges.sort(key=lambda b: (GROUPS.index(b["group"]) if b["group"] in GROUPS else 99, b["bdept"]))
+    return {"source": d["source"], "path": d["path"], "count": len(bridges), "bridges": bridges,
+            "latest_decisions": dl.latest_decisions()}
+
+
+@app.get("/api/config")
+def api_config():
+    c = config()
+    return {"mode": c["mode"], "webhook_configured": bool(c["webhook_url"]), "source": load_bridges()["source"],
+            "decision_log": str(dl.log_path().relative_to(REPO)) if dl.log_path().is_relative_to(REPO) else str(dl.log_path())}
+
+
+class DecisionIn(BaseModel):
+    who: str
+    bridge: str  # structure_number
+    decision: str
+    edited: dict | None = None
+    note: str = ""
+    email_draft: dict | None = None  # {to, subject, body} from the panel; saved on Approve/Edit
+
+
+@app.post("/api/decision")
+def api_decision(d: DecisionIn):
+    b = load_bridges()["by_sn"].get(d.bridge)
+    if not b:
+        raise HTTPException(404, f"unknown bridge {d.bridge}")
+    dec = d.decision.strip().capitalize()
+    edited = {k: v for k, v in (d.edited or {}).items() if v not in (None, "")}
+    original = dl.shown_original(b)
+    if dec == "Edit":
+        # keep only fields that really differ from what was shown
+        shown = {**original, "buying_path": b.get("buying_path"), "earliest_start": b.get("earliest_start"), "crew": b.get("crew")}
+        edited = {k: v for k, v in edited.items() if str(v) != str(shown.get(k))}
+        if not edited:
+            raise HTTPException(400, "Edit needs at least one changed field")
+    else:
+        edited = {}
+    if dec == "Reject" and not d.note.strip():
+        raise HTTPException(400, "Reject needs a note (reason)")
+    email_draft = None
+    if dec in ("Approve", "Edit") and d.email_draft:
+        email_draft = {k: (d.email_draft.get(k) or "") for k in ("to", "subject", "body")}
+        if not any(email_draft.values()):
+            email_draft = None
+    try:
+        row = dl.append_decision(d.who, d.bridge, dec, original=original, edited=edited or None, note=d.note,
+                                 source="ui", bdept=b["bdept"], email_draft=email_draft)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if dec == "Approve" and email_draft and drafts.needs_draft(b):
+        drafts.write_approved_draft(b["bdept"], email_draft)
+    return row
+
+
+@app.get("/api/decisions")
+def api_decisions(bridge: str | None = None):
+    rows = dl.read_log()
+    if bridge:
+        rows = [r for r in rows if r["bridge"] == bridge]
+    return {"columns": dl.COLUMNS, "rows": rows}
+
+
+class AskIn(BaseModel):
+    question: str
+    context: dict = {}
+
+
+@app.post("/api/ask")
+def api_ask(a: AskIn):
+    try:
+        return bot_hook.ask(a.question, a.context, config())
+    except bot_hook.BotNotConnected as e:
+        return JSONResponse({"error": str(e)}, status_code=501)
+
+
+
+@app.get("/api/contractors")
+def api_contractors():
+    """Public shortlist (names and addresses only; emails only if the CSV has real ones)."""
+    return {"contractors": drafts.load_contractors(), "to_placeholder": drafts.TO_PLACEHOLDER,
+            "source": "ui/data/contractors.csv"}
+
+
+class DraftPick(BaseModel):
+    selected: list[str] = []
+
+
+@app.post("/api/draft/email/{structure_number}")
+def api_email_draft_custom(structure_number: str, pick: DraftPick):
+    """Rebuild the template using the engineer's shortlist (still no LLM)."""
+    b = load_bridges()["by_sn"].get(structure_number)
+    if not b:
+        raise HTTPException(404, f"unknown bridge {structure_number}")
+    if not drafts.needs_draft(b):
+        return {"show": False, "structure_number": structure_number}
+    by = {c["name"]: c for c in drafts.load_contractors()}
+    selected = [by[n] for n in pick.selected if n in by]
+    return drafts.draft_for(b, selected=selected or None)
+
+
+@app.get("/api/draft/email/{structure_number}")
+def api_email_draft(structure_number: str, reset: bool = False):
+    b = load_bridges()["by_sn"].get(structure_number)
+    if not b:
+        raise HTTPException(404, f"unknown bridge {structure_number}")
+    if not drafts.needs_draft(b):
+        return {"show": False, "structure_number": structure_number}
+    # Prefer a previously approved/edited draft unless the engineer asks to reset the template.
+    if not reset:
+        last = dl.latest_decisions().get(structure_number) or {}
+        raw = last.get("email_draft") or ""
+        if raw:
+            try:
+                saved = json.loads(raw) if isinstance(raw, str) else raw
+            except json.JSONDecodeError:
+                saved = None
+            if isinstance(saved, dict) and (saved.get("subject") or saved.get("body")):
+                base = drafts.draft_for(b)
+                base.update(to=saved.get("to") or "", subject=saved.get("subject") or "",
+                            body=saved.get("body") or "", source="decision_log")
+                return base
+    return drafts.draft_for(b)
+
+
+app.mount("/design", StaticFiles(directory=UI / "design"), name="design")
+app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(UI / "static" / "index.html")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8787")))

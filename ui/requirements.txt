@@ -1,0 +1,3 @@
+fastapi
+uvicorn
+openpyxl   # only for decision_log.import_review_xlsx

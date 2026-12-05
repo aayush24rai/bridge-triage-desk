@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MassDOT Bridge Triage Desk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<header>
+  <h1>MassDOT Bridge Triage Desk</h1><span class="sub">Grok Bot Hackathon · Bridges track</span>
+  <span class="sp"></span>
+  <span class="pill" id="count"></span>
+  <span class="pill" id="modepill"></span>
+  <button class="pill btn" id="who" title="Engineer name used in the decision log">Engineer: (not set)</button>
+</header>
+<div id="sample-banner" hidden>SAMPLE DATA: engine/output/bridges.json was not found, showing ui/sample/bridges.sample.json. Ratings and locations are real, findings are simulated, costs are placeholders.</div>
+<main>
+  <section class="col" id="left">
+    <h2>Bridges <span id="shown"></span></h2>
+    <div class="filters" id="filters"></div>
+    <input id="search" placeholder="Search ID, town, BIN…" autocomplete="off">
+    <div class="scroll" id="list"></div>
+    <div id="drop" title="Inspector bot trigger comes in a later step">PDF intake: coming with the Inspector trigger</div>
+  </section>
+  <section class="col" id="mid">
+    <h2>Bridge map <span id="mapnote"></span></h2>
+    <div id="mapwrap"><div id="map"></div><div class="legend" id="legend"></div></div>
+  </section>
+  <section class="col" id="right">
+    <h2>Review &amp; decision</h2>
+    <div id="detail" class="scroll"><div class="empty">Select a bridge from the list or the map.</div></div>
+    <div id="bar" hidden>
+      <div id="editbox" hidden></div>
+      <textarea id="note" placeholder="Engineer's note (required for Reject)"></textarea>
+      <div class="btns">
+        <button class="ok" id="bApprove">Approve</button>
+        <button id="bEdit">Edit</button>
+        <button class="no" id="bReject">Reject</button>
+      </div>
+      <div id="msg"></div>
+    </div>
+  </section>
+</main>
+<button id="bubble">Grok<br>Bot</button>
+<div id="chat"><div class="ch">Grok Bot <span class="muted" id="ctxline"></span></div><div id="msgs"></div>
+  <form id="cform"><input id="cq" placeholder="Ask about this screen…" autocomplete="off"><button>Send</button></form></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/map.js"></script>
+<script src="/static/app.js"></script>
+</body></html>
