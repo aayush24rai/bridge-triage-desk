@@ -5,6 +5,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/browse.css">
+<link rel="stylesheet" href="/static/focus.css">
 </head><body class="mobile-tab-left">
 <header>
   <h1><span class="title-full">MassDOT Bridge Triage Desk</span><span class="title-short">MassDOT Bridges</span></h1>
@@ -35,6 +37,7 @@
   </div>
 </header>
 <div id="menu-backdrop" hidden></div>
+<div id="focus" hidden></div>
 <div id="howto">
   <div class="howto-steps">
     <div class="howto-step">
@@ -146,5 +149,6 @@
 <script src="/static/upload.js"></script>
 <script src="/static/timeline.js"></script>
 <script src="/static/today.js"></script>
+<script src="/static/focus.js"></script>
 <script>(()=>{const b=document.getElementById("moreBtn"),m=document.getElementById("more-menu");if(!b||!m)return;const set=o=>{m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");};b.addEventListener("click",e=>{e.stopPropagation();set(m.hidden);if(!m.hidden){const f=m.querySelector("a:not([hidden])");if(f)f.focus();}});m.addEventListener("click",()=>set(false));document.addEventListener("click",e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==b)set(false);});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden){set(false);b.focus();}});})();</script>
 </body></html>

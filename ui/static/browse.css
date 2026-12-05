@@ -1,0 +1,40 @@
+/* Calmer three-panel page ("Browse all bridges"). Loaded after style.css; CSS only. */
+body{line-height:1.55}
+header,#howto{border-bottom-color:transparent}
+
+/* Map: quieter tiles so the bridge markers carry the colour */
+#map .leaflet-tile-pane{filter:grayscale(1) contrast(.75) brightness(1.15);opacity:.55}
+
+/* Breathing room */
+.col>h2{padding:var(--s4) var(--s5) var(--s3)}
+.filters{padding:0 var(--s5) var(--s3)}
+#search{margin:var(--s1) var(--s5) var(--s3);border-color:var(--line)}
+.row{padding:var(--s3) var(--s5);gap:var(--s3)}
+.row .t .sub{margin-top:2px}
+#detail{padding:var(--s4) var(--s5) 96px}
+#drop{border-top-color:var(--line);background:transparent}
+
+/* Sentence case for the remaining all-caps labels */
+.why-kicker{text-transform:lowercase}
+.why-kicker::first-letter{text-transform:uppercase}
+#header-tools::before{text-transform:none;letter-spacing:0}
+
+/* List rows: at most one badge (the records-disagree badge is already hidden by style.css) */
+.row-badges>.badge:not(.rec)~.badge:not(.rec){display:none}
+
+/* Do now lists: 3 items per section when the section has a "Show all" button */
+.today-sec:has(.today-more) li:nth-child(n+4){display:none}
+.today-haz h4{background:transparent}
+.today-more{border-top:0;background:transparent;text-align:left;padding:var(--s2) 0;min-height:0}
+.today-done{border:0}
+
+/* Smaller, quieter legend (desktop; the phone legend is a collapsible control) */
+@media (min-width:801px){
+  .legend-box{bottom:38px;font-size:11px;line-height:1.4;padding:4px 8px;border:0;background:rgba(255,255,255,.8)}
+  .legend div{gap:5px}
+  .legend .dot{width:7px;height:7px;border:0}
+}
+@media (max-width:800px){
+  #detail{padding:var(--s4) var(--s4) var(--s4)}
+  .row{padding:var(--s3) var(--s4)}
+}
