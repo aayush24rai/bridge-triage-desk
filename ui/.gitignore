@@ -2,3 +2,6 @@ config.json
 venv/
 __pycache__/
 *.log
+
+# Typed contractor addresses (never commit; do not invent emails)
+data/contractor_emails.local.json

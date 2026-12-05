@@ -63,7 +63,7 @@ async def no_cache_ui(request, call_next):
 def config() -> dict:
     p = UI / "config.json"
     c = json.loads(p.read_text()) if p.exists() else {}
-    return {"mode": c.get("mode", "mock"), "webhook_url": c.get("webhook_url", ""), "webhook_key": c.get("webhook_key", "")}
+    return {"mode": c.get("mode", "mock"), "webhook_url": c.get("webhook_url", ""), "webhook_key": c.get("webhook_key", ""), "to_email": (c.get("to_email") or c.get("engineer_email") or c.get("district_email") or "").strip()}
 
 
 def load_bridges() -> dict:
@@ -348,6 +348,8 @@ def api_config():
     xsrc = "b2" if REVIEW_XLSX.exists() else ("fallback-sample" if src == "sample" else "fallback-engine")
     return {"review_xlsx": True, "review_xlsx_source": xsrc, "mode": c["mode"],
             "webhook_configured": bool(c["webhook_url"]), "source": src,
+            "to_email": drafts.default_to() or c.get("to_email") or "",
+            "to_placeholder": drafts.TO_PLACEHOLDER,
             "decision_log": str(dl.log_path().relative_to(REPO)) if dl.log_path().is_relative_to(REPO) else str(dl.log_path())}
 
 
@@ -357,7 +359,7 @@ class DecisionIn(BaseModel):
     decision: str
     edited: dict | None = None
     note: str = ""
-    email_draft: dict | None = None  # {to, subject, body} from the panel; saved on Approve/Edit
+    email_draft: dict | None = None  # {to, cc, bcc, subject, body} from the panel; saved on Approve/Edit
 
 
 @app.post("/api/decision")
@@ -390,7 +392,7 @@ def api_decision(d: DecisionIn):
         raise HTTPException(400, "Reject needs a note (reason)")
     email_draft = None
     if dec in ("Approve", "Edit") and d.email_draft:
-        email_draft = {k: (d.email_draft.get(k) or "") for k in ("to", "subject", "body")}
+        email_draft = {k: (d.email_draft.get(k) or "") for k in ("to", "cc", "bcc", "subject", "body")}
         if not any(email_draft.values()):
             email_draft = None
     try:
@@ -440,6 +442,25 @@ class DraftPick(BaseModel):
     selected: list[str] = []
 
 
+
+class ContractorEmailIn(BaseModel):
+    name: str
+    email: str
+
+
+@app.post("/api/contractors/email")
+def api_save_contractor_email(body: ContractorEmailIn):
+    """Save a typed firm address to ui/data/contractor_emails.local.json (gitignored). Never invent one."""
+    try:
+        drafts.save_local_email(body.name, body.email)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    cons = drafts.load_contractors()
+    firm = next((c for c in cons if c["name"] == body.name.strip()), None)
+    return {"ok": True, "name": body.name.strip(), "email": firm["email"] if firm else body.email.strip(),
+            "contractors": cons}
+
+
 @app.post("/api/draft/email/{structure_number}")
 def api_email_draft_custom(structure_number: str, pick: DraftPick):
     """Rebuild the template using the engineer's shortlist (still no LLM)."""
@@ -471,7 +492,8 @@ def api_email_draft(structure_number: str, reset: bool = False):
                 saved = None
             if isinstance(saved, dict) and (saved.get("subject") or saved.get("body")):
                 base = drafts.draft_for(b)
-                base.update(to=saved.get("to") or "", subject=saved.get("subject") or "",
+                base.update(to=saved.get("to") or "", cc=saved.get("cc") or "",
+                            bcc=saved.get("bcc") or "", subject=saved.get("subject") or "",
                             body=saved.get("body") or "", source="decision_log")
                 return base
     return drafts.draft_for(b)

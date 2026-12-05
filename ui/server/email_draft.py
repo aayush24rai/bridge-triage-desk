@@ -27,8 +27,66 @@ REPO = UI.parent
 CONTRACTORS_CSV = UI / "data" / "contractors.csv"
 CLERK_DIR = REPO / "engine" / "output" / "clerk_drafts"
 DRAFTS_DIR = REPO / "engine" / "output" / "drafts"
-TO_PLACEHOLDER = "contractor email (from MassDOT prequal list)"
+TO_PLACEHOLDER = "MassDOT district inbox (sender)"
+LOCAL_EMAILS = UI / "data" / "contractor_emails.local.json"
 NOTICE_DAYS = 14
+
+def load_local_emails(path=None) -> dict[str, str]:
+    """Typed addresses saved on this server only. Never invent an address."""
+    p = Path(path or LOCAL_EMAILS)
+    if not p.exists():
+        return {}
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out = {}
+    if not isinstance(raw, dict):
+        return {}
+    for name, email in raw.items():
+        email = (email or "").strip() if isinstance(email, str) else ""
+        if name and email and "@" in email and "placeholder" not in email.lower() and "prequal" not in email.lower():
+            out[str(name)] = email
+    return out
+
+
+def valid_email(email: str) -> bool:
+    email = (email or "").strip()
+    return bool(email and "@" in email and "." in email.split("@")[-1]
+                and "placeholder" not in email.lower() and "prequal" not in email.lower()
+                and " " not in email)
+
+
+def save_local_email(name: str, email: str, path=None) -> dict[str, str]:
+    name = (name or "").strip()
+    email = (email or "").strip()
+    if not name:
+        raise ValueError("firm name is required")
+    if not valid_email(email):
+        raise ValueError("enter a real email address; do not use a placeholder")
+    dest = Path(path or LOCAL_EMAILS)
+    data = load_local_emails(dest)
+    data[name] = email
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def default_to() -> str:
+    """Engineer / district inbox from ui/config.json if someone filled it in; otherwise empty."""
+    cfg = UI / "config.json"
+    if not cfg.exists():
+        return ""
+    try:
+        c = json.loads(cfg.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    for key in ("to_email", "engineer_email", "from_email", "district_email"):
+        v = (c.get(key) or "").strip()
+        if valid_email(v):
+            return v
+    return ""
+
 
 # Prefer firms that bid work near the district (from the 2026 bid tabs / firm locations).
 # Eastern MA (Districts 4 and 6, Greater Boston): Revere bidders and Boston-area offices first.
@@ -76,13 +134,19 @@ def load_contractors(path=None) -> list[dict]:
             # Only keep an address if the CSV actually has one. Never invent.
             if not email or "@" not in email or "placeholder" in email.lower() or "prequal" in email.lower():
                 email = None
+            name = (row.get("name") or "").strip()
             out.append({
-                "name": (row.get("name") or "").strip(),
+                "name": name,
                 "city": (row.get("city") or "").strip(),
                 "state": (row.get("state") or "").strip(),
                 "address": (row.get("address") or "").strip(),
                 "email": email,
             })
+    local = load_local_emails()
+    for c in out:
+        if not c.get("email") and local.get(c["name"]):
+            c["email"] = local[c["name"]]
+            c["email_source"] = "local"
     return [c for c in out if c["name"]]
 
 
@@ -372,6 +436,11 @@ def _body(bridge: dict, kind: str, selected: list[dict], deadline: date) -> str:
     return "\n".join(parts).rstrip() + "\n"
 
 
+def firm_bcc(selected: list[dict]) -> str:
+    """Addresses for Bcc only — never invent, and never put these in To."""
+    return ", ".join(c["email"] for c in selected if c.get("email"))
+
+
 def template_draft(bridge: dict, selected: list[dict] | None = None, today: date | None = None,
                    contractors: list[dict] | None = None) -> dict:
     contractors = contractors if contractors is not None else load_contractors()
@@ -383,7 +452,9 @@ def template_draft(bridge: dict, selected: list[dict] | None = None, today: date
         "show": True,
         "source": "template",
         "kind": kind,
-        "to": _to_value(selected),
+        "to": default_to(),
+        "cc": "",
+        "bcc": firm_bcc(selected),
         "to_placeholder": TO_PLACEHOLDER,
         "subject": _subject(bridge, kind),
         "body": _body(bridge, kind, selected, due),
@@ -407,7 +478,9 @@ def draft_for(bridge: dict, selected: list[dict] | None = None, today: date | No
             "show": True,
             "source": "clerk",
             "kind": _kind(bridge),
-            "to": data.get("to") or "",
+            "to": data.get("to") or default_to(),
+            "cc": data.get("cc") or "",
+            "bcc": data.get("bcc") or firm_bcc(chosen),
             "to_placeholder": TO_PLACEHOLDER,
             "subject": data.get("subject") or "",
             "body": data.get("body") or "",
@@ -422,8 +495,15 @@ def draft_for(bridge: dict, selected: list[dict] | None = None, today: date | No
 def write_approved_draft(bdept: str, email_draft: dict) -> Path:
     DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
     p = DRAFTS_DIR / f"{bdept}_contractor_email.txt"
-    to = (email_draft or {}).get("to") or ""
-    subject = (email_draft or {}).get("subject") or ""
-    body = (email_draft or {}).get("body") or ""
-    p.write_text(f"To: {to}\nSubject: {subject}\n\n{body}".rstrip() + "\n", encoding="utf-8")
+    d = email_draft or {}
+    to = d.get("to") or ""
+    cc = d.get("cc") or ""
+    bcc = d.get("bcc") or ""
+    subject = d.get("subject") or ""
+    body = d.get("body") or ""
+    lines = [f"To: {to}"]
+    if cc: lines.append(f"Cc: {cc}")
+    if bcc: lines.append(f"Bcc: {bcc}")
+    lines += [f"Subject: {subject}", "", body]
+    p.write_text(chr(10).join(lines).rstrip() + chr(10), encoding="utf-8")
     return p

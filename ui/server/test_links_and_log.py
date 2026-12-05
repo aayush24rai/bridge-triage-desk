@@ -258,3 +258,35 @@ def test_rfp_replies_sample_and_add(client, tmp_path, monkeypatch):
     assert (tmp_path / "B-16-129.json").exists()
     # still includes the sample rows
     assert any(x["firm"] == "MIG Corporation" for x in data["replies"])
+
+
+def test_contractor_local_email(tmp_path, monkeypatch):
+    import email_draft as drafts
+    path = tmp_path / "contractor_emails.local.json"
+    monkeypatch.setattr(drafts, "LOCAL_EMAILS", path)
+    assert drafts.load_local_emails() == {}
+    try:
+        drafts.save_local_email("MIG Corporation", "placeholder@example.com")
+        assert False, "placeholder must be rejected"
+    except ValueError:
+        pass
+    data = drafts.save_local_email("MIG Corporation", "mig.quotes@example.com")
+    assert data["MIG Corporation"] == "mig.quotes@example.com"
+    assert path.exists()
+    cons = drafts.load_contractors()
+    mig = next(c for c in cons if c["name"] == "MIG Corporation")
+    assert mig["email"] == "mig.quotes@example.com"
+    # CSV still has no invented emails for others
+    bare = next(c for c in cons if c["name"] == "S&R Corporation")
+    assert not bare.get("email")
+    # write_approved_draft includes cc/bcc
+    out = drafts.write_approved_draft("B-16-129", {
+        "to": "district@example.com", "cc": "assistant@example.com",
+        "bcc": "mig.quotes@example.com", "subject": "Quote request", "body": "Please quote.",
+    })
+    text = out.read_text(encoding="utf-8")
+    assert "To: district@example.com" in text
+    assert "Cc: assistant@example.com" in text
+    assert "Bcc: mig.quotes@example.com" in text
+    # cleanup approved draft in the repo output dir
+    out.unlink(missing_ok=True)

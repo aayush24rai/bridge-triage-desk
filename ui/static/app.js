@@ -419,7 +419,7 @@ function collectEdits() {
   const b = byKey[sel], o = {};
   const v = { group: $('e_group').value, suggested_action: $('e_suggested_action').value.trim(), est_cost: $('e_est_cost').value === '' ? null : Number($('e_est_cost').value) };
   for (const k in v) if (String(v[k] ?? '') !== String(b[k] ?? '')) o[k] = v[k];
-  const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to)) o.email_draft = 'text changed';
+  const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to || d.cc !== window._draft0.cc || d.bcc !== window._draft0.bcc)) o.email_draft = 'text changed';
   return o;
 }
 async function decide(kind) {
@@ -463,9 +463,26 @@ $('cform').onsubmit = async ev => {
 
 
 /* ----- Contractor email draft (deterministic Clerk template; hook in ui/server/email_draft.py) ----- */
+function splitAddrs(s) {
+  return (s || '').split(/[,;]+/).map(x => x.trim()).filter(x => x.includes('@'));
+}
+function firmEmail(name) {
+  const c = (contractors || []).find(x => x.name === name);
+  return (c && c.email) || '';
+}
 function collectEmailDraft() {
   if (!$('em_subject')) return null;
-  return { to: $('em_to').value.trim(), subject: $('em_subject').value.trim(), body: $('em_body').value };
+  const names = selectedFirmNames();
+  const fromFirms = names.map(firmEmail).filter(Boolean);
+  const extra = splitAddrs($('em_bcc') && $('em_bcc').value);
+  const bcc = [...new Set([...fromFirms, ...extra])].join(', ');
+  return {
+    to: $('em_to').value.trim(),
+    cc: ($('em_cc') && $('em_cc').value.trim()) || '',
+    bcc,
+    subject: $('em_subject').value.trim(),
+    body: $('em_body').value,
+  };
 }
 const NF = 'not found';
 const link = (u, t) => u && u !== NF ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : NF;
@@ -495,7 +512,8 @@ async function fillDraft(b) {
 }
 function renderEmailForm(d) {
   const box = $('email-draft'); if (!box) return;
-  window._draft0 = { to: d.to || '', subject: d.subject || '', body: d.body || '' };
+  const toDefault = d.to || (cfg && cfg.to_email) || '';
+  window._draft0 = { to: toDefault, cc: d.cc || '', bcc: d.bcc || '', subject: d.subject || '', body: d.body || '' };
   const selected = new Set(d.selected || []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
@@ -506,11 +524,18 @@ function renderEmailForm(d) {
     : d.source === 'decision_log'
       ? 'Showing the last saved draft. Use “Reset to template” to regenerate from the current shortlist.'
       : 'Deterministic Clerk template (no LLM). The real Clerk / Grok Bot can replace this text later. Nothing is sent until you approve; this page does not send email.';
+  const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
     <div class="firms">${firms}</div>
     <label class="f2">To</label>
-    <input id="em_to" value="${esc(d.to || '')}" placeholder="${esc(d.to_placeholder || 'contractor email (from MassDOT prequal list)')}" autocomplete="off">
+    <input id="em_to" value="${esc(toDefault)}" placeholder="${esc(toPh)}" autocomplete="off">
+    <label class="f2">Cc</label>
+    <input id="em_cc" value="${esc(d.cc || '')}" placeholder="optional" autocomplete="off">
+    <label class="f2">Bcc</label>
+    <div id="em_bcc_chips" class="bcc-chips"></div>
+    <input id="em_bcc" value="" placeholder="additional Bcc addresses (optional)" autocomplete="off">
+    <div class="cite">Bcc keeps firms from seeing each other's names. Checked firms are added here automatically.</div>
     <label class="f2">Subject</label>
     <input id="em_subject" value="${esc(d.subject || '')}">
     <label class="f2">Body</label>
@@ -524,15 +549,47 @@ function renderEmailForm(d) {
   box.querySelectorAll('.firm input').forEach(cb => { cb.onchange = onFirmChange; });
   $('em_copy').onclick = copyEmail;
   $('em_reset').onclick = resetDraft;
-  ['em_to', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
+  ['em_to', 'em_cc', 'em_bcc', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
+  renderBccChips();
   updateMailto();
+}
+function renderBccChips() {
+  const box = $('em_bcc_chips'); if (!box) return;
+  const names = selectedFirmNames();
+  if (!names.length) {
+    box.innerHTML = '<span class="muted">Check firms above to Bcc them.</span>';
+    return;
+  }
+  box.innerHTML = names.map(name => {
+    const em = firmEmail(name);
+    if (em) return `<span class="bcc-chip" data-name="${esc(name)}" title="${esc(em)}">${esc(name)} <span class="muted">${esc(em)}</span></span>`;
+    return `<button type="button" class="bcc-chip need" data-name="${esc(name)}">${esc(name)}: email needed</button>`;
+  }).join('');
+  box.querySelectorAll('.bcc-chip.need').forEach(b => b.onclick = () => addFirmEmail(b.dataset.name));
+}
+async function addFirmEmail(name) {
+  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo):', '') || '').trim();
+  if (!email) return;
+  try {
+    const r = await j('/api/contractors/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email }) });
+    if (r.contractors) contractors = r.contractors.map(c => {
+      const prev = (contractors || []).find(x => x.name === c.name) || {};
+      return Object.assign({}, prev, c);
+    });
+    else {
+      const c = (contractors || []).find(x => x.name === name);
+      if (c) c.email = r.email;
+    }
+    renderBccChips(); updateMailto();
+    $('em_msg').textContent = 'Saved ' + name + ' email on this server only.';
+  } catch (e) { $('em_msg').textContent = e.message; }
 }
 function selectedFirmNames() { return [...document.querySelectorAll('#email-draft .firm input:checked')].map(i => i.dataset.name); }
 async function onFirmChange() {
   if (!sel) return;
   try {
     const d = await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: selectedFirmNames() }) });
-    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need.'; }
+    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; renderBccChips(); updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need. Bcc chips follow the checked firms.'; }
   } catch (e) { $('em_msg').textContent = e.message; }
 }
 async function resetDraft() {
@@ -545,14 +602,23 @@ async function resetDraft() {
 }
 function updateMailto() {
   const a = $('em_mail'); if (!a) return;
-  const addrs = ($('em_to').value || '').split(/[,;]+/).map(s => s.trim()).filter(s => s.includes('@'));
-  a.href = 'mailto:' + addrs.map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent($('em_subject').value || '') + '&body=' + encodeURIComponent($('em_body').value || '');
-  a.title = addrs.length ? 'Opens your mail app with this draft' : 'No email addresses on file (To is a placeholder). Your mail app will open with the subject and body only.';
+  const d = collectEmailDraft() || {};
+  const to = splitAddrs(d.to), cc = splitAddrs(d.cc), bcc = splitAddrs(d.bcc);
+  const q = [];
+  if (cc.length) q.push('cc=' + cc.map(encodeURIComponent).join(','));
+  if (bcc.length) q.push('bcc=' + bcc.map(encodeURIComponent).join(','));
+  q.push('subject=' + encodeURIComponent(d.subject || ''));
+  q.push('body=' + encodeURIComponent(d.body || ''));
+  a.href = 'mailto:' + to.map(encodeURIComponent).join(',') + '?' + q.join('&');
+  const missing = selectedFirmNames().filter(n => !firmEmail(n));
+  a.title = (to.length || cc.length || bcc.length)
+    ? 'Opens your mail app with To, Cc and Bcc filled in'
+    : (missing.length ? 'Some shortlisted firms still need an email address (amber chips). To can be the district inbox.' : 'Add a To address (district inbox) and/or firm emails to Bcc. The subject and body will still be included.');
 }
 async function copyEmail() {
   const d = collectEmailDraft() || {};
-  const text = `To: ${d.to || 'contractor email (from MassDOT prequal list)'}\nSubject: ${d.subject || ''}\n\n${d.body || ''}`;
-  try { await navigator.clipboard.writeText(text); $('em_msg').textContent = 'Copied to clipboard.'; }
+  const text = `To: ${d.to || 'MassDOT district inbox (sender)'}\nCc: ${d.cc || ''}\nBcc: ${d.bcc || ''}\nSubject: ${d.subject || ''}\n\n${d.body || ''}`;
+  try { await navigator.clipboard.writeText(text); $('em_msg').textContent = 'Copied to clipboard (includes Cc and Bcc).'; }
   catch { $('em_msg').textContent = 'Could not copy automatically; select the body and copy it manually.'; }
 }
 
