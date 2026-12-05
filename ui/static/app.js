@@ -207,11 +207,16 @@ window.isSafetyAlert = isSafetyAlert;
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const rat = v => v == null ? '–' : v;
-const engineer = () => localStorage.getItem('triage.engineer') || '';
+const DEFAULT_ENGINEER = 'Demo engineer';
+const engineer = () => {
+  let n = '';
+  try { n = (localStorage.getItem('triage.engineer') || '').trim(); } catch (e) {}
+  return (!n || /^test$/i.test(n)) ? DEFAULT_ENGINEER : n;
+};
 function askEngineer(force) {
   let n = engineer();
-  if (!n || force) { n = (prompt('Engineer name (goes in the decision log "who" column):', n) || '').trim(); if (n) localStorage.setItem('triage.engineer', n); }
-  $('who').textContent = 'Engineer: ' + (engineer() || '(not set)');
+  if (force) { n = (prompt('Engineer name (goes in the decision log "who" column):', n) || '').trim(); if (n) { try { localStorage.setItem('triage.engineer', n); } catch (e) {} } }
+  $('who').textContent = 'Engineer: ' + engineer();
   return engineer();
 }
 
@@ -433,7 +438,12 @@ const pathShort = p => {
 };
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
+const isInspectorSource = src => /(^inspector$|_inspector$|INSPECTOR_BOT|parsed\/inspector|grok-inspector)/i.test(String(src || '').trim());
+const inspectorTag = src => isInspectorSource(src) ? ' <span class="by-inspector" title="This evidence was read from the uploaded report by the Inspector bot">Read by Inspector (Grok Bot)</span>' : '';
 function sourceLink(source, page) {
+  return sourceLinkBase(source, page) + inspectorTag(source);
+}
+function sourceLinkBase(source, page) {
   const m = String(source || '').match(/([A-Za-z0-9][A-Za-z0-9._-]*\.pdf)/i);
   const pageBit = page != null && page !== '' ? ' · p.' + page : (m ? '' : '');
   if (!m) return esc(source || '') + (page != null && page !== '' ? ' · p.' + esc(page) : '');
@@ -1297,7 +1307,8 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
-  $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
+  $('modepill').textContent = 'chat: preview';
+  $('modepill').title = 'The chat bubble is a demo preview. The Inspector, Clerk and Contractor bots are live.';
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   await reloadBridges();
   askEngineer(false);
