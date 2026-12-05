@@ -264,7 +264,7 @@
     const hazHtml = section('Safety hazards', 'today-haz', hazItems, w.openHaz.length, 'View',
       it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'safety')
       + section('Closed: confirm closure', 'today-closed', closedItems, w.closed.length, 'View',
-      it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b).replace(/(^| · )Closed(?= · |$)/, '$1').replace(/^ · | · $/g, ''))}`, 'safety');
+      it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b).split(' · ').filter(x => x && x !== 'Closed').join(' · '))}`, 'safety');
     const actHtml = section('Act now', 'today-actsec', actItems, w.act.length, 'Review & decide',
       it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'act');
     const verHtml = section('Records disagree', 'today-ver', verItems, w.verify.length, 'Check records',
