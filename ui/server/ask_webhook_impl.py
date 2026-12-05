@@ -73,6 +73,14 @@ def ask_via_routine(question: str, context: dict, cfg: dict, not_connected_exc) 
         return {"answer": fast + "\n\n(Answered instantly from the bridge record. Ask anything else for Grok Bot.)",
                 "mock": False, "bot": "bridge record"}
     context = _slim(context)
+    import importlib.util as _u
+    _s = _u.spec_from_file_location("bot_budget", Path(__file__).with_name("bot_budget.py"))
+    _bb = _u.module_from_spec(_s); _s.loader.exec_module(_bb)
+    allowed, _left = _bb.try_spend("chat")
+    if not allowed:
+        return {"answer": "The demo's hourly Grok Bot limit is reached. Common questions (why this group, cost, "
+                          "how we hire, when work starts, what's next) are still answered instantly.",
+                "mock": False, "bot": "limit"}
     url, key = cfg.get("webhook_url", ""), cfg.get("webhook_key", "")
     if not url or not key:
         raise not_connected_exc("webhook_url / webhook_key missing in ui/config.json")

@@ -241,3 +241,6 @@ data/incoming/
 
 # Chat answers from Grok Bot (runtime, never committed)
 engine/output/answers/
+
+# Grok Bot hourly budget log (runtime)
+engine/output/bot_budget.json

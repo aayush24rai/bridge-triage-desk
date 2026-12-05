@@ -27,6 +27,10 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
+import importlib.util as _ilu
+_bs = _ilu.spec_from_file_location("bot_budget", Path(__file__).with_name("bot_budget.py"))
+bot_budget = _ilu.module_from_spec(_bs); _bs.loader.exec_module(bot_budget)
+
 REPO = Path(__file__).resolve().parents[2]
 INCOMING = REPO / "data" / "incoming"
 CONFIG = REPO / "ui" / "config.json"
@@ -94,6 +98,11 @@ async def intake(request: Request):
         _status({**entry, "state": "saved_no_trigger", "note": "inspector_trigger_url not set in ui/config.json"})
         return {"status": "saved", "report_url": report_url,
                 "note": "Saved, but the Inspector trigger isn't configured; send the Inspector this link instead."}
+    allowed, _left = bot_budget.try_spend("intake")
+    if not allowed:
+        _status({**entry, "state": "saved_demo_limit", "note": "hourly Grok Bot limit reached"})
+        return {"status": "saved", "report_url": report_url,
+                "note": "Saved. The demo's hourly Grok Bot limit is reached, so the Inspector wasn't started; try again later."}
     ok, detail = _trigger(url, key, report_url)
     _status({**entry, "state": "sent_to_inspector" if ok else "trigger_failed", "trigger": detail})
     if not ok:
