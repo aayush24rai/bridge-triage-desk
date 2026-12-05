@@ -174,8 +174,8 @@ button.sec:hover{background:#f3f5f8}
 .howto-icon{flex:0 0 auto;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;color:var(--brand);border:1px solid #c9d7e6}
 .howto-step b{display:block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--brand);margin:0 0 1px}
 .howto-step span:not(.howto-icon){display:block;font-size:12px;line-height:1.35;color:#334155}
-.howto-x{flex:0 0 auto;align-self:flex-start;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:20px;line-height:1;cursor:pointer}
-.howto-x:hover,.howto-x:focus{background:rgba(11,61,110,.1);color:var(--ink)}
+.howto-x{flex:0 0 auto;align-self:flex-start;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:6px;background:#eef4fa;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;position:relative;z-index:1}
+.howto-x:hover,.howto-x:focus{background:#e2ebf4;color:var(--ink)}
 #howto-link{background:none;border:0;padding:0;font:inherit;color:#d6e6f8;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 #howto-link:hover{color:#fff}
 #howto-link[hidden]{display:none}
@@ -272,13 +272,13 @@ button.sec:hover{background:#f3f5f8}
   .sheet-table th,.sheet-table td{white-space:nowrap;max-width:none}
   .sheet-toggle,.sheet-actions .btnlink,#sheet-close{min-height:44px}
 
-  #howto{padding:6px 8px 6px 10px;gap:6px;max-height:30vh}
-  .howto-steps{display:flex;grid-template-columns:none;overflow-x:auto;overflow-y:hidden;gap:8px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:2px}
-  .howto-step{flex:0 0 auto;width:min(250px, 78vw);scroll-snap-align:start;background:#fff;border:1px solid #d7e1ec;border-radius:8px;padding:6px 8px}
+  #howto{padding:6px 8px 6px 10px;gap:4px;max-height:30vh;overflow:hidden}
+  .howto-steps{display:flex;grid-template-columns:none;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;gap:8px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:2px}
+  .howto-step{flex:0 0 auto;width:min(240px, 70vw);scroll-snap-align:start;background:#fff;border:1px solid #d7e1ec;border-radius:8px;padding:6px 8px}
   .howto-icon{width:24px;height:24px}
   .howto-step b{font-size:11px}
   .howto-step span:not(.howto-icon){font-size:11.5px}
-  .howto-x{width:32px;height:32px;font-size:22px}
+  .howto-x{width:32px;height:32px;font-size:22px;flex:0 0 32px;background:#eef4fa;box-shadow:-8px 0 8px #eef4fa}
   #header-menu .refs #howto-link{display:flex;color:var(--ink);text-decoration:none}
   #header-menu .refs #howto-link[hidden]{display:none}
   #header-menu .refs #howto-link::before{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'><circle cx='8' cy='8' r='5.5'/><path d='M8 7.2V11M8 5.2h.01'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'><circle cx='8' cy='8' r='5.5'/><path d='M8 7.2V11M8 5.2h.01'/></svg>")}
