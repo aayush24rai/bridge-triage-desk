@@ -13,7 +13,8 @@ engineer, who approves, edits or rejects. Nothing is sent or changed without a p
 1. **The database lags the field.** Real 2025 Ashfield inspection reports rate bridges lower than the
    NBI database record. A-13-024 is "fair" in the database (superstructure 6, March 2023), but its 2025
    report rates the superstructure 4 (poor), with a severe pedestal finding (rated 2, S-A, up to 90% loss
-   of bearing area). Rankings built only on the database are out of date.
+   of bearing area). A-13-014's superstructure went 6 (2021), 5 (2023), 4 (2025, a report not in the event
+   dataset that our Inspector bot read). Rankings built only on the database are out of date.
 2. **Urgent structural findings have nowhere to go.** Many urgent findings need contractor work that
    in-house crews aren't allowed to do (structural steel, bearings, scour, substructure concrete), but the
    work-order system only has maintenance job types. The desk routes them to a contractor request instead
@@ -23,11 +24,11 @@ engineer, who approves, edits or rejects. Nothing is sent or changed without a p
 
 | Group | Bridges |
 |---|---|
-| Act now (engineer review today) | 7 |
+| Act now (engineer review today) | 5 |
 | Needs a contractor | 15 |
-| Records disagree, please check | 5 |
-| Plan | 34 |
-| No action / no report on file | 139 |
+| Records disagree, please check | 8 |
+| Plan | 35 |
+| No action / no report on file | 137 |
 
 "Act now" means an engineer reviews it today. Closing a bridge or changing a rating is always an
 engineer's decision.
@@ -74,14 +75,16 @@ python3 ui/server/app.py                                  # http://localhost:878
 
 **Working**
 - Engine on all 200 bridges; determinism test and 4 test bridges pass (A-13-024, C-20-004, N-14-007, B-16-586)
-- Page live (hosted and local), with approvals written to the decision log
-- Inspector read 5 real reports, including a 2025 Ashfield report not in the event dataset (A-13-014), which flows into the engine
+- Our civil engineer's rules: "database pending update" for out-of-date records, coding checks
+  (e.g. graffiti marked Immediate but rated Minor), recommended 12-month interval, posting sign and re-rating checks
+- Plain-language reasons for every bridge; one shared, append-only decision log
+- Page live (hosted and local), with approvals written to the decision log; Excel export
+- Inspector read 5 real reports, including a 2025 Ashfield report not in the event dataset (A-13-014);
+  bot reports flow into the engine and are treated like real public reports
 - Risk Engineer and Clerk working; Clerk drafts for A-13-024 and C-20-004 appear in the page
 - Bot-to-bot handoffs (Inspector -> Risk Engineer -> Clerk)
 
 **In progress**
-- Rule updates from our civil engineer (database-pending-update group, inspection interval and posting checks)
-- Plain-language reasons; one shared decision log; field-level "flag this value"
 - Accuracy measured against our civil engineer's own reading of the reports: [TO ADD]
 - Cost estimates: most repairs show "no price yet" (no matching bid pay item; prices are never invented)
 
