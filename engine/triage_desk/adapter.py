@@ -30,6 +30,7 @@ from openpyxl.utils import get_column_letter
 from paths import context_out_dir
 from rules import procurement_path, pick_unpriced_path, NO_BID_ITEM, NO_QUANTITY, UNITS_DIFFER
 from triage import nbi_deg, S
+from cost_order import as_number, order_frames
 
 GROUP_MAP = {
     "Act now": "act",
@@ -74,8 +75,9 @@ def context_group(row):
 def write_context_outputs(bg, ac, wo):
     out = context_out_dir()
     out.mkdir(parents=True, exist_ok=True)
+    bg, _, _, _ = order_frames(bg, None)
     bridges = []
-    for _, b in bg.sort_values("structure_number_008").iterrows():
+    for _, b in bg.iterrows():
         sn = b.structure_number_008
         fa = ac[(ac.structure_number_008 == sn) & (ac.level == "finding")]
         costs = pd.to_numeric(fa.est_cost, errors="coerce").dropna()
@@ -138,6 +140,10 @@ def write_context_outputs(bg, ac, wo):
             "est_cost": est,
             "est_cost_low": est_low,
             "est_cost_high": est_high,
+            "cost_now": as_number(b["cost_now"]) if "cost_now" in b.index else None,
+            "cost_if_wait": as_number(b["cost_if_wait"]) if "cost_if_wait" in b.index else None,
+            "cost_of_waiting": as_number(b["cost_of_waiting"]) if "cost_of_waiting" in b.index else None,
+            "priority_score": as_number(b["priority_score"]) if "priority_score" in b.index else None,
             "buying_path": buy,
             "earliest_start": start,
             "crew": crew,
@@ -153,16 +159,16 @@ def write_context_outputs(bg, ac, wo):
     wb.properties.creator = "triage-engine-adapter"
     ws = wb.active
     ws.title = "Review"
-    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Estimated cost (low)", "Estimated cost (high)", "Buying path", "Earliest start", "Decision", "Engineer's note", "Flags", "Sub-label"]
+    cols = ["Bridge ID", "Town", "Group", "Cost now", "Cost if wait", "Cost of waiting", "Why", "Evidence", "Suggested action", "Estimated cost", "Estimated cost (low)", "Estimated cost (high)", "Buying path", "Earliest start", "Decision", "Engineer's note", "Flags", "Sub-label"]
     ws.append(cols)
     for c in ws[1]:
         c.font = Font(bold=True); c.alignment = Alignment(wrap_text=True)
+    # bg is already in group order, then cost of waiting (alphabetical if no costs).
     shown = [x for x in bridges if x["group"] not in ("none", "noreport")]
-    order = {"act": 0, "verify": 1, "contract": 2, "plan": 3}
-    shown.sort(key=lambda x: (order.get(x["group"], 9), x["bdept"]))
     for x in shown:
         ws.append([
             x["bdept"], x["town"], x["group"],
+            x.get("cost_now"), x.get("cost_if_wait"), x.get("cost_of_waiting"),
             x["reasons"][0] if x["reasons"] else "",
             "; ".join(e["text"] for e in x["evidence"]),
             x.get("who_acts") or ("contractor request" if x["contract_needed"] else "crew work order"),
@@ -172,8 +178,9 @@ def write_context_outputs(bg, ac, wo):
     dv = DataValidation(type="list", formula1='"Approve,Edit,Reject"', allow_blank=True)
     ws.add_data_validation(dv)
     if ws.max_row >= 2:
-        dv.add(f"L2:L{ws.max_row}")
-    for i, w in enumerate([14, 16, 12, 70, 40, 28, 14, 14, 14, 36, 14, 14, 30, 70, 34], 1):
+        dec = get_column_letter(cols.index("Decision") + 1)
+        dv.add(f"{dec}2:{dec}{ws.max_row}")
+    for i, w in enumerate([14, 16, 12, 16, 16, 18, 70, 40, 28, 14, 14, 14, 36, 14, 14, 30, 70, 34], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "C2"
     wb.save(out / "review.xlsx")

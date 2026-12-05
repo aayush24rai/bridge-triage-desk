@@ -27,7 +27,7 @@ The page is one screen in three columns, plus a chat bubble in the corner. It is
 
 The list is the work queue. Each row shows the bridge ID, town, the first reason, a `≠` mark when the report and the NBI disagree, and a badge for the latest decision. Group chips (Act now, Needs a contractor, Records disagree, Plan, No action, No report on file) show counts and filter the list. Search matches ID, town, BIN or structure number.
 
-By default the chips for **No action** and **No report on file** are off, so the first view is bridges that need a decision. The engineer can turn those groups back on. The list is sorted by group (act first, then contract, verify, plan, none, noreport) and then by bridge ID, so the most urgent work is at the top.
+By default the chips for **No action** and **No report on file** are off, so the first view is bridges that need a decision. The engineer can turn those groups back on. The list stays in group order (act, then contract, verify, plan, none, noreport). Inside a group it is ordered by cost of waiting (cost if wait minus cost now, the prediction model's midpoint estimates) descending, then cost if wait, then priority score. Bridges with no cost go last in that group by priority score. If the loaded file has no cost for any bridge (the sample file does not), the order inside the group stays alphabetical by bridge ID. **Est. cost** on the card is still the bid price. Cost now, cost if wait, and cost of waiting are planning assumptions and are shown only when the bridge has them.
 
 PDF intake at the bottom of this column is a stub. The Inspector bot will attach here later; it is not wired on this branch.
 

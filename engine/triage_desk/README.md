@@ -42,7 +42,7 @@ python3 engine/triage_desk/triage.py
 
 | Path | Contents |
 |---|---|
-| `engine/triage_desk/out/bridge_groups.csv` | one row per bridge, five named groups |
+| `engine/triage_desk/out/bridge_groups.csv` | one row per bridge, five named groups, cost-of-waiting columns, ordered within each group |
 | `engine/triage_desk/out/actions.csv` | one row per finding (plus a bridge-level row when there is no finding) |
 | `engine/triage_desk/out/proposed_work_orders.csv` | MassDOT-owned crew jobs, same columns as the simulated work orders |
 | `engine/triage_desk/out/triage_workbook.xlsx` | Summary, Actions (dropdown), Bridges |
@@ -61,6 +61,31 @@ python3 engine/triage_desk/analysis/alerts.py
 ## Five groups (precedence, Jack B7)
 
 Act now > Records disagree, please check > Needs a contractor > Plan > No action.
+
+Group assignment is unchanged by the within-group sort below. A bridge stays in the group the rules give it.
+
+## Within-group order (cost of waiting)
+
+Inside a group, the review workbook (`triage_workbook.xlsx` Bridges sheet and Actions sheet, and `engine/output/review.xlsx`) and the triage outputs (`bridge_groups.csv`, `actions.csv`, `bridges.json`) list bridges by the cost of waiting, not by bridge ID.
+
+Cost of waiting = midpoint of `cost_if_wait_lo` / `cost_if_wait_hi` minus midpoint of `cost_now_lo` / `cost_now_hi`. Those ranges and `priority_score` are read from the prediction-model output. The engine does not recompute the model. The dependency is optional: with no cost file, or no usable cost for any bridge in the run, the order stays alphabetical by bridge ID.
+
+First file that exists and has the four cost columns wins:
+
+1. `TRIAGE_RANK_CSV` or `TRIAGE_COST_CSV`, if set
+2. `$PRED_OUT/rank_comparison.csv`, then `$PRED_OUT/priority_inputs.csv`
+3. `engine/prediction_models/out/rank_comparison.csv`, then `priority_inputs.csv`
+
+Within the group:
+
+1. Cost of waiting, descending
+2. Cost if wait (the same midpoint), descending
+3. `priority_score`, descending
+4. Bridge ID, ascending, when the keys above tie
+
+Bridges with either midpoint missing go last in the group, ordered by `priority_score` descending, then bridge ID. `cost_now`, `cost_if_wait`, and `cost_of_waiting` are written on the bridge row (blank when missing). They are planning assumptions from the prediction model, separate from the bid-based `est_cost` on each finding. Finding rows for one bridge stay together, ordered by action id.
+
+`python3 engine/triage_desk/test_cost_order.py` checks the order, the tie-breaks, the missing-cost rule, and the alphabetical fallback. It also checks that reordering the committed `bridge_groups.csv` does not change any bridge's group.
 
 Latest run on the 200 bridges (2026-12-05): Act now 8, Records disagree 5, Needs a contractor 15, Plan 35, No action 137. Default `FAIR_TO_POOR_WITH_NEWER_REPORT = "act_now"` (Jack's written B5). A-13-014, A-13-024 and B-16-117 sit in Act now; flipping the switch to `records_disagree_db_pending` moves those three back to Records disagree (counts 5 / 8 / 15 / 35 / 137).
 

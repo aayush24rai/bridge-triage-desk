@@ -12,6 +12,40 @@ let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = 
 
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+/* Same within-group order as ui/server/bridge_order.py and the triage workbook. */
+const numOrNull = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+function midPair(b, lo, hi) { const a = numOrNull(b[lo]), c = numOrNull(b[hi]); return a == null || c == null ? null : (a + c) / 2; }
+function waitingParts(b) {
+  let now = numOrNull(b.cost_now), wait = numOrNull(b.cost_if_wait), cow = numOrNull(b.cost_of_waiting);
+  if (now == null || wait == null) {
+    const nowM = midPair(b, 'cost_now_lo', 'cost_now_hi'), waitM = midPair(b, 'cost_if_wait_lo', 'cost_if_wait_hi');
+    if (nowM != null && waitM != null) { now = nowM; wait = waitM; cow = wait - now; }
+  }
+  if (cow == null && now != null && wait != null) cow = wait - now;
+  return { has: now != null && wait != null && cow != null, now, wait, cow, ps: numOrNull(b.priority_score) };
+}
+function sortDesk(list, universe) {
+  const use = (universe || list).some(b => waitingParts(b).has);
+  const gi = b => { const i = GROUPS.indexOf(b.group); return i < 0 ? GROUPS.length : i; };
+  const byId = (a, b) => (a.bdept || '').localeCompare(b.bdept || '') || (a.structure_number || '').localeCompare(b.structure_number || '');
+  return list.slice().sort((a, b) => {
+    const dg = gi(a) - gi(b); if (dg) return dg;
+    if (!use) return byId(a, b);
+    const A = waitingParts(a), B = waitingParts(b);
+    if (A.has !== B.has) return A.has ? -1 : 1;
+    if (A.has && A.cow !== B.cow) return B.cow - A.cow;
+    if (A.has && A.wait !== B.wait) return B.wait - A.wait;
+    if (A.ps == null && B.ps != null) return 1;
+    if (A.ps != null && B.ps == null) return -1;
+    if (A.ps != null && B.ps != null && A.ps !== B.ps) return B.ps - A.ps;
+    return byId(a, b);
+  });
+}
+function waitLabel(b) {
+  if (!bridges.some(x => waitingParts(x).has)) return '';
+  const w = waitingParts(b);
+  return w.has ? 'Cost of waiting ' + money(w.cow) : 'no wait cost';
+}
 const rat = v => v == null ? '–' : v;
 const engineer = () => localStorage.getItem('triage.engineer') || '';
 function askEngineer(force) {
@@ -23,7 +57,8 @@ function askEngineer(force) {
 
 function filtered() {
   const s = q.toLowerCase();
-  return bridges.filter(b => active.has(b.group) && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
+  const items = bridges.filter(b => active.has(b.group) && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
+  return sortDesk(items, bridges);
 }
 function renderFilters() {
   const cnt = {}; bridges.forEach(b => cnt[b.group] = (cnt[b.group] || 0) + 1);
@@ -40,7 +75,7 @@ function renderList() {
   $('shown').textContent = `${items.length} shown`;
   $('list').innerHTML = items.map(b => `<div class="row ${b.structure_number === sel ? 'sel' : ''}" data-k="${b.structure_number}">
     <i class="dot" style="background:${GROUP_META[b.group].color}"></i>
-    <div class="t"><b>${esc(b.bdept)}</b> · ${esc(b.town)}<div>${esc((b.reasons || [])[0] || '')}</div></div>
+    <div class="t"><b>${esc(b.bdept)}</b> · ${esc(b.town)}<div>${esc((b.reasons || [])[0] || '')}</div>${waitLabel(b) ? `<div class="wait">${esc(waitLabel(b))}</div>` : ''}</div>
     ${b.records_disagree ? '<span class="badge rec" title="records disagree">≠</span>' : ''}${decBadge(b.structure_number)}</div>`).join('') || '<div class="empty">No bridges match.</div>';
   $('list').querySelectorAll('.row').forEach(r => r.onclick = () => select(r.dataset.k));
   BridgeMap.setVisible(new Set(items.map(b => b.structure_number)));
@@ -111,6 +146,8 @@ function renderDetail() {
   const gm = GROUP_META[b.group], contr = hasContractor(b);
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
   const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
+  const w = waitingParts(b);
+  const assume = w.has ? `<span>Cost now</span><span><b>${money(w.now)}</b></span><span>Cost if wait</span><span><b>${money(w.wait)}</b></span><span>Cost of waiting</span><span><b>${money(w.cow)}</b> <span class="cite">planning assumption, not the bid estimate</span></span>` : '';
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
   const why = (b.reasons || [])[0] ? `${esc(b.reasons[0])} <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener" title="${esc(ruleFor(b.reasons[0], b.group).sec)}">${esc(ruleFor(b.reasons[0], b.group).tag)}</a>` : `<a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(ruleTag(b.group))}</a>`;
   const last = decisions[sel];
@@ -123,7 +160,7 @@ function renderDetail() {
       ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
       ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     <div class="why">${why}</div>
-    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
+    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span>${assume}<span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;

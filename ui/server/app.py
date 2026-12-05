@@ -25,6 +25,7 @@ import decision_log as dl  # noqa: E402
 import email_draft as drafts  # noqa: E402
 import review_xlsx as xlsx  # noqa: E402
 import sources  # noqa: E402
+from bridge_order import sort_bridges  # noqa: E402
 
 SAMPLE = UI / "sample" / "bridges.sample.json"
 GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
@@ -58,8 +59,7 @@ def load_bridges() -> dict:
 @app.get("/api/bridges")
 def api_bridges():
     d = load_bridges()
-    bridges = list(d["by_sn"].values())
-    bridges.sort(key=lambda b: (GROUPS.index(b["group"]) if b["group"] in GROUPS else 99, b["bdept"]))
+    bridges = sort_bridges(list(d["by_sn"].values()), GROUPS)
     return {"source": d["source"], "path": d["path"], "count": len(bridges), "bridges": bridges,
             "latest_decisions": dl.latest_decisions()}
 
@@ -74,8 +74,7 @@ def fallback_review() -> dict:
     d = load_bridges()
     key = _cache["key"]
     if _xlsx_cache["key"] != key:
-        bridges = list(d["by_sn"].values())
-        bridges.sort(key=lambda b: (GROUPS.index(b["group"]) if b["group"] in GROUPS else 99, b["bdept"]))
+        bridges = sort_bridges(list(d["by_sn"].values()), GROUPS)
         _xlsx_cache.update(key=key, source=d["source"],
                            data=xlsx.build_review_xlsx(bridges, data_source=d["source"]))
     return _xlsx_cache

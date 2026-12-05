@@ -323,6 +323,8 @@ def run(out, only=None):
                                 price_item="", price_unit="", low_bid_unit_price=None, price_contract="", est_cost=None, est_cost_low=None, est_cost_high=None, price_note="", procurement_path="",
                                 assigned_crew="", earliest_start="", schedule_reason="", crew_work_type="", est_hours="", who_acts=who, in_hand_wo="", decision=approved.get(f"ACT-{b.BDEPT}-{sn[6:9]}-00", "")))
     bg = pd.DataFrame(bridges); ac = pd.DataFrame(actions)
+    from cost_order import order_frames
+    bg, ac, _cost_src, _cost_used = order_frames(bg, ac)
     bg.to_csv(out / "bridge_groups.csv", index=False); ac.to_csv(out / "actions.csv", index=False)
     # --- proposed work orders, same columns/format as SIMULATED_work_orders.csv ---
     cols = list(wo.columns)
