@@ -1,7 +1,7 @@
 """Build a fallback review.xlsx when B2 has not yet written engine/output/review.xlsx.
 
 Columns match engine/CONTEXT.md section 8 (B2's sheet): Bridge ID, Town, Group, Why,
-Evidence, Suggested action, Estimated cost, Buying path, Earliest start, Decision
+Evidence, Suggested action, Estimated cost, How we can hire, Earliest start, Decision
 (Approve / Edit / Reject dropdown), Engineer's note.
 
 The Decision column is left blank so import_review_xlsx will skip every row until an
@@ -29,7 +29,7 @@ HEADERS = [
     "Evidence",
     "Suggested action",
     "Estimated cost",
-    "Buying path",
+    "How we can hire",
     "Earliest start",
     "Decision",
     "Engineer's note",
@@ -57,7 +57,12 @@ def row_for_bridge(b: dict) -> list:
         " | ".join(x for x in evidence if x),
         b.get("suggested_action") or "",
         b.get("est_cost"),
-        b.get("buying_path") or "",
+        {
+            "unknown": "Unknown until priced",
+            "under_10k_sound_business_practices": "Under $10k: direct purchase",
+            "10k_50k_three_written_quotes": "$10k–$50k: get 3 written quotes",
+            "over_50k_advertised_sealed_bid": "Over $50k: public sealed bid",
+        }.get(b.get("buying_path") or "unknown", b.get("buying_path") or "Unknown until priced"),
         b.get("earliest_start") or "",
         None,
         None,
@@ -183,6 +188,25 @@ def _fill_hex(cell) -> str | None:
     return "#" + rgb.upper()
 
 
+
+PATH_LABELS = {
+    "unknown": "Unknown until priced",
+    "under_10k_sound_business_practices": "Under $10k: direct purchase",
+    "10k_50k_three_written_quotes": "$10k–$50k: get 3 written quotes",
+    "over_50k_advertised_sealed_bid": "Over $50k: public sealed bid",
+}
+
+def _hire_header(h):
+    return "How we can hire" if str(h or "").strip().lower() == "buying path" else h
+
+def _hire_cell(header, value):
+    if str(header or "").strip().lower() in {"buying path", "how we can hire"}:
+        key = str(value or "").strip()
+        if key in PATH_LABELS:
+            return PATH_LABELS[key]
+    return value
+
+
 def preview_workbook(src) -> dict:
     """JSON preview of an xlsx (path or bytes): sheet names, headers, rows, optional fills."""
     book = src if not isinstance(src, (bytes, bytearray)) else BytesIO(src)
@@ -205,6 +229,10 @@ def preview_workbook(src) -> dict:
                 header_fills = row_fills
             else:
                 rows.append({"n": i, "cells": values, "fills": row_fills})
+        headers = [_hire_header(h) for h in headers]
+        for row in rows:
+            row["cells"] = [_hire_cell(headers[i] if i < len(headers) else "", v)
+                            for i, v in enumerate(row.get("cells") or [])]
         sheets.append({
             "name": ws.title,
             "headers": headers,

@@ -3,10 +3,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GROUPS = ['act', 'contract', 'verify', 'plan', 'none', 'noreport'];
 const PATHS = {
-  unknown: 'Unknown (no price yet)',
-  under_10k_sound_business_practices: 'Under $10k: sound business practices',
-  '10k_50k_three_written_quotes': '$10k to $50k: written scope + 3 written quotes',
-  over_50k_advertised_sealed_bid: 'Over $50k: advertised sealed bid (lowest responsible and eligible bidder)',
+  unknown: 'Unknown until priced',
+  under_10k_sound_business_practices: 'Under $10k: direct purchase',
+  '10k_50k_three_written_quotes': '$10k–$50k: get 3 written quotes',
+  over_50k_advertised_sealed_bid: 'Over $50k: public sealed bid',
 };
 let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {}, contractors = [];
 
@@ -347,7 +347,7 @@ function statusLine(row, b) {
   if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
   return `Dismissed by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
 }
-const pathShort = p => ({ unknown: 'unknown', under_10k_sound_business_practices: 'under $10k', '10k_50k_three_written_quotes': '$10k to $50k: 3 written quotes', over_50k_advertised_sealed_bid: 'over $50k: advertised sealed bid' }[p] || p);
+const pathShort = p => PATHS[p] || p || 'Unknown until priced';
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
 function sourceLink(source, page) {
@@ -389,7 +389,7 @@ function renderDetail() {
     <div class="gexplain">${esc(GROUP_EXPLAIN[b.group] || '')}</div>
     ${todayLine}
     ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
-    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
+    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>How we can hire</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
@@ -402,7 +402,7 @@ function renderDetail() {
     <textarea id="note" placeholder="Short note (required if you dismiss)"></textarea>
     <div class="btns">
       <button class="ok" id="bApprove" title="${contr ? 'Agree with the plan and keep the contractor email as the final draft' : 'Agree with this plan'}">${contr ? 'Approve and prepare email' : 'Approve plan'}</button>
-      <button id="bEdit" title="Change the group, action, cost, buying path, start date or crew (or the email) before approving">Change something first</button>
+      <button id="bEdit" title="Change the group, action, cost, how we can hire, start date or crew (or the email) before approving">Change something first</button>
       <button class="no" id="bReject" title="Dismiss this recommendation; a short reason is required">Not right, dismiss</button>
     </div>
     <div id="msg" class="${last ? 'good' : ''}">${esc(statusLine(last, b))}</div>`;
@@ -413,7 +413,7 @@ function renderDetail() {
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
       <span>Estimated cost</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>Buying path</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
+      <span>How we can hire</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
       <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
       <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
@@ -771,10 +771,10 @@ function profileHtml(c, opts) {
     <div><b>MassDOT prequalification:</b> ${link(p.prequalification_url, 'program info')} <span class="cite">(no public per-firm status; request the unofficial list)</span></div></div></details>`;
 }
 const KIND_LABEL = {
-  quote_under_10k: 'Under $10k: quote request to one contractor',
-  rfq_10k_50k: '$10k to $50k: RFQ for a written quote against the written scope (3 firms)',
-  ifb_over_50k: 'Over $50k: Invitation for Bids notice + courtesy email (not a direct solicitation)',
-  quote_unknown_cost: 'Cost tier unknown: request a site visit and a quote',
+  quote_under_10k: 'Under $10k: direct purchase — quote request to one contractor',
+  rfq_10k_50k: '$10k–$50k: get 3 written quotes',
+  ifb_over_50k: 'Over $50k: public sealed bid (courtesy notice; not a direct solicitation)',
+  quote_unknown_cost: 'Unknown until priced: request a site visit and a quote',
 };
 async function fillDraft(b) {
   const box = $('email-draft'); if (!box) return;
