@@ -9,7 +9,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # engine/ (shared decision_log.py)
 from rules import (TODAY, ASSUMPTIONS, JACK, classify_work, price_rule, UNIT_EQ, procurement_path, MAIN_RATINGS, FLOOD_EVENTS,
-                   FAIR_TO_POOR_WITH_NEWER_REPORT, SUB_LABEL_DB_PENDING, SEVERE_SEVERITIES, NARRATIVE_PHRASES)
+                   FAIR_TO_POOR_WITH_NEWER_REPORT, SUB_LABEL_DB_PENDING, SEVERE_SEVERITIES, NARRATIVE_PHRASES,
+                   qty_factors, estimate_sentence, money, pick_unpriced_path, NO_BID_ITEM, UNITS_DIFFER, NO_QUANTITY,
+                   CONCRETE_PATCH_DEPTH_IN, STEEL_LB_PER_LOCATION, STEEL_LB_PER_FT)
 from paths import raw_dir, parsed_dir, out_dir, decision_log_path
 from inspector import merge_inspector_rows, merge_core_conflicts, core_conflicts, inspector_narrative_hits
 
@@ -42,18 +44,55 @@ def load():
 
 def price(uc, comp, element, desc, qty, surface=""):
     items, basis = price_rule(comp, element, desc, surface)
-    none = dict(price_item="no price match", price_unit="", low_bid_unit_price=None, price_contract="", est_cost=None)
-    if not items: return {**none, "price_note": basis}
+    none = dict(price_item="no price match", price_unit="", low_bid_unit_price=None, price_contract="",
+                est_cost=None, est_cost_low=None, est_cost_high=None, unpriced_reason=NO_BID_ITEM)
+    if not items:
+        return {**none, "price_note": basis}
     cand = uc[uc.item_description.isin(items)].copy()
-    if cand.empty: return {**none, "price_note": basis + "; item not in DERIVED_unit_costs.csv"}
+    if cand.empty:
+        return {**none, "price_note": basis + "; item not in DERIVED_unit_costs.csv"}
     cand["lb"] = cand.low_bid_unit.astype(float)
     best = cand.sort_values(["lb", "project_id", "item_no"]).iloc[0]
+    head = dict(price_item=f"{best.item_no} {best.item_description}", price_unit=best.unit,
+                low_bid_unit_price=best.lb, price_contract=f"{best.project_id} ({best.source_pdf}, bid {best.bid_open_date})")
     m = re.match(r"([\d,.]+)\s*([A-Z]+)", qty or "")
-    q, qu = (float(m.group(1).replace(",", "")), UNIT_EQ.get(m.group(2), m.group(2))) if m else (None, "")
-    total = round(q * best.lb, 2) if (q is not None and qu == best.unit) else None
-    return dict(price_item=f"{best.item_no} {best.item_description}", price_unit=best.unit, low_bid_unit_price=best.lb,
-                price_contract=f"{best.project_id} ({best.source_pdf}, bid {best.bid_open_date})", est_cost=total,
-                price_note=basis + ("" if total is not None else f" Total not computed: the finding's quantity ({qty or 'none given'}) is not in the bid unit ({best.unit})."))
+    if not m:
+        return {**head, "est_cost": None, "est_cost_low": None, "est_cost_high": None,
+                "unpriced_reason": NO_QUANTITY, "price_note": basis + " " + NO_QUANTITY + "."}
+    q, fu = float(m.group(1).replace(",", "")), m.group(2)
+    fac = qty_factors(fu, best.unit, best.item_description)
+    if fac is None:
+        return {**head, "est_cost": None, "est_cost_low": None, "est_cost_high": None,
+                "unpriced_reason": UNITS_DIFFER,
+                "price_note": basis + f" {UNITS_DIFFER} (finding unit {fu}, bid unit {best.unit})."}
+    mid_f, low_f, high_f, mode, assumption = fac
+    mid = round(q * mid_f * best.lb, 2)
+    low = round(q * low_f * best.lb, 2)
+    high = round(q * high_f * best.lb, 2)
+    return {**head, "est_cost": mid, "est_cost_low": low, "est_cost_high": high, "unpriced_reason": "",
+            "price_note": (basis + " " + estimate_sentence(mid, low, high, mode, assumption)).strip()}
+
+
+def _bridge_cost_reason(findings):
+    """One plain sentence for the Why panel: combined cheapest-fix total and any conversion assumptions."""
+    priced = [a for a in findings if a.get("est_cost") is not None]
+    if not priced:
+        return ""
+    mid = sum(a["est_cost"] for a in priced)
+    low = sum(a.get("est_cost_low") if a.get("est_cost_low") is not None else a["est_cost"] for a in priced)
+    high = sum(a.get("est_cost_high") if a.get("est_cost_high") is not None else a["est_cost"] for a in priced)
+    notes = " ".join(str(a.get("price_note") or "") for a in priced)
+    bits = []
+    if "inch-deep patches" in notes:
+        bits.append(f"{CONCRETE_PATCH_DEPTH_IN}-inch-deep patches")
+    if "pounds of steel per location" in notes:
+        bits.append(f"{STEEL_LB_PER_LOCATION} pounds of steel per location")
+    if "pounds of steel per foot" in notes:
+        bits.append(f"{STEEL_LB_PER_FT} pounds of steel per foot")
+    if bits:
+        assumption = " and ".join(bits) if len(bits) <= 2 else ("; ".join(bits[:-1]) + "; and " + bits[-1])
+        return f"Estimated about {money(mid, approx=True)} (range {money(low, approx=True)}–{money(high, approx=True)}), assuming {assumption}; engineer to confirm."
+    return f"Priced from bid: {money(mid)}."
 
 def nbi_deg(v):
     """NBI lat/long string DDMMSSss / DDDMMSSss -> decimal degrees (unsigned)."""
@@ -152,6 +191,8 @@ def run(out, only=None):
         poor_down = bc[(bc.conflict_type == "overall_condition_differs") & (bc.dataset_value.isin(["G", "F"])) & (bc.report_value == "P")]
         understated = bc[(bc.conflict_type == "report_internal_severity_understated") & (bc.report_file == (r.report_file if r is not None else ""))]
         labels = []
+        if (len(poor_down) or len(rating_diffs)) and r is not None:
+            labels.append("Records disagree: the newest report and the database do not match; the database should be updated.")
         if status == "K": labels.append("The bridge is closed: confirm the closure is secure and move the repair forward.")
         if status == "E": labels.append("A temporary structure is in place, so ratings from the structure it replaced do not decide the group.")
         main_drops = bc[(bc.conflict_type == "rating_differs") & (bc.field != "CHANNEL_COND_061")].assign(m=lambda d: pd.to_numeric(d.magnitude, errors="coerce"))
@@ -203,13 +244,19 @@ def run(out, only=None):
             crew, start, sreason = schedule(crews, district(b), contr, d.component, d.element, d.description, d.urgency, wt)
             aid = f"ACT-{b.BDEPT}-{sn[6:9]}-{n:02d}"
             inh = ",".join(open_wo[(open_wo.STRUCTURE_NUMBER_008 == sn) & (open_wo.WORK_TYPE == wt)].WORK_ORDER_ID.tolist()) if (wt and not contr) else ""
+            if inh:
+                why = f"Work is already in progress ({inh}); this is not a new action. " + why
+                lab = f"Work is already in progress ({inh}); this is not a new action."
+                if lab not in labels:
+                    labels.append(lab)
             actions.append(dict(action_id=aid, bridge=bid, structure_number_008=sn, town=b.TOWN, level="finding", group=g, reason=why,
                                 finding=f"{d.component} / {d.element}: {d.description}", qty=d.qty, severity=d.severity, urgency=d.urgency,
                                 needs_contractor="Y" if contr else "N", contractor_basis=basis, evidence=("Inspector " if S(getattr(d, "source_folder", "")) == "INSPECTOR_BOT" or S(r.parse_method) == "grok-inspector" else "") + f"{d.report_file} p.{d.page} (def {d.def_id})",
-                                **p, procurement_path=procurement_path(p["est_cost"]) if contr else "crew work (no procurement)",
+                                **{k: v for k, v in p.items() if k != "unpriced_reason"}, procurement_path=(procurement_path(p["est_cost_high"], p.get("unpriced_reason") or "") if contr else "crew work (no procurement)"),
                                 assigned_crew=crew, earliest_start=start, schedule_reason=sreason, crew_work_type=wt,
                                 est_hours=float(hours.get(wt, 8.0)) if wt else "", who_acts=who, in_hand_wo=inh, decision=approved.get(aid, "")))
-            flags.append((g, why, f"{d.report_file} p.{d.page}"))
+            if not inh:
+                flags.append((g, why, f"{d.report_file} p.{d.page}"))
         # --- bridge-level rules ---
         temp = status == "E"   # temporary structure: ratings of the replaced structure do not drive the group
         sub_label = ""
@@ -224,7 +271,7 @@ def run(out, only=None):
         if len(poor_down) and not temp and r is not None:
             x = poor_down.iloc[0]; was = COND_WORD.get(x.dataset_value, x.dataset_value)
             evp = f"{x.report_file} p.{x.page or 1} vs DERIVED_bridges BRIDGE_CONDITION={x.dataset_value}"
-            base = f"The newest inspection report (dated {S(r.report_date)}) rates this bridge Poor, but the database still says {was}."
+            base = f"The newest inspection report (dated {S(r.report_date)}) rates this bridge Poor, but the database still says {was} and should be updated."
             if status == "K":
                 flags.append(("Needs a contractor", base + " The bridge is closed, so confirm the closure is secure and move the repair forward.", evp))
             elif FAIR_TO_POOR_WITH_NEWER_REPORT == "act_now":
@@ -259,8 +306,12 @@ def run(out, only=None):
         if status == "K": flags = [(("Needs a contractor" if g == "Act now" else g), w, e) for g, w, e in flags]
         flags.sort(key=lambda f: (RANK[f[0]], f[1]))
         g0 = flags[0][0]
+        cost_reason = _bridge_cost_reason([a for a in actions if a["structure_number_008"] == sn and a.get("level") == "finding"])
+        other = [w for g, w, _ in flags[1:]]
+        if cost_reason:
+            other.append(cost_reason)
         bridges.append(dict(bridge=bid, structure_number_008=sn, town=b.TOWN, cluster=b.CLUSTER, district=b.HIGHWAY_DISTRICT_002, group=g0,
-                            reason=flags[0][1], evidence=flags[0][2], other_flags=" | ".join(f"{w}" for g, w, _ in flags[1:]), sub_label=(sub_label if g0 == "Records disagree, please check" else ""),
+                            reason=flags[0][1], evidence=flags[0][2], other_flags=" | ".join(other), sub_label=(sub_label if g0 == "Records disagree, please check" else ""),
                             source=src, newest_report=S(r.report_id) if r is not None else "", report_date=S(r.report_date) if r is not None else "",
                             ratings_used=f"{rat['deck_058']}/{rat['super_059']}/{rat['sub_060']}/{rat['channel_061']}/{rat['culvert_062']}",
                             db_ratings=f"{b.DECK_COND_058}/{b.SUPERSTRUCTURE_COND_059}/{b.SUBSTRUCTURE_COND_060}/{b.CHANNEL_COND_061}/{b.CULVERT_COND_062}",
@@ -269,7 +320,7 @@ def run(out, only=None):
         if not any(a["structure_number_008"] == sn for a in actions):
             actions.append(dict(action_id=f"ACT-{b.BDEPT}-{sn[6:9]}-00", bridge=bid, structure_number_008=sn, town=b.TOWN, level="bridge", group=g0, reason=flags[0][1],
                                 finding="(bridge-level)", qty="", severity="", urgency="", needs_contractor="", contractor_basis="", evidence=flags[0][2],
-                                price_item="", price_unit="", low_bid_unit_price=None, price_contract="", est_cost=None, price_note="", procurement_path="",
+                                price_item="", price_unit="", low_bid_unit_price=None, price_contract="", est_cost=None, est_cost_low=None, est_cost_high=None, price_note="", procurement_path="",
                                 assigned_crew="", earliest_start="", schedule_reason="", crew_work_type="", est_hours="", who_acts=who, in_hand_wo="", decision=approved.get(f"ACT-{b.BDEPT}-{sn[6:9]}-00", "")))
     bg = pd.DataFrame(bridges); ac = pd.DataFrame(actions)
     bg.to_csv(out / "bridge_groups.csv", index=False); ac.to_csv(out / "actions.csv", index=False)

@@ -62,24 +62,24 @@ python3 engine/triage_desk/analysis/alerts.py
 
 Act now > Records disagree, please check > Needs a contractor > Plan > No action.
 
-Latest run on the 200 bridges (2026-12-05): Act now 5, Records disagree 8, Needs a contractor 15, Plan 35, No action 137 (A-13-014 moved from Plan to Records disagree after its 2025 Inspector report was loaded). With the config switch set to `act_now`: Act now 7, Records disagree 5 (the same other groups).
+Latest run on the 200 bridges (2026-12-05): Act now 8, Records disagree 5, Needs a contractor 15, Plan 35, No action 137. Default `FAIR_TO_POOR_WITH_NEWER_REPORT = "act_now"` (Jack's written B5). A-13-014, A-13-024 and B-16-117 sit in Act now; flipping the switch to `records_disagree_db_pending` moves those three back to Records disagree (counts 5 / 8 / 15 / 35 / 137).
 
 ## A-13-024: one config switch, two answers from Jack
 
-Jack's answers conflict. His B5 answer in the data doc puts A-13-024 in **Act now** (Fair in the database, Poor in the newest report). His later answer puts it in the sub-label **"Records disagree: database pending update"**, because the database is outdated rather than wrong. The data doc still shows the B5 answer and Jack has not said which one wins, so this is one named switch in `rules.py`:
+The default follows Jack's written B5 in the data doc: A-13-024 (Fair in the database, Poor in the 2025 report) is **Act now**. Anne asked the team to follow that written answer. A later relayed answer put the same case in the sub-label **"Records disagree: database pending update"**; that is still one named switch in `rules.py`:
 
 ```python
-FAIR_TO_POOR_WITH_NEWER_REPORT = "records_disagree_db_pending"   # default (Jack's latest answer)
-# or "act_now"                                                   # Jack's B5 answer in the data doc
+FAIR_TO_POOR_WITH_NEWER_REPORT = "act_now"                       # default (Jack's written B5)
+# or "records_disagree_db_pending"                               # later relayed answer
 ```
 
-Switching it moves exactly two bridges: A-13-024 and B-16-117 (both Fair in the database, Poor in the newest report). The adapter maps the sub-label to `verify` and writes it as `sub_label` / `group_label` in `bridges.json`.
+Switching it moves three bridges: A-13-024, A-13-014 (Inspector 2025 report) and B-16-117 (all Fair in the database, Poor in the newest report). On Act now the reason still says the newest report is Poor and the database still says Fair and should be updated, and the records-disagree flag, 30-day sign check, re-rating, possible-critical and 12-month recommendation stay on. The adapter maps the pending-update sub-label to `verify` when that switch value is used.
 
 ## Test bridges
 
 | Bridge | Expected | Engine |
 |---|---|---|
-| A-13-024 | Records disagree: database pending update (or Act now with the `act_now` switch) | Records disagree (PASS) |
+| A-13-024 | Act now (or Records disagree: database pending update with the `records_disagree_db_pending` switch) | Act now (PASS) |
 | C-20-004 | Act now | Act now (PASS) |
 | N-14-007 | Records disagree, please check | Records disagree (PASS) |
 | B-16-586 | No action (Jack marked this provisional) | No action (PASS) |
@@ -100,7 +100,16 @@ The engine treats `parse_method=grok-inspector` rows as real inspection reports,
 
 `bots/ingest_inspector.py` (on main) can also upsert into the `*_full` files; the engine does not depend on that step. When both an Inspector row and our own parse cover the same report (same structure number and date), the Inspector row is kept. Evidence uses the source field `Inspector`.
 
-A-13-014's 2025 Inspector report (superstructure 4 vs database 5; overall Poor vs Fair) is the first of these: with the default config switch it is **Records disagree: database pending update**, the same Fair-to-Poor treatment as A-13-024.
+A-13-014's 2025 Inspector report (superstructure 4 vs database 5; overall Poor vs Fair) is the first of these: with the default config switch it is **Act now**, the same Fair-to-Poor treatment as A-13-024 (reason: newest report is Poor, the database still says Fair and should be updated; records-disagree flag stays on).
+
+## Bid-price unit conversion (placeholder: engineer (Jack) to confirm)
+
+Same-unit matches (guardrail LF=FT, anchor bolt EA) stay "priced from bid". These conversions, in `rules.py` next to `FAIR_TO_POOR_WITH_NEWER_REPORT`, produce labeled estimates:
+
+- Concrete findings in SF vs rapid-hardening concrete (CY, $5,000/CY): `CY = SF × depth_in / 12 / 27`. Mid depth `CONCRETE_PATCH_DEPTH_IN = 3`, range 2–4 in.
+- Steel findings in EA vs structural steel repairs (LB, $50/LB): `STEEL_LB_PER_LOCATION = 100` (range 50–150). LF steel: `STEEL_LB_PER_FT = 20` (range 10–30).
+
+The procurement path ($10k / $50k) uses the high end of the range. Findings with no quantity stay unpriced. `bridges.json` and the review workbook carry `est_cost_low` / `est_cost_high` (or "Estimated cost (low)/(high)") in addition to the existing estimated cost. Work-order CSV columns are unchanged.
 
 ## One decision log
 
@@ -116,7 +125,7 @@ Every reason in `bridges.json`, `review.xlsx` and the native outputs is a plain 
 
 Please read these before merging. This engine follows Jack's later answers in the data doc (Section B, 11:37 ET); several of those differ from the draft in CONTEXT.md.
 
-1. **Test-table expectations (CONTEXT section 7 vs Jack B5).** CONTEXT still says A-13-024 = `verify`, N-14-007 = `act`, B-16-586 = `act` (and C-20-004 = `act`). Jack's B5 is A-13-024 = Act now (his later answer, the default here, is Records disagree: database pending update), N-14-007 = Records disagree, B-16-586 = No action, C-20-004 = Act now. The adapter maps our labels onto CONTEXT's keys (`act`, `contract`, `verify`, `plan`, `none`, `noreport`), so A-13-024 becomes `verify` by default (it is `act` with the `act_now` switch) and N-14-007 becomes `verify` (not `act`).
+1. **Test-table expectations (CONTEXT section 7 vs Jack B5).** CONTEXT still says A-13-024 = `verify`, N-14-007 = `act`, B-16-586 = `act` (and C-20-004 = `act`). Jack's written B5 (the default here) is A-13-024 = Act now, N-14-007 = Records disagree, B-16-586 = No action, C-20-004 = Act now. The adapter maps our labels onto CONTEXT's keys (`act`, `contract`, `verify`, `plan`, `none`, `noreport`), so A-13-024 becomes `act` by default (it is `verify` with the `records_disagree_db_pending` switch) and N-14-007 becomes `verify` (not `act`).
 2. **Group keys and `noreport`.** CONTEXT's draft order is `act`, `contract`, `verify`, `plan`, `none`, `noreport`. We use the five named groups above, with Jack's precedence (Records disagree ranks above Needs a contractor). `noreport` is only used in the adapter, and only when there is no report and the engine group is No action. A no-report bridge that is Poor or worse still comes out as `plan` or `act` (P10 / B3).
 3. **File names and existing parsed tables.** CONTEXT tells the engine to read `data/parsed/reports.csv` and `defs.csv`. Those files already exist on `main` with a different, narrower schema (`file`, `cycle`, `bdept`, `sn`, `r58`–`r62`, …) covering the simulated reports. This PR **does not overwrite them**. The engine reads `reports_full.csv`, `defs_full.csv` and `conflicts_full.csv` instead (see `data/parsed/README.md`).
 4. **Output paths.** CONTEXT asks B1/B2 for `engine/output/bridges.json`, `review.xlsx` and `work_orders_draft.csv`. A thin adapter writes those from our native outputs, which still live under `engine/triage_desk/out/` (including a more detailed workbook and per-finding actions). Proposed work-order STATUS in the native file is `Open` / `Deferred - winter` / `Scheduled`; the adapter file uses `Draft - awaiting approval` as CONTEXT specifies.
