@@ -13,6 +13,7 @@ engine/output/review.xlsx, once it exists, is never overwritten and is served fi
 """
 from __future__ import annotations
 
+from datetime import date, datetime
 from io import BytesIO
 
 from openpyxl import Workbook, load_workbook
@@ -152,3 +153,62 @@ def build_review_xlsx(bridges: list[dict], data_source: str = "sample") -> bytes
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+def _cell_value(v):
+    if v is None:
+        return None
+    if isinstance(v, datetime):
+        return v.isoformat()
+    if isinstance(v, date):
+        return v.isoformat()
+    if isinstance(v, (int, float, bool, str)):
+        return v
+    return str(v)
+
+
+def _fill_hex(cell) -> str | None:
+    """Return #RRGGBB for a solid fill when openpyxl already has an RGB value. Skip theme/indexed."""
+    fill = cell.fill
+    if fill is None or fill.fill_type not in ("solid",):
+        return None
+    fg = fill.fgColor
+    if fg is None or getattr(fg, "type", None) != "rgb" or not fg.rgb:
+        return None
+    rgb = str(fg.rgb)
+    if len(rgb) == 8:
+        rgb = rgb[2:]
+    if len(rgb) != 6 or rgb.upper() in ("FFFFFF", "00000000"):
+        return None
+    return "#" + rgb.upper()
+
+
+def preview_workbook(src) -> dict:
+    """JSON preview of an xlsx (path or bytes): sheet names, headers, rows, optional fills."""
+    book = src if not isinstance(src, (bytes, bytearray)) else BytesIO(src)
+    wb = load_workbook(book, data_only=True)
+    sheets = []
+    for ws in wb.worksheets:
+        headers = []
+        rows = []
+        header_fills = []
+        fills = []
+        for i, row in enumerate(ws.iter_rows(), start=1):
+            values = [_cell_value(c.value) for c in row]
+            row_fills = [_fill_hex(c) for c in row]
+            # drop trailing empty cells so ABOUT stays narrow
+            while values and values[-1] is None and (not row_fills or row_fills[-1] is None):
+                values.pop()
+                row_fills.pop()
+            if i == 1:
+                headers = ["" if v is None else str(v) for v in values]
+                header_fills = row_fills
+            else:
+                rows.append({"n": i, "cells": values, "fills": row_fills})
+        sheets.append({
+            "name": ws.title,
+            "headers": headers,
+            "header_fills": header_fills,
+            "rows": rows,
+        })
+    return {"sheets": sheets}
