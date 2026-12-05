@@ -1,0 +1,378 @@
+file,cycle,bdept,comp,elem,desc,qty,unit,sev,urg
+A-13-001_0KB_Ashfield_special_2026-08-07.pdf,current,A-13-001,DECK,Deck,Spalls with exposed rebar in wheel paths,183,SF,Minor,Schedule
+A-13-001_0KB_Ashfield_special_2026-08-07.pdf,current,A-13-001,SUPER,Beams/girders,Section loss on bottom flanges near bearings,18,EA,Minor,Schedule
+A-13-001_0KB_Ashfield_special_2026-08-07.pdf,current,A-13-001,SUB,Abutments,Spalled bridge seat; bearing area reduced,143,SF,Minor,Schedule
+A-13-001_0KB_Ashfield_special_2026-08-07.pdf,current,A-13-001,CHANNEL,Channel,Bank erosion near abutment,365,LF,Minor,Schedule
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,554,LF,Minor,Schedule
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,19,EA,Moderate,Prioritize
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,SUPER,Beams/girders,Section loss on bottom flanges near bearings,31,EA,Moderate,Prioritize
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,SUB,Piers,Pier cap spalling with exposed rebar,217,SF,Minor,Schedule
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,CHANNEL,Scour,Undermining at abutment footing,279,LF,Moderate,Prioritize
+A-13-014_0FN_Ashfield_routine_2023-07-25.pdf,current,A-13-014,CHANNEL,Channel,Bank erosion near abutment,294,LF,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,DECK,Wearing,surface Potholes and delaminated patches,318,SF,Minor,Schedule
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,23,EA,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,SUPER,Beams/girders,Section loss on bottom flanges near bearings,8,EA,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,540,LF,Minor,Schedule
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,CHANNEL,Scour,Undermining at abutment footing,372,LF,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2023-07-08.pdf,current,A-13-027,CHANNEL,Channel,Debris accumulation at upstream face,29,EA,Moderate,Prioritize
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,DECK,Railing,Railing posts loose; section collision-damaged,26,LF,Moderate,Prioritize
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,421,LF,Moderate,Prioritize
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,4,EA,Severe,ASAP
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,3,EA,Severe,ASAP
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,28,LF,Severe,ASAP
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,SUB,Piers,Pier cap spalling with exposed rebar,281,SF,Minor,Schedule
+B-03-052_0DA_Becket_routine_2023-04-05.pdf,current,B-03-052,CHANNEL,Scour,Undermining at abutment footing,316,LF,Minor,Schedule
+B-16-016_37R_Boston_routine_2024-02-21.pdf,current,B-16-016,DECK,Deck,Map cracking and efflorescence on underside,555,SF,Minor,Schedule
+B-16-016_37R_Boston_routine_2024-02-21.pdf,current,B-16-016,SUPER,Beams/girders,Section loss on bottom flanges near bearings,9,EA,Minor,Schedule
+B-16-016_37R_Boston_routine_2024-02-21.pdf,current,B-16-016,SUB,Wingwalls,Wingwall rotation and open joint,32,LF,Minor,Schedule
+B-16-017_4X2_Boston_routine_2023-11-21.pdf,current,B-16-017,DECK,Railing,Railing posts loose; section collision-damaged,559,LF,Minor,Schedule
+B-16-017_4X2_Boston_routine_2023-11-21.pdf,current,B-16-017,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,39,EA,Moderate,Prioritize
+B-16-017_4X2_Boston_routine_2023-11-21.pdf,current,B-16-017,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,141,LF,Moderate,Prioritize
+B-16-017_4X2_Boston_routine_2023-11-21.pdf,current,B-16-017,SUB,Piers,Pier cap spalling with exposed rebar,242,SF,Moderate,Prioritize
+B-16-017_4X2_Boston_routine_2023-11-21.pdf,current,B-16-017,SUB,Wingwalls,Wingwall rotation and open joint,494,LF,Moderate,Prioritize
+B-16-034_38B_Boston_routine_2024-05-21.pdf,current,B-16-034,DECK,Wearing,surface Potholes and delaminated patches,520,SF,Minor,Schedule
+B-16-034_38B_Boston_routine_2024-05-21.pdf,current,B-16-034,SUPER,Beams/girders,Section loss on bottom flanges near bearings,37,EA,Minor,Schedule
+B-16-034_38B_Boston_routine_2024-05-21.pdf,current,B-16-034,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,425,LF,Moderate,Prioritize
+B-16-034_38B_Boston_routine_2024-05-21.pdf,current,B-16-034,SUB,Piers,Pier cap spalling with exposed rebar,348,SF,Moderate,Prioritize
+B-16-034_38B_Boston_routine_2024-05-21.pdf,current,B-16-034,CHANNEL,Channel,Debris accumulation at upstream face,10,EA,Minor,Schedule
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,DECK,Deck,Map cracking and efflorescence on underside,588,SF,Severe,ASAP
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,DECK,Deck,Spalls with exposed rebar in wheel paths,48,SF,Severe,ASAP
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,257,LF,Severe,ASAP
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,SUPER,Beams/girders,Section loss on bottom flanges near bearings,32,EA,Moderate,Prioritize
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,13,EA,Moderate,Prioritize
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,SUB,Wingwalls,Wingwall rotation and open joint,254,LF,Severe,ASAP
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,SUB,Piers,Pier cap spalling with exposed rebar,195,SF,Severe,ASAP
+B-16-043_4TF_Boston_routine_2021-11-12.pdf,current,B-16-043,SUB,Abutments,Spalled bridge seat; bearing area reduced,350,SF,Severe,ASAP
+B-16-044_4TE_Boston_routine_2021-11-06.pdf,current,B-16-044,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,19,EA,Minor,Schedule
+B-16-044_4TE_Boston_routine_2021-11-06.pdf,current,B-16-044,SUB,Abutments,Spalled bridge seat; bearing area reduced,366,SF,Severe,ASAP
+B-16-044_4TE_Boston_routine_2021-11-06.pdf,current,B-16-044,SUB,Wingwalls,Wingwall rotation and open joint,455,LF,Severe,ASAP
+B-16-044_4TE_Boston_routine_2021-11-06.pdf,current,B-16-044,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,352,LF,Severe,ASAP
+B-16-044_4TE_Boston_routine_2021-11-06.pdf,current,B-16-044,SUPER,Bearings,Replace 4 elastomeric bearings; jack superstructure.,4,EA,Moderate,Prioritize
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,DECK,Deck,Spalls with exposed rebar in wheel paths,166,SF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,DECK,Deck,Map cracking and efflorescence on underside,415,SF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,405,LF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,390,LF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,36,EA,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUPER,Beams/girders,Section loss on bottom flanges near bearings,25,EA,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUB,Wingwalls,Wingwall rotation and open joint,252,LF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,277,LF,Severe,ASAP
+B-16-052_4FE_Boston_routine_2024-08-03.pdf,current,B-16-052,SUB,Abutments,Spalled bridge seat; bearing area reduced,406,SF,Severe,ASAP
+B-16-061_4RM_Boston_routine_2024-03-20.pdf,current,B-16-061,DECK,Railing,Railing posts loose; section collision-damaged,596,LF,Minor,Schedule
+B-16-061_4RM_Boston_routine_2024-03-20.pdf,current,B-16-061,SUPER,Beams/girders,Section loss on bottom flanges near bearings,5,EA,Moderate,Prioritize
+B-16-061_4RM_Boston_routine_2024-03-20.pdf,current,B-16-061,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,27,LF,Moderate,Prioritize
+B-16-061_4RM_Boston_routine_2024-03-20.pdf,current,B-16-061,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,243,LF,Minor,Schedule
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,254,LF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,DECK,Deck,Map cracking and efflorescence on underside,171,SF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,14,EA,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,SUPER,Beams/girders,Section loss on bottom flanges near bearings,10,EA,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,SUB,Abutments,Spalled bridge seat; bearing area reduced,563,SF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2021-11-01.pdf,current,B-16-068,SUB,Wingwalls,Wingwall rotation and open joint,272,LF,Moderate,Prioritize
+B-16-078_4RN_Boston_routine_2021-10-25.pdf,current,B-16-078,DECK,Deck,Map cracking and efflorescence on underside,507,SF,Minor,Schedule
+B-16-078_4RN_Boston_routine_2021-10-25.pdf,current,B-16-078,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,296,LF,Minor,Schedule
+B-16-078_4RN_Boston_routine_2021-10-25.pdf,current,B-16-078,SUB,Abutments,Spalled bridge seat; bearing area reduced,216,SF,Severe,ASAP
+B-16-078_4RN_Boston_routine_2021-10-25.pdf,current,B-16-078,SUB,Piers,Pier cap spalling with exposed rebar,131,SF,Severe,ASAP
+B-16-078_4RN_Boston_routine_2021-10-25.pdf,current,B-16-078,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,169,LF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,DECK,Wearing,surface Potholes and delaminated patches,217,SF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,DECK,Deck,Map cracking and efflorescence on underside,565,SF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,218,LF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,27,EA,Minor,Schedule
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,SUB,Piers,Pier cap spalling with exposed rebar,75,SF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,SUB,Abutments,Spalled bridge seat; bearing area reduced,160,SF,Severe,ASAP
+B-16-080_4RQ_Boston_routine_2021-11-23.pdf,current,B-16-080,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,473,LF,Severe,ASAP
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,DECK,Wearing,surface Potholes and delaminated patches,358,SF,Moderate,Prioritize
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,DECK,Deck,Spalls with exposed rebar in wheel paths,425,SF,Moderate,Prioritize
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,6,EA,Moderate,Prioritize
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,SUPER,Beams/girders,Section loss on bottom flanges near bearings,8,EA,Moderate,Prioritize
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,SUB,Wingwalls,Wingwall rotation and open joint,390,LF,Severe,ASAP
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,SUB,Abutments,Spalled bridge seat; bearing area reduced,546,SF,Severe,ASAP
+B-16-081_3HP_Boston_routine_2024-12-05.pdf,current,B-16-081,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,225,LF,Severe,ASAP
+B-16-095_4VC_Boston_routine_2022-03-24.pdf,current,B-16-095,DECK,Deck,Spalls with exposed rebar in wheel paths,548,SF,Minor,Schedule
+B-16-095_4VC_Boston_routine_2022-03-24.pdf,current,B-16-095,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,14,EA,Minor,Schedule
+B-16-095_4VC_Boston_routine_2022-03-24.pdf,current,B-16-095,SUB,Abutments,Spalled bridge seat; bearing area reduced,511,SF,Minor,Schedule
+B-16-097_4VE_Boston_routine_2022-09-18.pdf,current,B-16-097,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,35,LF,Minor,Schedule
+B-16-097_4VE_Boston_routine_2022-09-18.pdf,current,B-16-097,SUPER,Beams/girders,Section loss on bottom flanges near bearings,39,EA,Minor,Schedule
+B-16-097_4VE_Boston_routine_2022-09-18.pdf,current,B-16-097,SUB,Wingwalls,Wingwall rotation and open joint,187,LF,Minor,Schedule
+B-16-117_3HF_Boston_routine_2023-10-15.pdf,current,B-16-117,DECK,Wearing,surface Potholes and delaminated patches,41,SF,Moderate,Prioritize
+B-16-117_3HF_Boston_routine_2023-10-15.pdf,current,B-16-117,DECK,Deck,Map cracking and efflorescence on underside,300,SF,Moderate,Prioritize
+B-16-117_3HF_Boston_routine_2023-10-15.pdf,current,B-16-117,SUPER,Beams/girders,Section loss on bottom flanges near bearings,6,EA,Moderate,Prioritize
+B-16-117_3HF_Boston_routine_2023-10-15.pdf,current,B-16-117,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,141,LF,Moderate,Prioritize
+B-16-117_3HF_Boston_routine_2023-10-15.pdf,current,B-16-117,SUB,Piers,Pier cap spalling with exposed rebar,208,SF,Minor,Schedule
+B-16-126_3FH_Boston_routine_2024-12-04.pdf,current,B-16-126,DECK,Wearing,surface Potholes and delaminated patches,140,SF,Moderate,Prioritize
+B-16-126_3FH_Boston_routine_2024-12-04.pdf,current,B-16-126,DECK,Railing,Railing posts loose; section collision-damaged,348,LF,Moderate,Prioritize
+B-16-126_3FH_Boston_routine_2024-12-04.pdf,current,B-16-126,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,39,EA,Minor,Schedule
+B-16-126_3FH_Boston_routine_2024-12-04.pdf,current,B-16-126,SUB,Piers,Pier cap spalling with exposed rebar,62,SF,Minor,Schedule
+B-16-129_4VM_Boston_routine_2020-04-18.pdf,current,B-16-129,DECK,Railing,Railing posts loose; section collision-damaged,154,LF,Minor,Schedule
+B-16-129_4VM_Boston_routine_2020-04-18.pdf,current,B-16-129,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,11,EA,Severe,ASAP
+B-16-129_4VM_Boston_routine_2020-04-18.pdf,current,B-16-129,SUPER,Beams/girders,Section loss on bottom flanges near bearings,11,EA,Severe,ASAP
+B-16-129_4VM_Boston_routine_2020-04-18.pdf,current,B-16-129,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,86,LF,Severe,ASAP
+B-16-129_4VM_Boston_routine_2020-04-18.pdf,current,B-16-129,SUB,Abutments,Spalled bridge seat; bearing area reduced,195,SF,Minor,Schedule
+B-16-177_2KY_Boston_routine_2024-11-23.pdf,current,B-16-177,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,90,LF,Minor,Schedule
+B-16-177_2KY_Boston_routine_2024-11-23.pdf,current,B-16-177,SUB,Wingwalls,Wingwall rotation and open joint,268,LF,Minor,Schedule
+B-16-177_2KY_Boston_routine_2024-11-23.pdf,current,B-16-177,CHANNEL,Channel,Debris accumulation at upstream face,38,EA,Minor,Schedule
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,DECK,Railing,Railing posts loose; section collision-damaged,188,LF,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,DECK,Deck,Map cracking and efflorescence on underside,375,SF,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,462,LF,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,SUPER,Beams/girders,Section loss on bottom flanges near bearings,35,EA,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,512,LF,Severe,ASAP
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,SUB,Abutments,Spalled bridge seat; bearing area reduced,137,SF,Severe,ASAP
+B-16-181_4EN_Boston_routine_2024-07-16.pdf,current,B-16-181,SUB,Wingwalls,Wingwall rotation and open joint,283,LF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,122,LF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,DECK,Wearing,surface Potholes and delaminated patches,435,SF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,DECK,Deck,Map cracking and efflorescence on underside,120,SF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,39,EA,Moderate,Prioritize
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,SUPER,Beams/girders,Section loss on bottom flanges near bearings,23,EA,Moderate,Prioritize
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,SUB,Piers,Pier cap spalling with exposed rebar,492,SF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,392,LF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,SUB,Abutments,Spalled bridge seat; bearing area reduced,489,SF,Severe,ASAP
+B-16-365_4FD_Boston_routine_2023-06-20.pdf,current,B-16-365,CHANNEL,Channel,Bank erosion near abutment,558,LF,Minor,Schedule
+B-16-385_4VW_Boston_routine_2022-09-20.pdf,current,B-16-385,DECK,Deck,Spalls with exposed rebar in wheel paths,389,SF,Minor,Schedule
+B-16-385_4VW_Boston_routine_2022-09-20.pdf,current,B-16-385,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,9,EA,Minor,Schedule
+B-16-385_4VW_Boston_routine_2022-09-20.pdf,current,B-16-385,SUB,Piers,Pier cap spalling with exposed rebar,169,SF,Minor,Schedule
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,DECK,Deck,Spalls with exposed rebar in wheel paths,267,SF,Severe,ASAP
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,DECK,Deck,Map cracking and efflorescence on underside,53,SF,Severe,ASAP
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,DECK,Wearing,surface Potholes and delaminated patches,127,SF,Severe,ASAP
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,33,EA,Moderate,Prioritize
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,24,EA,Moderate,Prioritize
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,54,LF,Moderate,Prioritize
+B-16-457_4EE_Boston_routine_2022-05-13.pdf,current,B-16-457,SUB,Abutments,Spalled bridge seat; bearing area reduced,307,SF,Moderate,Prioritize
+B-16-558_A8U_Boston_routine_2023-09-25.pdf,current,B-16-558,DECK,Wearing,surface Potholes and delaminated patches,360,SF,Minor,Schedule
+B-16-558_A8U_Boston_routine_2023-09-25.pdf,current,B-16-558,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,20,LF,Minor,Schedule
+B-16-558_A8U_Boston_routine_2023-09-25.pdf,current,B-16-558,SUB,Piers,Pier cap spalling with exposed rebar,112,SF,Minor,Schedule
+B-16-562_9GV_Boston_routine_2023-09-09.pdf,current,B-16-562,DECK,Wearing,surface Potholes and delaminated patches,344,SF,Minor,Schedule
+B-16-562_9GV_Boston_routine_2023-09-09.pdf,current,B-16-562,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,455,LF,Minor,Schedule
+B-16-562_9GV_Boston_routine_2023-09-09.pdf,current,B-16-562,SUB,Abutments,Spalled bridge seat; bearing area reduced,338,SF,Minor,Schedule
+B-16-586_58K_Boston_routine_2023-03-13.pdf,current,B-16-586,DECK,Deck,Map cracking and efflorescence on underside,258,SF,Minor,Schedule
+B-16-586_58K_Boston_routine_2023-03-13.pdf,current,B-16-586,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,26,EA,Minor,Schedule
+B-16-586_58K_Boston_routine_2023-03-13.pdf,current,B-16-586,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,43,LF,Minor,Schedule
+B-16-586_58K_Boston_routine_2023-03-13.pdf,current,B-16-586,DECK,Signs,Graffiti on east parapet; object marker sign faded.,2,EA,Minor,Immediate
+B-16-590_57V_Boston_routine_2023-02-06.pdf,current,B-16-590,DECK,Deck,Spalls with exposed rebar in wheel paths,573,SF,Minor,Schedule
+B-16-590_57V_Boston_routine_2023-02-06.pdf,current,B-16-590,SUPER,Beams/girders,Section loss on bottom flanges near bearings,19,EA,Minor,Schedule
+B-16-590_57V_Boston_routine_2023-02-06.pdf,current,B-16-590,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,491,LF,Minor,Schedule
+B-16-596_5VR_Boston_routine_2024-05-25.pdf,current,B-16-596,DECK,Deck,Map cracking and efflorescence on underside,397,SF,Minor,Schedule
+B-16-596_5VR_Boston_routine_2024-05-25.pdf,current,B-16-596,SUPER,Beams/girders,Section loss on bottom flanges near bearings,33,EA,Minor,Schedule
+B-16-596_5VR_Boston_routine_2024-05-25.pdf,current,B-16-596,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,584,LF,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2022-09-17.pdf,current,B-16-611,DECK,Deck,Spalls with exposed rebar in wheel paths,62,SF,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2022-09-17.pdf,current,B-16-611,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,17,EA,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2022-09-17.pdf,current,B-16-611,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,429,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2023-02-16.pdf,current,B-16-645,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,278,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2023-02-16.pdf,current,B-16-645,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,242,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2023-02-16.pdf,current,B-16-645,SUB,Abutments,Spalled bridge seat; bearing area reduced,436,SF,Minor,Schedule
+B-16-649_91G_Boston_routine_2024-12-14.pdf,current,B-16-649,DECK,Railing,Railing posts loose; section collision-damaged,34,LF,Minor,Schedule
+B-16-649_91G_Boston_routine_2024-12-14.pdf,current,B-16-649,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,24,EA,Minor,Schedule
+B-16-649_91G_Boston_routine_2024-12-14.pdf,current,B-16-649,SUB,Piers,Pier cap spalling with exposed rebar,98,SF,Minor,Schedule
+B-16-659_8MD_Boston_routine_2022-01-17.pdf,current,B-16-659,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,430,LF,Minor,Schedule
+B-16-659_8MD_Boston_routine_2022-01-17.pdf,current,B-16-659,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,581,LF,Minor,Schedule
+B-16-659_8MD_Boston_routine_2022-01-17.pdf,current,B-16-659,SUB,Abutments,Spalled bridge seat; bearing area reduced,122,SF,Minor,Schedule
+B-16-667_9QP_Boston_routine_2023-04-12.pdf,current,B-16-667,DECK,Deck,Map cracking and efflorescence on underside,537,SF,Minor,Schedule
+B-16-667_9QP_Boston_routine_2023-04-12.pdf,current,B-16-667,SUPER,Beams/girders,Section loss on bottom flanges near bearings,22,EA,Minor,Schedule
+B-16-667_9QP_Boston_routine_2023-04-12.pdf,current,B-16-667,SUB,Wingwalls,Wingwall rotation and open joint,344,LF,Minor,Schedule
+B-16-671_8TL_Boston_routine_2024-09-05.pdf,current,B-16-671,DECK,Deck,Spalls with exposed rebar in wheel paths,233,SF,Minor,Schedule
+B-16-671_8TL_Boston_routine_2024-09-05.pdf,current,B-16-671,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,28,EA,Minor,Schedule
+B-16-671_8TL_Boston_routine_2024-09-05.pdf,current,B-16-671,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,394,LF,Minor,Schedule
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,DECK,Wearing,surface Potholes and delaminated patches,234,SF,Severe,ASAP
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,DECK,Deck,Spalls with exposed rebar in wheel paths,437,SF,Severe,ASAP
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,DECK,Railing,Railing posts loose; section collision-damaged,108,LF,Severe,ASAP
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,SUPER,Beams/girders,Section loss on bottom flanges near bearings,20,EA,Moderate,Prioritize
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,416,LF,Moderate,Prioritize
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,SUB,Wingwalls,Wingwall rotation and open joint,25,LF,Minor,Schedule
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,CHANNEL,Channel,Debris accumulation at upstream face,18,EA,Moderate,Prioritize
+B-28-004_0KH_Buckland_routine_2024-08-15.pdf,current,B-28-004,CHANNEL,Scour,Undermining at abutment footing,216,LF,Moderate,Prioritize
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,DECK,Wearing,surface Potholes and delaminated patches,69,SF,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,DECK,Deck,Map cracking and efflorescence on underside,266,SF,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,DECK,Railing,Railing posts loose; section collision-damaged,74,LF,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,23,EA,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,528,LF,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,28,EA,Severe,ASAP
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,471,LF,Moderate,Prioritize
+C-01-031_4DR_Cambridge_routine_2025-02-07.pdf,current,C-01-031,SUB,Wingwalls,Wingwall rotation and open joint,519,LF,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,DECK,Wearing,surface Potholes and delaminated patches,410,SF,Severe,ASAP
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,563,LF,Severe,ASAP
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,DECK,Deck,Map cracking and efflorescence on underside,176,SF,Severe,ASAP
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,21,EA,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,441,LF,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,276,LF,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,SUB,Piers,Pier cap spalling with exposed rebar,464,SF,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2024-06-03.pdf,current,C-01-039,CHANNEL,Channel,Debris accumulation at upstream face,14,EA,Minor,Schedule
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,DECK,Deck,Map cracking and efflorescence on underside,578,SF,Severe,ASAP
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,DECK,Deck,Spalls with exposed rebar in wheel paths,559,SF,Severe,ASAP
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,63,LF,Severe,ASAP
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,18,EA,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,299,LF,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,83,LF,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,SUB,Abutments,Spalled bridge seat; bearing area reduced,70,SF,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,CHANNEL,Scour,Undermining at abutment footing,480,LF,Severe,ASAP
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,CHANNEL,Channel,Debris accumulation at upstream face,28,EA,Severe,ASAP
+C-10-003_03H_Cheshire_routine_2024-07-01.pdf,current,C-10-003,CHANNEL,Channel,Bank erosion near abutment,360,LF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,DECK,Deck,Spalls with exposed rebar in wheel paths,577,SF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,DECK,Wearing,surface Potholes and delaminated patches,474,SF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,DECK,Deck,Map cracking and efflorescence on underside,214,SF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,304,LF,Moderate,Prioritize
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,SUPER,Beams/girders,Section loss on bottom flanges near bearings,35,EA,Moderate,Prioritize
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,SUB,Wingwalls,Wingwall rotation and open joint,576,LF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,409,LF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,SUB,Abutments,Spalled bridge seat; bearing area reduced,318,SF,Severe,ASAP
+C-15-003_042_Clarksburg_routine_2023-08-17.pdf,current,C-15-003,CHANNEL,Channel,Bank erosion near abutment,558,LF,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2024-08-14.pdf,current,C-18-036,DECK,Deck,Spalls with exposed rebar in wheel paths,314,SF,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2024-08-14.pdf,current,C-18-036,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,5,EA,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2024-08-14.pdf,current,C-18-036,SUB,Piers,Pier cap spalling with exposed rebar,180,SF,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2024-08-14.pdf,current,C-18-036,CHANNEL,Scour,Undermining at abutment footing,153,LF,Moderate,Prioritize
+C-18-036_0GE_Colrain_routine_2024-08-14.pdf,current,C-18-036,CHANNEL,Channel,Bank erosion near abutment,518,LF,Moderate,Prioritize
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,DECK,Wearing,surface Potholes and delaminated patches,241,SF,Minor,Schedule
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,5,EA,Critical,Immediate
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,SUPER,Beams/girders,Section loss on bottom flanges near bearings,37,EA,Critical,Immediate
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,25,EA,Critical,Immediate
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,SUB,Wingwalls,Wingwall rotation and open joint,65,LF,Moderate,Prioritize
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,SUB,Piers,Pier cap spalling with exposed rebar,485,SF,Moderate,Prioritize
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,CHANNEL,Channel,Bank erosion near abutment,370,LF,Severe,ASAP
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,CHANNEL,Channel,Debris accumulation at upstream face,21,EA,Severe,ASAP
+C-20-004_0F1_Conway_routine_2025-02-07.pdf,current,C-20-004,CHANNEL,Scour,Undermining at abutment footing,547,LF,Severe,ASAP
+H-05-010_010_Hancock_routine_2024-02-13.pdf,current,H-05-010,DECK,Deck,Map cracking and efflorescence on underside,163,SF,Minor,Schedule
+H-05-010_010_Hancock_routine_2024-02-13.pdf,current,H-05-010,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,25,EA,Minor,Schedule
+H-05-010_010_Hancock_routine_2024-02-13.pdf,current,H-05-010,SUB,Wingwalls,Wingwall rotation and open joint,74,LF,Minor,Schedule
+H-05-010_010_Hancock_routine_2024-02-13.pdf,current,H-05-010,CHANNEL,Scour,Undermining at abutment footing,484,LF,Minor,Schedule
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,DECK,Wearing,surface Potholes and delaminated patches,496,SF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,DECK,Deck,Spalls with exposed rebar in wheel paths,434,SF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,336,LF,Minor,Schedule
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,SUB,Wingwalls,Wingwall rotation and open joint,298,LF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,SUB,Piers,Pier cap spalling with exposed rebar,424,SF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2023-11-12.pdf,current,N-05-009,CHANNEL,Scour,Undermining at abutment footing,301,LF,Minor,Schedule
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,DECK,Wearing,surface Potholes and delaminated patches,348,SF,Moderate,Prioritize
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,DECK,Deck,Map cracking and efflorescence on underside,219,SF,Moderate,Prioritize
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,324,LF,Severe,ASAP
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,24,EA,Severe,ASAP
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,24,EA,Severe,ASAP
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,255,LF,Minor,Schedule
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,CHANNEL,Channel,Debris accumulation at upstream face,25,EA,Moderate,Prioritize
+N-08-005_06B_New_Marlborough_routine_2024-06-13.pdf,current,N-08-005,CHANNEL,Scour,Undermining at abutment footing,202,LF,Moderate,Prioritize
+N-14-007_01G_North_Adams_routine_2023-09-09.pdf,current,N-14-007,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,478,LF,Minor,Schedule
+N-14-007_01G_North_Adams_routine_2023-09-09.pdf,current,N-14-007,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,17,EA,Critical,Immediate
+N-14-007_01G_North_Adams_routine_2023-09-09.pdf,current,N-14-007,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,31,EA,Critical,Immediate
+N-14-007_01G_North_Adams_routine_2023-09-09.pdf,current,N-14-007,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,518,LF,Critical,Immediate
+N-14-007_01G_North_Adams_routine_2023-09-09.pdf,current,N-14-007,SUB,Piers,Pier cap spalling with exposed rebar,460,SF,Minor,Schedule
+P-10-060_079_Pittsfield_routine_2025-01-18.pdf,current,P-10-060,SUB,Piers,Pier cap spalling with exposed rebar,252,SF,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,DECK,Railing,Railing posts loose; section collision-damaged,216,LF,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,SUPER,Beams/girders,Section loss on bottom flanges near bearings,20,EA,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,SUB,Wingwalls,Wingwall rotation and open joint,370,LF,Moderate,Prioritize
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,562,LF,Moderate,Prioritize
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,CHANNEL,Scour,Undermining at abutment footing,311,LF,Moderate,Prioritize
+P-10-065_0B3_Pittsfield_routine_2024-09-18.pdf,current,P-10-065,CHANNEL,Channel,Bank erosion near abutment,172,LF,Moderate,Prioritize
+S-03-002_02B_Sandisfield_routine_2024-10-11.pdf,current,S-03-002,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,104,LF,Minor,Schedule
+S-03-002_02B_Sandisfield_routine_2024-10-11.pdf,current,S-03-002,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,24,EA,Moderate,Prioritize
+S-03-002_02B_Sandisfield_routine_2024-10-11.pdf,current,S-03-002,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,368,LF,Moderate,Prioritize
+S-03-002_02B_Sandisfield_routine_2024-10-11.pdf,current,S-03-002,SUB,Piers,Pier cap spalling with exposed rebar,481,SF,Minor,Schedule
+S-03-002_02B_Sandisfield_routine_2024-10-11.pdf,current,S-03-002,CHANNEL,Channel,Bank erosion near abutment,531,LF,Minor,Schedule
+S-10-034_09Q_Sheffield_routine_2024-05-19.pdf,current,S-10-034,DECK,Deck,Map cracking and efflorescence on underside,458,SF,Minor,Schedule
+S-10-034_09Q_Sheffield_routine_2024-05-19.pdf,current,S-10-034,SUPER,Beams/girders,Section loss on bottom flanges near bearings,32,EA,Moderate,Prioritize
+S-10-034_09Q_Sheffield_routine_2024-05-19.pdf,current,S-10-034,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,7,EA,Moderate,Prioritize
+S-10-034_09Q_Sheffield_routine_2024-05-19.pdf,current,S-10-034,SUB,Wingwalls,Wingwall rotation and open joint,485,LF,Minor,Schedule
+S-10-034_09Q_Sheffield_routine_2024-05-19.pdf,current,S-10-034,CHANNEL,Channel,Bank erosion near abutment,261,LF,Minor,Schedule
+S-17-009_3G6_Somerville_routine_2022-11-12.pdf,current,S-17-009,DECK,Deck,Spalls with exposed rebar in wheel paths,320,SF,Minor,Schedule
+S-17-009_3G6_Somerville_routine_2022-11-12.pdf,current,S-17-009,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,43,LF,Minor,Schedule
+S-17-009_3G6_Somerville_routine_2022-11-12.pdf,current,S-17-009,SUB,Abutments,Spalled bridge seat; bearing area reduced,407,SF,Moderate,Prioritize
+S-17-009_3G6_Somerville_routine_2022-11-12.pdf,current,S-17-009,SUB,Piers,Pier cap spalling with exposed rebar,453,SF,Moderate,Prioritize
+S-17-011_AW2_Somerville_routine_2022-10-17.pdf,current,S-17-011,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,365,LF,Minor,Schedule
+S-17-011_AW2_Somerville_routine_2022-10-17.pdf,current,S-17-011,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,39,EA,Minor,Schedule
+S-17-011_AW2_Somerville_routine_2022-10-17.pdf,current,S-17-011,SUB,Piers,Pier cap spalling with exposed rebar,64,SF,Minor,Schedule
+S-17-012_AE7_Somerville_routine_2023-10-17.pdf,current,S-17-012,DECK,Deck,Map cracking and efflorescence on underside,260,SF,Minor,Schedule
+S-17-012_AE7_Somerville_routine_2023-10-17.pdf,current,S-17-012,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,13,EA,Minor,Schedule
+S-17-012_AE7_Somerville_routine_2023-10-17.pdf,current,S-17-012,SUB,Abutments,Spalled bridge seat; bearing area reduced,203,SF,Moderate,Prioritize
+S-17-012_AE7_Somerville_routine_2023-10-17.pdf,current,S-17-012,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,445,LF,Moderate,Prioritize
+S-17-019_3GC_Somerville_routine_2024-05-09.pdf,current,S-17-019,DECK,Deck,Map cracking and efflorescence on underside,199,SF,Minor,Schedule
+S-17-019_3GC_Somerville_routine_2024-05-09.pdf,current,S-17-019,SUPER,Beams/girders,Section loss on bottom flanges near bearings,28,EA,Minor,Schedule
+S-17-019_3GC_Somerville_routine_2024-05-09.pdf,current,S-17-019,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,549,LF,Minor,Schedule
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,29,LF,Moderate,Prioritize
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,DECK,Wearing,surface Potholes and delaminated patches,248,SF,Moderate,Prioritize
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,28,EA,Severe,ASAP
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,162,LF,Severe,ASAP
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,SUPER,Beams/girders,Section loss on bottom flanges near bearings,37,EA,Severe,ASAP
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,SUB,Piers,Pier cap spalling with exposed rebar,309,SF,Moderate,Prioritize
+S-17-036_3BK_Somerville_routine_2024-05-20.pdf,current,S-17-036,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,456,LF,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2024-05-11.pdf,current,S-17-039,DECK,Wearing,surface Potholes and delaminated patches,580,SF,Minor,Schedule
+S-17-039_4E6_Somerville_routine_2024-05-11.pdf,current,S-17-039,SUPER,Beams/girders,Section loss on bottom flanges near bearings,18,EA,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2024-05-11.pdf,current,S-17-039,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,236,LF,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2024-05-11.pdf,current,S-17-039,SUB,Abutments,Spalled bridge seat; bearing area reduced,27,SF,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2024-05-11.pdf,current,S-17-039,SUB,Piers,Pier cap spalling with exposed rebar,260,SF,Moderate,Prioritize
+S-26-015_4H2_Stockbridge_routine_2023-04-11.pdf,current,S-26-015,DECK,Wearing,surface Potholes and delaminated patches,263,SF,Minor,Schedule
+S-26-015_4H2_Stockbridge_routine_2023-04-11.pdf,current,S-26-015,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,17,EA,Moderate,Prioritize
+S-26-015_4H2_Stockbridge_routine_2023-04-11.pdf,current,S-26-015,SUPER,Beams/girders,Section loss on bottom flanges near bearings,7,EA,Moderate,Prioritize
+S-26-015_4H2_Stockbridge_routine_2023-04-11.pdf,current,S-26-015,SUB,Abutments,Spalled bridge seat; bearing area reduced,440,SF,Minor,Schedule
+W-09-009_BU0_Washington_routine_2023-11-13.pdf,current,W-09-009,CHANNEL,Scour,Undermining at abutment footing,362,LF,Minor,Schedule
+W-09-009_BU0_Washington_routine_2023-11-13.pdf,current,W-09-009,CULVERT,Culvert,barrel Invert section loss and perforations,444,LF,Minor,Schedule
+W-22-007_AUH_West_Stockbridge_routine_2024-06-15.pdf,current,W-22-007,DECK,Deck,Spalls with exposed rebar in wheel paths,339,SF,Minor,Schedule
+W-22-007_AUH_West_Stockbridge_routine_2024-06-15.pdf,current,W-22-007,SUB,Abutments,Spalled bridge seat; bearing area reduced,90,SF,Minor,Schedule
+A-13-014_0FN_Ashfield_routine_2021-08-19.pdf,prior,A-13-014,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,554,LF,Minor,Schedule
+A-13-014_0FN_Ashfield_routine_2021-08-19.pdf,prior,A-13-014,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,19,EA,Moderate,Prioritize
+A-13-014_0FN_Ashfield_routine_2021-08-19.pdf,prior,A-13-014,SUPER,Beams/girders,Section loss on bottom flanges near bearings,31,EA,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2021-06-28.pdf,prior,A-13-027,DECK,Wearing,surface Potholes and delaminated patches,318,SF,Minor,Schedule
+A-13-027_0FP_Ashfield_routine_2021-06-28.pdf,prior,A-13-027,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,23,EA,Moderate,Prioritize
+A-13-027_0FP_Ashfield_routine_2021-06-28.pdf,prior,A-13-027,SUPER,Beams/girders,Section loss on bottom flanges near bearings,8,EA,Moderate,Prioritize
+B-16-016_37R_Boston_routine_2022-02-10.pdf,prior,B-16-016,DECK,Deck,Map cracking and efflorescence on underside,555,SF,Minor,Schedule
+B-16-016_37R_Boston_routine_2022-02-10.pdf,prior,B-16-016,SUPER,Beams/girders,Section loss on bottom flanges near bearings,9,EA,Minor,Schedule
+B-16-016_37R_Boston_routine_2022-02-10.pdf,prior,B-16-016,SUB,Wingwalls,Wingwall rotation and open joint,32,LF,Minor,Schedule
+B-16-044_4TE_Boston_routine_2019-11-17.pdf,prior,B-16-044,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,19,EA,Minor,Schedule
+B-16-044_4TE_Boston_routine_2019-11-17.pdf,prior,B-16-044,SUPER,Bearings,Replace 4 elastomeric bearings; jack superstructure.,4,EA,Moderate,Prioritize
+B-16-061_4RM_Boston_routine_2022-04-20.pdf,prior,B-16-061,DECK,Railing,Railing posts loose; section collision-damaged,596,LF,Minor,Schedule
+B-16-061_4RM_Boston_routine_2022-04-20.pdf,prior,B-16-061,SUPER,Beams/girders,Section loss on bottom flanges near bearings,5,EA,Moderate,Prioritize
+B-16-061_4RM_Boston_routine_2022-04-20.pdf,prior,B-16-061,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,27,LF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2019-11-20.pdf,prior,B-16-068,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,254,LF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2019-11-20.pdf,prior,B-16-068,DECK,Deck,Map cracking and efflorescence on underside,171,SF,Moderate,Prioritize
+B-16-068_3GW_Boston_routine_2019-11-20.pdf,prior,B-16-068,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,14,EA,Moderate,Prioritize
+B-16-080_4RQ_Boston_routine_2019-11-15.pdf,prior,B-16-080,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,27,EA,Minor,Schedule
+B-16-097_4VE_Boston_routine_2020-08-27.pdf,prior,B-16-097,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,35,LF,Minor,Schedule
+B-16-097_4VE_Boston_routine_2020-08-27.pdf,prior,B-16-097,SUPER,Beams/girders,Section loss on bottom flanges near bearings,39,EA,Minor,Schedule
+B-16-097_4VE_Boston_routine_2020-08-27.pdf,prior,B-16-097,SUB,Wingwalls,Wingwall rotation and open joint,187,LF,Minor,Schedule
+B-16-129_4VM_Boston_routine_2018-05-11.pdf,prior,B-16-129,DECK,Railing,Railing posts loose; section collision-damaged,154,LF,Minor,Schedule
+B-16-129_4VM_Boston_routine_2018-05-11.pdf,prior,B-16-129,SUB,Abutments,Spalled bridge seat; bearing area reduced,195,SF,Minor,Schedule
+B-16-181_4EN_Boston_routine_2022-08-11.pdf,prior,B-16-181,DECK,Railing,Railing posts loose; section collision-damaged,188,LF,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2022-08-11.pdf,prior,B-16-181,DECK,Deck,Map cracking and efflorescence on underside,375,SF,Moderate,Prioritize
+B-16-181_4EN_Boston_routine_2022-08-11.pdf,prior,B-16-181,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,462,LF,Moderate,Prioritize
+B-16-365_4FD_Boston_routine_2021-06-02.pdf,prior,B-16-365,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,39,EA,Moderate,Prioritize
+B-16-365_4FD_Boston_routine_2021-06-02.pdf,prior,B-16-365,SUPER,Beams/girders,Section loss on bottom flanges near bearings,23,EA,Moderate,Prioritize
+B-16-365_4FD_Boston_routine_2021-06-02.pdf,prior,B-16-365,CHANNEL,Channel,Bank erosion near abutment,558,LF,Minor,Schedule
+B-16-385_4VW_Boston_routine_2020-10-20.pdf,prior,B-16-385,DECK,Deck,Spalls with exposed rebar in wheel paths,389,SF,Minor,Schedule
+B-16-385_4VW_Boston_routine_2020-10-20.pdf,prior,B-16-385,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,9,EA,Minor,Schedule
+B-16-385_4VW_Boston_routine_2020-10-20.pdf,prior,B-16-385,SUB,Piers,Pier cap spalling with exposed rebar,169,SF,Minor,Schedule
+B-16-596_5VR_Boston_routine_2022-05-22.pdf,prior,B-16-596,DECK,Deck,Map cracking and efflorescence on underside,397,SF,Minor,Schedule
+B-16-596_5VR_Boston_routine_2022-05-22.pdf,prior,B-16-596,SUPER,Beams/girders,Section loss on bottom flanges near bearings,33,EA,Minor,Schedule
+B-16-596_5VR_Boston_routine_2022-05-22.pdf,prior,B-16-596,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,584,LF,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2020-08-31.pdf,prior,B-16-611,DECK,Deck,Spalls with exposed rebar in wheel paths,62,SF,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2020-08-31.pdf,prior,B-16-611,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,17,EA,Minor,Schedule
+B-16-611_8Y3_Boston_routine_2020-08-31.pdf,prior,B-16-611,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,429,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2021-02-18.pdf,prior,B-16-645,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,278,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2021-02-18.pdf,prior,B-16-645,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,242,LF,Minor,Schedule
+B-16-645_7LF_Boston_routine_2021-02-18.pdf,prior,B-16-645,SUB,Abutments,Spalled bridge seat; bearing area reduced,436,SF,Minor,Schedule
+C-01-039_4DN_Cambridge_routine_2022-05-13.pdf,prior,C-01-039,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,21,EA,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2022-05-13.pdf,prior,C-01-039,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,441,LF,Moderate,Prioritize
+C-01-039_4DN_Cambridge_routine_2022-05-13.pdf,prior,C-01-039,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,276,LF,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2022-06-15.pdf,prior,C-10-003,SUPER,Bearings,Bearings frozen and tipped; masonry plate corroded,18,EA,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2022-06-15.pdf,prior,C-10-003,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,299,LF,Moderate,Prioritize
+C-10-003_03H_Cheshire_routine_2022-06-15.pdf,prior,C-10-003,SUB,Abutments,Vertical cracks with efflorescence at abutment stem,83,LF,Moderate,Prioritize
+C-15-003_042_Clarksburg_routine_2021-07-31.pdf,prior,C-15-003,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,304,LF,Moderate,Prioritize
+C-15-003_042_Clarksburg_routine_2021-07-31.pdf,prior,C-15-003,SUPER,Beams/girders,Section loss on bottom flanges near bearings,35,EA,Moderate,Prioritize
+C-15-003_042_Clarksburg_routine_2021-07-31.pdf,prior,C-15-003,CHANNEL,Channel,Bank erosion near abutment,558,LF,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2022-08-12.pdf,prior,C-18-036,DECK,Deck,Spalls with exposed rebar in wheel paths,314,SF,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2022-08-12.pdf,prior,C-18-036,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,5,EA,Minor,Schedule
+C-18-036_0GE_Colrain_routine_2022-08-12.pdf,prior,C-18-036,SUB,Piers,Pier cap spalling with exposed rebar,180,SF,Minor,Schedule
+H-05-010_010_Hancock_routine_2022-01-23.pdf,prior,H-05-010,DECK,Deck,Map cracking and efflorescence on underside,163,SF,Minor,Schedule
+H-05-010_010_Hancock_routine_2022-01-23.pdf,prior,H-05-010,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,25,EA,Minor,Schedule
+H-05-010_010_Hancock_routine_2022-01-23.pdf,prior,H-05-010,SUB,Wingwalls,Wingwall rotation and open joint,74,LF,Minor,Schedule
+N-05-009_0A1_New_Ashford_routine_2021-10-21.pdf,prior,N-05-009,DECK,Wearing,surface Potholes and delaminated patches,496,SF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2021-10-21.pdf,prior,N-05-009,DECK,Deck,Spalls with exposed rebar in wheel paths,434,SF,Moderate,Prioritize
+N-05-009_0A1_New_Ashford_routine_2021-10-21.pdf,prior,N-05-009,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,336,LF,Minor,Schedule
+P-10-060_079_Pittsfield_routine_2023-01-18.pdf,prior,P-10-060,SUB,Piers,Pier cap spalling with exposed rebar,252,SF,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2022-09-17.pdf,prior,P-10-065,DECK,Railing,Railing posts loose; section collision-damaged,216,LF,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2022-09-17.pdf,prior,P-10-065,SUPER,Beams/girders,Section loss on bottom flanges near bearings,20,EA,Minor,Schedule
+P-10-065_0B3_Pittsfield_routine_2022-09-17.pdf,prior,P-10-065,SUB,Wingwalls,Wingwall rotation and open joint,370,LF,Moderate,Prioritize
+S-03-002_02B_Sandisfield_routine_2022-10-13.pdf,prior,S-03-002,DECK,Joints,Joint seal torn; debris-filled; leaking onto bearings,104,LF,Minor,Schedule
+S-03-002_02B_Sandisfield_routine_2022-10-13.pdf,prior,S-03-002,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,24,EA,Moderate,Prioritize
+S-03-002_02B_Sandisfield_routine_2022-10-13.pdf,prior,S-03-002,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,368,LF,Moderate,Prioritize
+S-17-012_AE7_Somerville_routine_2021-11-10.pdf,prior,S-17-012,DECK,Deck,Map cracking and efflorescence on underside,260,SF,Minor,Schedule
+S-17-012_AE7_Somerville_routine_2021-11-10.pdf,prior,S-17-012,SUPER,Diaphragms,Diaphragm connections with rusted-through bolts,13,EA,Minor,Schedule
+S-17-012_AE7_Somerville_routine_2021-11-10.pdf,prior,S-17-012,SUB,Abutments,Spalled bridge seat; bearing area reduced,203,SF,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2022-06-07.pdf,prior,S-17-039,DECK,Wearing,surface Potholes and delaminated patches,580,SF,Minor,Schedule
+S-17-039_4E6_Somerville_routine_2022-06-07.pdf,prior,S-17-039,SUPER,Beams/girders,Section loss on bottom flanges near bearings,18,EA,Moderate,Prioritize
+S-17-039_4E6_Somerville_routine_2022-06-07.pdf,prior,S-17-039,SUPER,Beams/girders,Paint system failed; active corrosion at fascia beams,236,LF,Moderate,Prioritize
+W-09-009_BU0_Washington_routine_2021-11-27.pdf,prior,W-09-009,CHANNEL,Scour,Undermining at abutment footing,362,LF,Minor,Schedule
+W-09-009_BU0_Washington_routine_2021-11-27.pdf,prior,W-09-009,CULVERT,Culvert,barrel Invert section loss and perforations,444,LF,Minor,Schedule
+W-22-007_AUH_West_Stockbridge_routine_2022-06-24.pdf,prior,W-22-007,DECK,Deck,Spalls with exposed rebar in wheel paths,339,SF,Minor,Schedule
+W-22-007_AUH_West_Stockbridge_routine_2022-06-24.pdf,prior,W-22-007,SUB,Abutments,Spalled bridge seat; bearing area reduced,90,SF,Minor,Schedule
