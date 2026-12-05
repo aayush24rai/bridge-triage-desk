@@ -430,7 +430,7 @@ async function fillReplies(b) {
         const when = r && r.received ? fmtReceived(r.received) : '';
         const note = r && r.note ? `<div class="cite">${esc(r.note)}</div>` : '';
         const samp = r && (r.sample || r.source === 'sample') ? '<span class="rfp-sample">SAMPLE</span>' : '';
-        const prof = c.profile || c.name ? profileHtml(c) : '';
+        const prof = c.profile ? profileHtml(c, { includeName: false }) : '';
         return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}">
           <div class="rfp-top"><div class="rfp-firm">${esc(name)}${samp}</div><div class="rfp-amt">${amt}</div></div>
           <div class="rfp-status">${status}${lowest}${replied ? gapTxt(r.vs_estimate) : ''}</div>
@@ -602,12 +602,28 @@ function collectEmailDraft() {
 }
 const NF = 'not found';
 const link = (u, t) => u && u !== NF ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : NF;
-function profileHtml(c) {
-  const p = c.profile; if (!p) return '';
-  const hist = (p.massdot_history || []).map(h => `<li>${esc(h.contract)}: rank ${h.rank} of ${h.bidders}, ${money(h.amount)}${h.low_bidder_recommended_award ? ' <b>(low bidder, recommended award)</b>' : ''} <a href="${esc(h.source)}" target="_blank" rel="noopener">source</a></li>`).join('') || `<li>${NF}: no bids in the 3 real bid tabs we have</li>`;
-  return `<details class="prof"><summary>Profile <span class="tag ${p.tag === 'Established' ? 'est' : ''}">${esc(p.tag)}</span></summary><div class="pbody">
+function shortTag(p) {
+  const t = (p && p.tag) || '';
+  if (/^established/i.test(t)) return 'Established';
+  if (/^limited/i.test(t)) return 'Limited';
+  return t;
+}
+function bidLabel(p) {
+  const n = ((p && p.massdot_history) || []).length;
+  return n === 1 ? '1 MassDOT bid' : `${n} MassDOT bids`;
+}
+function profileHtml(c, opts) {
+  const p = c.profile;
+  const includeName = !opts || opts.includeName !== false;
+  if (!p) return includeName ? `<span class="firm-name">${esc(c.name)}</span>` : '';
+  const tag = shortTag(p);
+  const tagHtml = tag ? `<span class="tag ${tag === 'Established' ? 'est' : ''}" title="${esc(p.tag || '')}${p.tag_basis ? ': ' + p.tag_basis : ''}">${esc(tag)}</span>` : '';
+  const summary = `${includeName ? `<span class="firm-name">${esc(c.name)}</span>` : '<span class="firm-name">Profile</span>'}${tagHtml}<span class="firm-bids">${esc(bidLabel(p))}</span>`;
+  const place = opts && opts.place;
+  return `<details class="prof"><summary>${summary}</summary><div class="pbody">
+    ${place ? `<div class="cite">${esc(place)}</div>` : ''}
     <div><b>Website:</b> ${link(p.website)} <span class="cite">(${esc(p.website_check)})</span></div>
-    <div><b>MassDOT history</b> <span class="cite">(${esc(p.tag_basis)})</span><ul>${hist}</ul><div class="cite">${esc(p.massdot_history_note)} On the 2023 CMS004 Bridge-Construction list: ${esc(p.on_2023_cms004_bridge_construction_list)} ${link(p.on_2023_cms004_source, 'source')}</div></div>
+    <div><b>MassDOT history</b> <span class="cite">(${esc(p.tag_basis)})</span><ul>${(p.massdot_history || []).map(h => `<li>${esc(h.contract)}: rank ${h.rank} of ${h.bidders}, ${money(h.amount)}${h.low_bidder_recommended_award ? ' <b>(low bidder, recommended award)</b>' : ''} <a href="${esc(h.source)}" target="_blank" rel="noopener">source</a></li>`).join('') || `<li>${NF}: no bids in the 3 real bid tabs we have</li>`}</ul><div class="cite">${esc(p.massdot_history_note)} On the 2023 CMS004 Bridge-Construction list: ${esc(p.on_2023_cms004_bridge_construction_list)} ${link(p.on_2023_cms004_source, 'source')}</div></div>
     <div><b>Bridge experience:</b> ${esc(p.bridge_experience)} ${p.bridge_experience_source !== NF ? link(p.bridge_experience_source, 'source') : ''}</div>
     <div><b>Repair types (bearings, diaphragms, scour):</b> ${esc(p.repair_type_experience)}</div>
     <div><b>MassDOT prequalification:</b> ${link(p.prequalification_url, 'program info')} <span class="cite">(no public per-firm status; request the unofficial list)</span></div></div></details>`;
@@ -633,7 +649,7 @@ function renderEmailForm(d) {
   const selected = new Set(d.selected || []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
-    return `<div class="firmrow"><label class="firm"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}> ${esc(c.name)}${place ? ` <span class="muted">(${esc(place)})</span>` : ''}</label>${profileHtml(c)}</div>`;
+    return `<div class="firmrow"><label class="firm" title="${esc(c.name)}"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}></label>${profileHtml(c, { includeName: true, place })}</div>`;
   }).join('');
   const note = d.source === 'clerk'
     ? 'Text supplied by the Clerk bot. You can still edit it before approving.'
@@ -644,6 +660,7 @@ function renderEmailForm(d) {
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
     <div class="firms">${firms}</div>
+    <div class="cite">Established / Limited reflects the three MassDOT bid tabs in this dataset, not firm size. Open a firm for experience and sources.</div>
     <label class="f2">To</label>
     <input id="em_to" value="${esc(toDefault)}" placeholder="${esc(toPh)}" autocomplete="off">
     <label class="f2">Cc</label>
