@@ -32,7 +32,7 @@ def build(bg, ac, path, assumptions, jack=None):
     ws.freeze_panes = "C2"; ws.auto_filter.ref = f"A1:{get_column_letter(len(ACOLS)+len(EDIT))}{n}"
     # Bridges sheet
     wb2 = wb.create_sheet("Bridges")
-    bcols = ["bridge", "town", "group", "reason", "evidence", "other_flags", "source", "newest_report", "report_date", "ratings_used", "db_ratings", "db_condition", "status_041", "n_actions", "n_urgent_contractor", "n_conflicts", "labels", "who_acts"]
+    bcols = ["bridge", "town", "group", "reason", "evidence", "other_flags", "source", "newest_report", "report_date", "ratings_used", "db_ratings", "db_condition", "status_041", "n_actions", "n_urgent_contractor", "n_conflicts", "sub_label", "labels", "who_acts"]
     wb2.append(bcols)
     for c in wb2[1]: c.font = Font(bold=True)
     for _, b in bg.assign(_o=bg.group.map(order)).sort_values(["_o", "bridge"]).iterrows():

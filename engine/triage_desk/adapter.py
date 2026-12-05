@@ -14,8 +14,9 @@ Group map (our label -> CONTEXT key):
   No action -> none
   no report on file and No action -> noreport
 
-Jack's B5 answers (newer than CONTEXT.md section 7) are the ones this engine follows.
-CONTEXT still expects A-13-024=verify, N-14-007=act, B-16-586=act. See README.md.
+Group sub-label: "Records disagree: database pending update" maps to `verify` (see `sub_label` / `group_label`).
+Reasons are plain sentences; the evidence (report file + page, database field) is kept in the separate `evidence` field.
+This engine follows the newer answers in the data doc, not CONTEXT.md section 7. See README.md.
 """
 from __future__ import annotations
 import csv, json, re
@@ -38,11 +39,20 @@ GROUP_MAP = {
 }
 COLORS = {"act": "F8696B", "contract": "F4B183", "verify": "FFC000", "plan": "9DC3E6", "none": "C6E0B4", "noreport": "D9D9D9"}
 
-def _ev(text):
-    m = re.search(r"([^/\s]+\.pdf)\s+p\.(\d+)", text or "", re.I)
+def _ev_items(text, report_date=""):
+    """Turn the native evidence string into evidence items (report file + page; database field) with a plain description."""
+    text = text or ""
+    items = []
+    m = re.search(r"([^/\s]+\.pdf)\s+p\.(\d+)", text, re.I)
     if m:
-        return {"source": m.group(1), "page": int(m.group(2)), "text": text}
-    return {"source": "DERIVED_bridges.csv" if "DERIVED" in (text or "") else (text or ""), "page": None, "text": text or ""}
+        d = f" dated {report_date}" if report_date else ""
+        items.append({"source": m.group(1), "page": int(m.group(2)), "text": f"Inspection report{d}, page {m.group(2)}"})
+    if "DERIVED" in text or not m:
+        fields = re.findall(r"[A-Z][A-Z0-9_]+_\d{3}[A-Z]?(?:=\w+)?", text)
+        what = ("database field " + ", ".join(dict.fromkeys(fields))) if fields else "database record"
+        if "PUBLIC_storm" in text: items.append({"source": "PUBLIC_storm_events.csv", "page": None, "text": "NOAA storm events record"})
+        else: items.append({"source": "DERIVED_bridges.csv", "page": None, "text": f"NBI {what}"})
+    return items
 
 def _num(v):
     v = S(v)
@@ -77,7 +87,7 @@ def write_context_outputs(bg, ac, wo):
             buy = S(row.procurement_path) or "unknown"
             start = S(row.earliest_start) or None
             crew = S(row.assigned_crew) or None
-        ev = [_ev(b.evidence)]
+        ev = _ev_items(S(b.evidence), S(b.report_date))
         findings = []
         for _, a in fa.sort_values("action_id").iterrows():
             part, _, desc = (a.finding or "").partition(": ")
@@ -88,13 +98,12 @@ def write_context_outputs(bg, ac, wo):
             keys = ("deck", "super", "sub", "channel", "culvert")
             return {k: _num(vals[i]) if i < len(vals) else None for i, k in enumerate(keys)}
         g = context_group(b)
+        flags = [x.strip() for x in S(b.labels).split(" | ") if x.strip()] if "labels" in b.index else []
         reasons = [S(b.reason)]
         if S(b.other_flags):
             reasons += [x.strip() for x in S(b.other_flags).split(" | ") if x.strip()]
-        if S(b.get("labels") if hasattr(b, "get") else ""):
-            reasons += [x.strip() for x in S(b.labels).split(" | ") if x.strip()]
-        elif "labels" in b.index and S(b.labels):
-            reasons += [x.strip() for x in S(b.labels).split(" | ") if x.strip()]
+        reasons += [f for f in flags if f not in reasons]
+        sub = S(b.sub_label) if "sub_label" in b.index else ""
         bridges.append({
             "structure_number": sn,
             "bdept": b.bridge.split("/")[0],
@@ -103,12 +112,14 @@ def write_context_outputs(bg, ac, wo):
             "lat": nbi_deg(S(b.lat)),
             "lon": -nbi_deg(S(b.lon)),
             "group": g,
-            "group_label": S(b.group),
+            "group_label": sub or S(b.group),
+            "sub_label": sub or None,
             "reasons": reasons,
+            "flags": flags,
             "evidence": ev,
             "nbi_ratings": {**pack(db), "date": None},
             "report_ratings": ({**pack(used), "date": S(b.report_date) or None, "source": S(b.newest_report) or None} if not S(b.source).startswith("DB fallback") else None),
-            "records_disagree": S(b.group) == "Records disagree, please check" or "Records disagree" in S(b.other_flags),
+            "records_disagree": S(b.group) == "Records disagree, please check" or "disagree" in S(b.other_flags) or bool(sub),
             "contract_needed": int(b.n_urgent_contractor or 0) > 0 or S(b.group) == "Needs a contractor",
             "findings": findings,
             "est_cost": est,
@@ -127,7 +138,7 @@ def write_context_outputs(bg, ac, wo):
     wb.properties.creator = "triage-engine-adapter"
     ws = wb.active
     ws.title = "Review"
-    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Buying path", "Earliest start", "Decision", "Engineer's note"]
+    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Buying path", "Earliest start", "Decision", "Engineer's note", "Flags", "Sub-label"]
     ws.append(cols)
     for c in ws[1]:
         c.font = Font(bold=True); c.alignment = Alignment(wrap_text=True)
@@ -138,16 +149,16 @@ def write_context_outputs(bg, ac, wo):
         ws.append([
             x["bdept"], x["town"], x["group"],
             x["reasons"][0] if x["reasons"] else "",
-            x["evidence"][0]["text"] if x["evidence"] else "",
+            "; ".join(e["text"] for e in x["evidence"]),
             x.get("who_acts") or ("contractor request" if x["contract_needed"] else "crew work order"),
-            x["est_cost"], x["buying_path"], x["earliest_start"], "", ""
+            x["est_cost"], x["buying_path"], x["earliest_start"], "", "", " | ".join(x["flags"]), x["sub_label"] or ""
         ])
         ws.cell(ws.max_row, 3).fill = PatternFill("solid", fgColor=COLORS.get(x["group"], "FFFFFF"))
     dv = DataValidation(type="list", formula1='"Approve,Edit,Reject"', allow_blank=True)
     ws.add_data_validation(dv)
     if ws.max_row >= 2:
         dv.add(f"J2:J{ws.max_row}")
-    for i, w in enumerate([14, 16, 12, 60, 40, 28, 14, 36, 14, 14, 30], 1):
+    for i, w in enumerate([14, 16, 12, 70, 40, 28, 14, 36, 14, 14, 30, 70, 34], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "C2"
     wb.save(out / "review.xlsx")

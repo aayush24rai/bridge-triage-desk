@@ -1,7 +1,8 @@
-run1 sha256=feff78ecead9e73123e4d78a5ecafa8269ccc0976c98f320053ce59a007315f3
-run2 sha256=feff78ecead9e73123e4d78a5ecafa8269ccc0976c98f320053ce59a007315f3
+config FAIR_TO_POOR_WITH_NEWER_REPORT=records_disagree_db_pending
+run1 sha256=1a5b5e34b6465f9b1dd189fde4f638c9de5b0e4a0f83bb6fe4c4b18f0a6c5d32
+run2 sha256=1a5b5e34b6465f9b1dd189fde4f638c9de5b0e4a0f83bb6fe4c4b18f0a6c5d32
 IDENTICAL=True
-A-13-024/0EF: Act now | expected Act now | PASS | newest report moves bridge condition F -> Poor (min of deck/super/sub/culvert); Jack B5: Fair in database, poor in report = Act now (P14)
-B-16-586/58K: No action | expected No action | PASS | ACT-B-16-586-58K-01: 'Immediate' label but severity Minor on crew work (graffiti -> crew (B2)): treated as Schedule, no action (Jack B5 B-16-586, provisional; P5)
-C-20-004/0F1: Act now | expected Act now | PASS | ACT-C-20-004-0F1-01: 'Immediate' finding (B3 Act now); contractor: diaphragm connections (B2); temporary structure (P4)
-N-14-007/01G: Records disagree, please check | expected Records disagree, please check | PASS | report contradicts itself: Minor/Schedule: Piers - Pier cap spalling with exposed rebar on a Poor bridge (ratings 7/2/6/N) (B3; P13)
+A-13-024/0EF: Records disagree, please check | expected Records disagree, please check | PASS | The newest inspection report (dated 2025-07-08) rates this bridge Poor, but the database still says Fair. The database looks out of date rather than wrong: confirm the new ratings and update the database record.
+B-16-586/58K: No action | expected No action | PASS | The report labels this 'Immediate' but rates it Minor, and it is routine crew work (graffiti). Treated as routine; no action needed, though an engineer may want to check how the report coded it.
+C-20-004/0F1: Act now | expected Act now | PASS | The inspector marked this finding Immediate (diaphragm connections). It needs a contractor. The bridge is a temporary structure.
+N-14-007/01G: Records disagree, please check | expected Records disagree, please check | PASS | The report contradicts itself: a structural problem (Piers - Pier cap spalling with exposed rebar is rated only Minor / Schedule) on a bridge in Poor condition.

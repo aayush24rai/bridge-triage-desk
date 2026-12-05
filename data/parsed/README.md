@@ -11,3 +11,5 @@ Person B adds three new files, parsed from the inspection-report PDFs themselves
 | `conflicts_full.csv` | Newest-report vs NBI differences, used by the engine for the Records-disagree group. Produced by `engine/triage_desk/analysis/analyze.py`. |
 
 Do not overwrite `reports.csv` / `defs.csv`. Rebuild the `*_full` files with `python3 engine/triage_desk/analysis/parse_reports.py` (needs the PDFs under `data/raw/.../docs/`).
+
+- `narrative_flags_full.csv`: report pages whose narrative text suggests a beam lost support (written by `engine/triage_desk/analysis/narrative_scan.py`; used for the "Engineer review: possible critical" flag).

@@ -8,4 +8,4 @@ cd "$HERE"
 python3 triage.py
 python3 test_determinism.py
 echo "native outputs: $HERE/out"
-echo "CONTEXT.md adapter outputs: $(python3 -c 'from paths import context_out_dir; print(context_out_dir())')"
+echo "UI outputs (bridges.json, review.xlsx): $(python3 -c 'from paths import context_out_dir; print(context_out_dir())')"
