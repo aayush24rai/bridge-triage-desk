@@ -755,14 +755,73 @@ async function copyEmail() {
   catch { $('em_msg').textContent = 'Could not copy automatically; select the body and copy it manually.'; }
 }
 
+/* ----- Review panel resize (desktop only) ----- */
+const RIGHT_MIN = 340, RIGHT_DEFAULT = 420, RIGHT_MAX_FRAC = 0.7, RIGHT_KEY = 'triage.rightWidth';
+function rightMax() {
+  // Never exceed 70vw, and leave room for the list + a usable map.
+  const vw = window.innerWidth;
+  const cap70 = Math.floor(vw * RIGHT_MAX_FRAC);
+  const fit = vw - 20 - 20 - 340 - 180; // padding + gaps + left column + mid floor
+  return Math.max(RIGHT_MIN, Math.min(cap70, fit));
+}
+function applyRightWidth(w, persist) {
+  if (isMobile()) {
+    document.documentElement.style.removeProperty('--right-w');
+    return;
+  }
+  const clamped = Math.min(rightMax(), Math.max(RIGHT_MIN, Math.round(Number(w) || RIGHT_DEFAULT)));
+  document.documentElement.style.setProperty('--right-w', clamped + 'px');
+  if (persist) localStorage.setItem(RIGHT_KEY, String(clamped));
+  if (window.BridgeMap) BridgeMap.invalidate();
+}
+function resetRightWidth() {
+  localStorage.removeItem(RIGHT_KEY);
+  applyRightWidth(RIGHT_DEFAULT, false);
+}
+function bindRightResize() {
+  const h = $('right-resizer');
+  if (!h || h.dataset.bound) return;
+  h.dataset.bound = '1';
+  const saved = Number(localStorage.getItem(RIGHT_KEY));
+  if (!isMobile()) applyRightWidth(saved || RIGHT_DEFAULT, false);
+  h.addEventListener('dblclick', e => { e.preventDefault(); if (!isMobile()) resetRightWidth(); });
+  h.addEventListener('pointerdown', e => {
+    if (isMobile() || e.button !== 0) return;
+    e.preventDefault();
+    document.body.classList.add('col-resizing');
+    const startX = e.clientX;
+    const startW = $('right').getBoundingClientRect().width;
+    const move = ev => applyRightWidth(startW + (startX - ev.clientX), false);
+    const up = () => {
+      document.body.classList.remove('col-resizing');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (!isMobile()) applyRightWidth($('right').getBoundingClientRect().width, true);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+  window.addEventListener('resize', () => {
+    if (isMobile()) { document.documentElement.style.removeProperty('--right-w'); return; }
+    const saved = Number(localStorage.getItem(RIGHT_KEY));
+    applyRightWidth(saved || ($('right') && $('right').getBoundingClientRect().width) || RIGHT_DEFAULT, false);
+  });
+}
+
 /* ----- boot ----- */
-bindSheetModal(); bindMobile();
+bindSheetModal(); bindMobile(); bindRightResize();
 MOBILE_MQ.addEventListener('change', () => {
   if (!isMobile()) {
     document.body.classList.remove('mobile-tab-left','mobile-tab-mid','mobile-tab-right');
     const back = $('mBack'); if (back) back.hidden = true;
-    if (window.BridgeMap) BridgeMap.invalidate();
-  } else setMobileTab(mobileTab || 'left');
+    const saved = Number(localStorage.getItem(RIGHT_KEY));
+    applyRightWidth(saved || RIGHT_DEFAULT, false);
+  } else {
+    document.documentElement.style.removeProperty('--right-w');
+    setMobileTab(mobileTab || 'left');
+  }
 });
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };

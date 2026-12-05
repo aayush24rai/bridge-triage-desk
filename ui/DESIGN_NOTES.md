@@ -59,6 +59,9 @@ Why those pieces are shown at all:
 - **Citations.** Evidence source names that end in `.pdf` link to `/files/source/<filename>`. Simulated current-cycle PDFs are bundled under `data/parsed/reports/`. Real Ashfield town reports are not bundled (they are large); the route serves a parsed extract, and only the Burton Hill Road / A-13-025 public URL recorded in the event SOURCES.csv is offered. Rule tags link to CONTEXT.md. Header links open the Excel sheet, the decision log, CONTEXT.md, DESIGN_NOTES.md, and SOURCES.md.
 - **Deep link `#bridge=<structure_number>`.** The hash stays in sync with the selection, so a colleague can open the same bridge. `?select=<bdept>` still works as a fallback. Copy link puts the URL on the clipboard.
 
+On a desktop screen the Review column has a drag handle on its left edge. It can be resized between 340px and 70% of the viewport (and not so wide that the map column disappears); the width is stored in `localStorage`. Double-click the handle to reset to 420px. The map is told to `invalidateSize` as the column moves. The handle is hidden in the mobile tab layout, and the column width is not applied there.
+
+
 ### The SAMPLE DATA banner
 
 Until B1 and B2 write `engine/output/bridges.json`, the server falls back to `ui/sample/bridges.sample.json` and shows a yellow banner: ratings and locations are real, findings are simulated, costs are placeholders. The sample is never written into `engine/output/`. When the real file appears, the banner goes away and the server re-reads the file if it changes.

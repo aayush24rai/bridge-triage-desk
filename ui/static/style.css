@@ -10,11 +10,17 @@ header h1{font-size:17px;margin:0;font-weight:650}header .sub{opacity:.75;font-s
 .refs a:hover{color:#fff}
 #sample-banner{background:#fef3c7;color:#92400e;border-bottom:1px solid #f5d98b;padding:5px 18px;font-size:12.5px;font-weight:600}
 #sample-banner[hidden]{display:none}
-main{flex:1;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,420px);gap:10px;padding:10px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,var(--right-w,420px));gap:10px;padding:10px;min-height:0}
 .col{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .col>h2{margin:0;padding:10px 14px;font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);border-bottom:1px solid var(--line);flex:0 0 auto;display:flex;justify-content:space-between}
 .scroll{overflow:auto;padding:0;flex:1;min-width:0;min-height:0}
 #right,#detail{min-width:0;overflow-x:hidden}
+#right{position:relative}
+.col-resizer{position:absolute;left:0;top:0;bottom:0;width:10px;cursor:col-resize;z-index:6;touch-action:none;background:transparent}
+.col-resizer::after{content:'';position:absolute;left:4px;top:18%;bottom:18%;width:2px;border-radius:1px;background:#c5cdd6}
+.col-resizer:hover::after,body.col-resizing .col-resizer::after{background:var(--brand)}
+body.col-resizing{cursor:col-resize;user-select:none}
+body.col-resizing #map{pointer-events:none}
 #detail{padding:12px 14px 96px;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-word}
 .filters{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center;user-select:none}
@@ -147,6 +153,7 @@ button.sec:hover{background:#f3f5f8}
 #sample-banner .banner-short{display:none}
 
 @media (max-width: 800px){
+  .col-resizer{display:none}
   header{padding:6px 10px;gap:6px}
   header h1{font-size:15px}
   header .sub{display:none}
