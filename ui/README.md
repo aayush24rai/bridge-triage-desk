@@ -4,6 +4,8 @@ Review page for the engineer: a filtered list of bridges, the map, and a detail 
 **Approve / Edit / Reject**. Every decision is appended to `engine/output/decision_log.csv`
 through `engine/decision_log.py`, the same writer the Excel import uses.
 
+Design rationale (why the layout, the grouping rules, and where each field comes from): [DESIGN_NOTES.md](DESIGN_NOTES.md).
+
 Wireframe: `design/wireframe.png`. Prototype looks: `design/screenshot.png`, `design/screenshot-chat.png`.
 This page, running on sample data: `design/page-sample-data.png`.
 
