@@ -142,8 +142,9 @@ def load_contractors(path=None) -> list[dict]:
                 "address": (row.get("address") or "").strip(),
                 "email": email,
             })
-    # Public emails researched from each firm's official website live on the profile
-    # (email_guess=True means a domain guess, never treat it as confirmed).
+    # Only addresses actually published on the firm's official website, with the
+    # exact page URL. Never invent or guess (no estimating@/info@ + domain).
+    # A guessed flag, if present in an old file, is ignored.
     profiles = {}
     prof_path = UI / "data" / "contractor_profiles.json"
     try:
@@ -153,15 +154,14 @@ def load_contractors(path=None) -> list[dict]:
         profiles = {}
     for c in out:
         rec = profiles.get(c["name"]) or {}
-        if not c.get("email") and rec.get("email") and valid_email(rec.get("email")):
+        if (not c.get("email") and rec.get("email") and valid_email(rec.get("email"))
+                and not rec.get("email_guess")):
             c["email"] = rec["email"]
-            c["email_guess"] = bool(rec.get("email_guess"))
             c["email_source"] = rec.get("email_source") or ""
     local = load_local_emails()
     for c in out:
         if local.get(c["name"]):
             c["email"] = local[c["name"]]
-            c["email_guess"] = False
             c["email_source"] = "typed on this server"
     return [c for c in out if c["name"]]
 
@@ -468,9 +468,9 @@ def template_draft(bridge: dict, selected: list[dict] | None = None, today: date
         "show": True,
         "source": "template",
         "kind": kind,
-        "to": default_to(),
+        "to": "",
         "cc": "",
-        "bcc": firm_bcc(selected),
+        "bcc": "",
         "to_placeholder": TO_PLACEHOLDER,
         "subject": _subject(bridge, kind),
         "body": _body(bridge, kind, selected, due),
@@ -494,9 +494,9 @@ def draft_for(bridge: dict, selected: list[dict] | None = None, today: date | No
             "show": True,
             "source": "clerk",
             "kind": _kind(bridge),
-            "to": data.get("to") or default_to(),
+            "to": data.get("to") or "",
             "cc": data.get("cc") or "",
-            "bcc": data.get("bcc") or firm_bcc(chosen),
+            "bcc": data.get("bcc") or "",
             "to_placeholder": TO_PLACEHOLDER,
             "subject": data.get("subject") or "",
             "body": data.get("body") or "",
