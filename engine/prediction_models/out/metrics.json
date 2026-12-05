@@ -1,0 +1,186 @@
+{
+ "accuracy_line": "Fit on NBI history through 2015 only: predicted the next governing-rating drop within two years for 27% of the bridges that actually dropped in 2016-2025 (n=59; open-ended predictions count as misses); naive 'entry year + network median' baseline 44%. 80% band contained the outcome for 86% of 176 bridges.",
+ "within2": 0.2711864406779661,
+ "n_dropped": 59,
+ "naive_within2": 0.4406779661016949,
+ "band_coverage": 0.8579545454545454,
+ "n_eval": 176,
+ "yesno": 0.5056818181818182,
+ "majority": 0.6647727272727273,
+ "by_method": {
+  "network_median": {
+   "hit": 0.23076923076923078,
+   "n": 52
+  },
+  "own_trend": {
+   "hit": 0.5714285714285714,
+   "n": 7
+  }
+ },
+ "prob_backtest": {
+  "2": {
+   "h": 2,
+   "n": 182,
+   "base_rate": 0.10989010989010989,
+   "brier": 0.15367932319604125,
+   "brier_base": 0.09781427363844947,
+   "auc": 0.5683641975308642,
+   "mean_pred": 0.20165567208095472
+  },
+  "5": {
+   "h": 5,
+   "n": 177,
+   "base_rate": 0.1751412429378531,
+   "brier": 0.2290423076493583,
+   "brier_base": 0.14446678796003704,
+   "auc": 0.5175651789659743,
+   "mean_pred": 0.3158854193199673
+  }
+ },
+ "hazard_backtest": {
+  "2": {
+   "h": 2,
+   "n": 182,
+   "base_rate": 0.10989010989010989,
+   "brier": 0.08903884125627978,
+   "brier_base": 0.09781427363844947,
+   "auc": 0.6313271604938272,
+   "mean_pred": 0.12120169938691365
+  },
+  "5": {
+   "h": 5,
+   "n": 177,
+   "base_rate": 0.1751412429378531,
+   "brier": 0.13852486472554668,
+   "brier_base": 0.14446678796003704,
+   "auc": 0.6436146707909854,
+   "mean_pred": 0.2727389386487105
+  }
+ },
+ "prob_model_used": "yearly_hazard_by_rating",
+ "yearly_hazard": {
+  "6": 0.05782312925170068,
+  "5": 0.04297872340425532,
+  "7": 0.05653846153846154,
+  "9": 0.5208333333333334,
+  "8": 0.17708333333333334,
+  "4": 0.022245762711864406,
+  "3": 0.0423728813559322,
+  "2": 0.07894736842105263,
+  "0": 0.25
+ },
+ "output_mode": "inspect_early_warning",
+ "pricing": {
+  "loo_mdape": 0.32834877516693894,
+  "loo_within25": 0.47368421052631576,
+  "loo_n": 190,
+  "rehab_per_m2": {
+   "lo": 1311.8615801542633,
+   "mid": 6531.31640150332,
+   "hi": 6900.58000928129,
+   "n": 88
+  },
+  "replace_per_m2": {
+   "lo": 1179.4480728907472,
+   "mid": 7105.984586908305,
+   "hi": 25222.758806912607,
+   "n": 102
+  },
+  "repair_per_sy_repaired": {
+   "lo": 441.1111111111111,
+   "mid": 698.3333333333333,
+   "hi": 955.5555555555555
+  },
+  "bid_item_office_vs_low_mdape": 0.2857142857142858,
+  "bid_item_n": 553,
+  "bid_project_office_vs_low": {
+   "608634": 0.094,
+   "612159": 0.048,
+   "612184": 0.04
+  },
+  "n_exc": 2,
+  "n_mat": 2
+ },
+ "time_at_rating": [
+  {
+   "rating": 9,
+   "n_spells": 1,
+   "n_drops": 1,
+   "n_censored": 0,
+   "km_median_years": 2.0,
+   "km_p10": 2.0,
+   "km_p90": 2.0,
+   "median_completed_spells": 2.0
+  },
+  {
+   "rating": 8,
+   "n_spells": 12,
+   "n_drops": 9,
+   "n_censored": 3,
+   "km_median_years": 3.0,
+   "km_p10": 2.0,
+   "km_p90": 10.0,
+   "median_completed_spells": 3.0
+  },
+  {
+   "rating": 7,
+   "n_spells": 46,
+   "n_drops": 26,
+   "n_censored": 20,
+   "km_median_years": 12.0,
+   "km_p10": 2.0,
+   "km_p90": NaN,
+   "median_completed_spells": 9.0
+  },
+  {
+   "rating": 6,
+   "n_spells": 88,
+   "n_drops": 41,
+   "n_censored": 47,
+   "km_median_years": 12.0,
+   "km_p10": 4.0,
+   "km_p90": NaN,
+   "median_completed_spells": 6.0
+  },
+  {
+   "rating": 5,
+   "n_spells": 91,
+   "n_drops": 35,
+   "n_censored": 56,
+   "km_median_years": 15.0,
+   "km_p10": 4.0,
+   "km_p90": NaN,
+   "median_completed_spells": 8.0
+  },
+  {
+   "rating": 4,
+   "n_spells": 55,
+   "n_drops": 9,
+   "n_censored": 46,
+   "km_median_years": NaN,
+   "km_p10": 6.0,
+   "km_p90": NaN,
+   "median_completed_spells": 6.0
+  },
+  {
+   "rating": 3,
+   "n_spells": 12,
+   "n_drops": 2,
+   "n_censored": 10,
+   "km_median_years": 14.0,
+   "km_p10": 14.0,
+   "km_p90": 14.0,
+   "median_completed_spells": 7.5
+  },
+  {
+   "rating": 2,
+   "n_spells": 5,
+   "n_drops": 0,
+   "n_censored": 5,
+   "km_median_years": NaN,
+   "km_p10": NaN,
+   "km_p90": NaN,
+   "median_completed_spells": NaN
+  }
+ ]
+}

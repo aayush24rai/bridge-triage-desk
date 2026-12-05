@@ -1,0 +1,201 @@
+structure_number_008,triage_group,report_source,nbi_min_rating,report_min_rating,best_current_rating,findings_score,n_severe_critical,n_section_loss_scour,element_poor_share,element_cs4_qty,age_years,flood_events_15km_2015_2025,over_water,scour_critical,storm_exposure,wo_repair_emergency_3y,wo_open_or_deferred,drops_last10y,risk_now_score,risk_now_flag,nbi_lags_report
+B160174WYDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.27022009390195073,15633.0,76,121,False,False,0,2,1,1,68.2,risky now,False
+B160444TEDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,33.18,4,0,0.09446784611064307,6.0,61,133,False,False,0,7,0,1,80.7,risky now,False
+B160813HPDOT634,Act now,newest report,4.0,4.0,4.0,41.0,4,2,0.08628027096668882,91.0,47,133,False,False,0,6,2,0,75.0,risky now,False
+B161298RRMBTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,,,101,126,False,False,0,6,4,0,57.6,risky now,False
+B161073HADOT634,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,,,41,120,False,False,0,6,3,0,53.0,risky now,False
+B160804RQDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,45.18,6,0,,,61,130,False,False,0,3,2,0,65.3,risky now,False
+B161814ENDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,35.5,3,1,0.2022022022022022,123.0,105,119,False,False,0,5,1,0,79.3,risky now,False
+B163654FDDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,51.12,6,2,,,61,143,True,False,143,7,2,0,74.6,risky now,False
+C010084DMDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.2509647543092359,1699.0,26,139,True,False,139,5,1,0,67.1,risky now,False
+C010394DNDOTNBI,Plan,newest report,4.0,4.0,4.0,28.56,3,0,0.13600767688537793,1859.0,70,141,True,False,141,3,2,1,86.0,risky now,False
+B161093H8DOT634,Needs a contractor,DB fallback (no report in repo),2.0,2.0,2.0,0.0,0,0,,,36,105,False,False,0,2,2,1,58.1,risky now,False
+S170363BKDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,32.0,3,1,,,53,132,False,False,0,6,1,2,72.6,risky now,False
+B160524FEDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,72.0,9,1,0.40904366555217453,2904.0,61,143,False,False,0,6,2,0,78.6,risky now,False
+B162818R8DOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.04438645481483288,1563.0,56,129,False,False,0,3,0,2,67.0,risky now,False
+B160564REDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.48987821360255834,11722.0,62,146,False,False,0,4,0,0,64.9,risky now,False
+B1603238AMUNNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,,,17,130,True,False,130,4,0,1,59.0,risky now,False
+B161294VMMBTNBI,Needs a contractor,newest report,3.0,3.0,3.0,45.3,5,2,,,51,126,False,False,0,4,1,1,73.1,risky now,False
+B160434TFDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,48.0,6,1,0.2974204295918625,4.0,61,133,False,False,0,6,4,0,77.8,risky now,False
+B164574EEMDCNBI,Plan,newest report,4.0,4.0,4.0,24.0,3,0,0.039391392064559515,94.0,75,139,False,False,0,2,0,0,72.3,risky now,False
+B160784RNDOTNBI,Needs a contractor,newest report,4.0,4.0,4.0,27.15,3,0,,,61,129,False,False,0,7,1,1,71.1,risky now,False
+B160134ETDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.010011946072017748,0.0,15,131,True,False,131,1,0,0,57.9,risky now,False
+B162584FNDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.013044200731139913,21.0,30,136,False,False,0,3,2,0,57.0,risky now,False
+B1624537UMUNNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.03299846982902003,27.0,75,130,False,False,0,8,0,1,68.6,risky now,False
+B160504T6DOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.22883994683880768,10331.0,61,140,False,False,0,4,0,1,68.4,risky now,False
+S170224E2DOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.12137772037869166,2182.0,43,138,False,False,0,6,2,1,67.2,risky now,False
+C010314DRDOTNBI,Act now,newest report,3.0,3.0,3.0,48.0,6,0,0.017810844324202456,27.0,43,131,False,False,0,7,2,1,80.9,risky now,False
+B160494T8DOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.004872211968592611,4.0,61,137,False,False,0,6,1,1,65.0,risky now,False
+B160544T2DOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.13634352307713804,741.0,33,144,False,False,0,3,0,0,60.1,risky now,False
+B165758YJDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.0169971671388102,0.0,27,130,False,False,0,4,1,0,42.6,ok,False
+B160114F2DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.01107011070110701,0.0,14,144,False,False,0,3,2,0,38.5,ok,False
+B167028W4DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.010045591530793601,0.0,24,130,False,False,0,2,1,0,39.0,ok,False
+B1665491EDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.0057373992369259014,0.0,29,126,False,False,0,1,0,0,39.1,ok,False
+B161304ERDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.008627700576358687,36.0,43,126,False,False,0,4,2,0,51.6,ok,False
+B160614RMDOTNBI,Needs a contractor,newest report,5.0,5.0,5.0,18.21,1,3,0.5548575473367545,1717.0,62,139,False,False,0,3,0,1,73.0,risky now,False
+B1623639UDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.005530882714819719,6.0,49,118,False,False,0,4,3,1,56.6,ok,False
+S170093G6DOT634,Plan,newest report,5.0,5.0,5.0,3.15,0,0,,,20,138,False,False,0,3,0,1,54.5,ok,False
+B1664891HDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,8.448621818565847e-05,0.0,29,130,False,False,0,3,2,0,39.3,ok,False
+B1664392ADOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.0938011376918881,588.0,28,130,False,False,0,2,0,0,51.0,ok,False
+B1623639PDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.006981251021504121,80.0,49,118,False,False,0,1,0,0,49.5,ok,False
+B165629GVMPANBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,,,30,124,False,False,0,2,2,0,41.7,ok,False
+B1664791JDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.00996126175982291,0.0,26,129,False,False,0,2,0,0,39.5,ok,False
+B163604T4DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.3958721028590763,2219.0,61,143,True,False,143,5,0,0,64.9,risky now,False
+B165748YQDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.003357314148681055,0.0,27,130,False,False,0,6,1,0,41.6,ok,False
+B161772KYDOTNBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,0.0,0.0,24,111,True,False,111,4,0,1,52.6,ok,False
+B166598MDDOTNBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,0.0036372033947231685,0.0,25,127,False,False,0,3,1,0,46.7,ok,False
+B161923F2DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,129,146,True,False,146,4,0,1,53.6,ok,False
+B16620630DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.00024205748865355523,0.0,27,132,False,False,0,5,0,0,40.3,ok,False
+B160174WVDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.07221150359973066,3342.0,76,124,False,False,0,5,2,0,57.4,ok,False
+B1601637RMUNNBI,No action,newest report,6.0,6.0,6.0,0.48,0,2,0.0009331143624962676,5.0,34,126,False,False,0,2,0,1,53.0,ok,False
+B1623639YDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.07790916187227154,8015.0,49,117,False,False,0,3,0,0,54.0,ok,False
+B161974X5MPANBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,111,130,False,False,0,3,0,0,49.2,ok,False
+B166059U0DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.004234847402642287,0.0,27,133,False,False,0,5,1,1,46.2,ok,False
+B162244EWDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,87,95,True,False,95,0,0,0,43.9,ok,False
+B160683GWDOT634,Plan,newest report,5.0,5.0,5.0,11.5,0,1,0.9545155777573288,22194.0,73,128,False,False,0,3,0,0,68.7,risky now,False
+B160964VDMBTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,46,142,False,False,0,5,3,1,43.2,ok,False
+B16564A1QMPANBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,25,124,False,False,0,0,1,0,31.5,ok,False
+S17012AE7DOT634,Plan,newest report,5.0,5.0,5.0,4.8,0,0,,,27,135,False,False,0,3,3,2,58.8,ok,False
+C010143FVDOT634,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.3307696278325505,623.0,71,143,False,False,0,6,0,0,59.2,risky now,False
+B1664991GDOTNBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,0.00020130175132523654,0.0,26,129,False,False,0,4,6,0,46.7,ok,False
+B161993H6DOT634,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.2965155388133997,0.0,67,126,False,False,0,3,0,0,57.0,risky now,False
+B161173HFDOT634,"Records disagree, please check",newest report,5.0,4.0,4.0,14.09,1,1,,,39,120,False,False,0,4,1,1,67.5,risky now,True
+B16105390MUNNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,76,127,False,False,0,8,2,1,54.3,ok,False
+B16562A87MPANBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,30,124,False,False,0,5,1,1,41.4,ok,False
+S170193GCDOT634,No action,newest report,6.0,6.0,6.0,0.24,0,1,0.016701636592530423,0.0,34,137,False,False,0,2,0,0,49.4,ok,False
+B162813EGDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.05809073265405143,1000.0,56,130,False,False,0,5,1,0,55.4,ok,False
+B161298MQMBTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,101,126,False,False,0,1,1,0,47.2,ok,False
+B160974VEMBTNBI,No action,newest report,6.0,6.0,6.0,0.48,0,2,,,45,143,False,False,0,5,0,0,46.8,ok,False
+B160134EMDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.010946465377973372,169.0,15,133,True,False,133,1,0,0,43.3,ok,False
+B166457LFDOTNBI,No action,newest report,6.0,6.0,6.0,0.48,0,0,0.008505984567713712,0.0,31,127,False,False,0,2,1,0,48.9,ok,False
+B1665791BDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.001124985937675779,2.0,26,129,False,False,0,2,1,0,38.2,ok,False
+B160174WUDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.06977767217241646,2991.0,76,124,False,False,0,5,1,0,57.4,ok,False
+B160954VCMBTNBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,,,44,141,False,False,0,4,0,0,45.0,ok,False
+B160604RKDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.09592386727303352,649.0,62,139,False,False,0,4,2,0,56.5,ok,False
+B163854VWMBTNBI,No action,newest report,6.0,6.0,6.0,0.48,0,0,,,45,142,False,False,0,3,1,1,50.0,ok,False
+B1665982NDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,24,126,False,False,0,2,0,0,40.6,ok,False
+B163554RPDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.263925577121856,614.0,61,144,False,False,0,7,3,0,58.3,risky now,False
+B1664491UDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.002699055330634278,0.0,28,128,False,False,0,3,1,1,44.7,ok,False
+B1623639WDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.02250979374065975,60.0,49,117,False,False,0,2,0,0,51.6,ok,False
+B162703D4DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.08605755797708857,1418.0,42,113,False,False,0,4,0,0,46.1,ok,False
+B160584RDDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,33,146,False,False,0,2,1,0,34.8,ok,False
+B1645138YMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,134,130,True,False,130,0,0,0,45.2,ok,False
+B16301B8HDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.06196193928409606,506.0,45,137,False,False,0,2,0,0,52.4,ok,False
+B16298B85DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.03600689952565761,65.0,45,137,False,False,0,3,2,1,57.3,ok,False
+B165099RPDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.0003592083048960092,0.0,26,129,False,False,0,3,0,0,46.8,ok,False
+B160174WXDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.11790615045332027,5929.0,76,122,False,False,0,3,1,0,56.7,ok,False
+B160994VGMBTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,44,135,False,False,0,3,2,1,41.4,ok,False
+B161263FHDOTNBI,Plan,newest report,5.0,5.0,5.0,2.18,0,0,0.0019108790043419973,69.0,36,126,False,False,0,3,4,1,62.8,watch,False
+B162144VTMBTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,31,107,False,False,0,4,1,0,36.3,ok,False
+B160174X2DOTNBI,Plan,newest report,5.0,5.0,5.0,6.0600000000000005,0,0,0.02345615443251402,6.0,76,122,False,False,0,4,1,0,65.4,watch,False
+B166039PFDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,22,128,False,False,0,1,0,0,31.1,ok,False
+B166618R0DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.005245943084677738,0.0,24,126,False,False,0,3,0,1,51.9,ok,False
+B166629Q3DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.003615819209039548,0.0,20,127,False,False,0,4,0,0,38.7,ok,False
+B1606638DMUNNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.5772937653144569,1821.0,54,130,False,False,0,4,1,0,57.4,risky now,False
+S170293BNDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.3622351187306996,30.0,53,130,False,False,0,0,3,1,58.2,risky now,False
+S170333BLDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.07330493432729854,959.0,53,132,False,False,0,3,1,0,54.1,ok,False
+B16494AAGMBTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,32,113,False,False,0,3,0,0,43.6,ok,False
+B16558A8UMPANBI,No action,newest report,6.0,6.0,6.0,0.24,0,0,,,25,124,False,False,0,1,0,0,39.5,ok,False
+B166118Y3DOTNBI,No action,newest report,6.0,6.0,6.0,0.48,0,0,0.025011751317384527,0.0,25,130,False,False,0,5,4,0,51.2,ok,False
+B166569Q6DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.045825735352414174,1506.0,26,127,False,False,0,3,1,2,56.8,ok,False
+S170394E6DOTNBI,Plan,newest report,5.0,5.0,5.0,9.120000000000001,0,2,0.3677053824362606,9878.0,11,140,False,False,0,8,0,1,67.7,risky now,False
+B163534RGDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.008552049542907697,0.0,61,145,False,False,0,5,1,0,53.6,ok,False
+B163842CQMUNNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.013002864210389271,45.0,44,122,True,False,122,5,2,1,63.9,watch,False
+B1603438BMUNNBI,Plan,newest report,5.0,5.0,5.0,3.21,0,1,0.0009213736575585809,0.0,23,129,True,False,129,3,0,2,68.2,watch,False
+B160604RJDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.14730962735567493,285.0,62,139,False,False,0,3,2,0,56.1,ok,False
+B162503D1DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.01254573393824089,807.0,42,113,True,False,113,7,3,0,59.4,ok,False
+B166029E7DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.020621608288110507,0.0,27,133,False,False,0,4,1,1,47.4,ok,False
+B162813DYDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.15827420927209707,1719.0,56,133,False,False,0,4,1,0,56.2,ok,False
+S170183GDDOT634,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,33,142,False,False,0,3,2,1,48.5,ok,False
+B16301B8FDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.16175042939287582,500.0,45,137,False,False,0,1,0,1,42.2,ok,False
+S17011AW2DOT634,No action,newest report,7.0,7.0,7.0,0.24,0,0,,,20,137,False,False,0,5,1,1,38.6,ok,False
+B167038M6DOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,24,127,False,False,0,0,1,0,23.7,ok,False
+B1666982JDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,24,128,False,False,0,2,0,0,25.2,ok,False
+B16677BQ7MBTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,31,130,False,False,0,1,0,0,26.3,ok,False
+B1659057VMPANBI,No action,newest report,7.0,7.0,7.0,0.24,0,1,0.0002947099562846898,0.0,24,121,False,False,0,3,0,0,37.9,ok,False
+B166078YPDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,27,129,False,False,0,0,1,0,24.8,ok,False
+B1669168VDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,21,132,False,False,0,5,1,0,26.8,ok,False
+B165835VUDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.012290390348835747,347.0,23,131,False,False,0,1,1,0,30.7,ok,False
+B166589RMDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,22,127,False,False,0,2,1,0,24.6,ok,False
+B161593HCDOT634,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,30,127,False,False,0,9,2,0,30.1,ok,False
+B1668182PDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.00070859167404783,0.0,24,128,False,False,0,4,0,0,31.7,ok,False
+B16496AAJMBTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,43,136,False,False,0,3,2,0,29.2,ok,False
+B163928QGDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.00376325692781389,0.0,24,130,False,False,0,1,1,0,29.9,ok,False
+B166078YKDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.00031640563202024995,2.0,27,130,False,False,0,2,0,0,30.8,ok,False
+B16167AQFDOT634,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,14,105,False,False,0,3,1,1,29.2,ok,False
+B165769EKDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,27,131,False,False,0,6,0,0,29.1,ok,False
+B166629UTDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.055580159433126664,0.0,22,129,False,False,0,0,1,0,31.2,ok,False
+B16606633DOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,27,130,False,False,0,4,0,0,28.1,ok,False
+B166679QPDOTNBI,No action,newest report,7.0,7.0,7.0,0.24,0,1,,,21,127,False,False,0,0,0,0,30.3,ok,False
+B166909ARDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,23,129,False,False,0,2,0,0,24.8,ok,False
+B1639291RDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,4.7097831615832404e-05,1.0,37,128,False,False,0,0,1,0,30.5,ok,False
+B16004B5JMUNNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,13,104,True,False,104,5,2,1,36.7,ok,False
+B165089RQDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,23,128,False,False,0,1,0,0,24.0,ok,False
+B165965VRDOTNBI,No action,newest report,7.0,7.0,7.0,0.48,0,2,3.718301479883989e-05,0.0,21,129,False,False,0,1,1,0,36.0,ok,False
+B166759QMDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0035973711518505706,0.0,21,128,False,False,0,3,0,0,30.6,ok,False
+B161874EJDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,18,102,True,False,102,1,1,0,29.2,ok,False
+B166718TLDOTNBI,No action,newest report,7.0,7.0,7.0,0.24,0,0,,,25,128,False,False,0,3,0,0,33.9,ok,False
+B161663H4DOT634,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.06002814919071077,0.0,32,105,False,False,0,5,1,0,37.9,ok,False
+B161964F5DOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,16,127,False,False,0,2,0,0,23.8,ok,False
+B1658658KMPANBI,No action,newest report,7.0,7.0,7.0,0.93,0,0,,,23,121,False,False,0,5,1,0,36.1,ok,False
+B16584911DOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.006245414770805062,97.0,24,129,False,False,0,3,1,0,32.1,ok,False
+A130010KBDOTNBI,Act now,newest report,6.0,4.0,4.0,12.3,1,2,,,74,13,True,False,13,3,1,1,74.2,risky now,True
+A13004B1QDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,19,22,True,False,22,1,0,0,28.7,ok,False
+A1301090EDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,19,15,True,False,15,0,0,0,27.5,ok,False
+A13012B1RDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,19,22,True,False,22,0,0,0,28.0,ok,False
+A130140FNMUNNBI,"Records disagree, please check",newest report,5.0,4.0,4.0,38.37,4,8,,,88,14,True,False,14,0,0,1,74.8,risky now,True
+A130150FKMUNNBI,"Records disagree, please check",newest report,6.0,5.0,5.0,7.2,2,0,,,86,26,True,False,26,1,0,0,61.9,risky now,True
+A130200FMMUNNBI,"Records disagree, please check",newest report,4.0,4.0,4.0,21.6,3,0,,,87,12,True,False,12,6,0,2,79.4,risky now,False
+A130230FLMUNNBI,"Records disagree, please check",newest report,6.0,5.0,5.0,19.0,4,0,,,88,23,True,False,23,1,0,0,63.6,risky now,True
+A130240EFMUNNBI,"Records disagree, please check",newest report,6.0,4.0,4.0,9.0,1,0,,,88,22,True,False,22,2,0,0,70.4,risky now,True
+A130250FJMUNNBI,Plan,newest report,6.0,6.0,6.0,7.4,1,0,,,87,22,True,False,22,0,0,1,58.1,ok,False
+A130270FPMUNNBI,Plan,newest report,5.0,5.0,5.0,8.21,0,3,,,86,28,True,False,28,2,1,0,63.1,watch,False
+A13028C6VMUNNBI,No action,newest report,8.0,8.0,8.0,0.0,0,0,,,5,12,True,False,12,0,0,1,27.3,ok,False
+A13039C2TMUNNBI,No action,DB fallback (no report in repo),8.0,8.0,8.0,0.0,0,0,,,7,12,True,False,12,1,0,1,28.1,ok,False
+P1002301RMUNNBI,Plan,newest report,7.0,7.0,7.0,0.4,0,0,,,33,22,True,False,22,1,0,0,40.2,ok,False
+C1000303HMUNNBI,Needs a contractor,newest report,4.0,4.0,4.0,46.5,6,1,,,87,7,True,False,7,1,2,1,74.6,risky now,False
+C200040F1MUNNBI,Act now,newest report,2.0,2.0,2.0,75.06,6,2,,,86,27,True,False,27,1,1,2,82.1,risky now,False
+G1100604HMUNNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,,,65,7,True,False,7,0,1,0,55.0,risky now,False
+B030520DADOT634,"Records disagree, please check",newest report,4.0,4.0,4.0,29.15,3,1,,,85,20,False,False,0,5,1,1,72.3,risky now,False
+W370050ABDOTNBI,Plan,DB fallback (no report in repo),4.0,4.0,4.0,0.0,0,0,0.049910873440285206,3.0,102,6,True,False,6,0,1,1,70.0,risky now,False
+B280040KHDOTNBI,Plan,newest report,4.0,4.0,4.0,23.09,3,2,,,88,23,True,False,23,2,2,1,76.1,risky now,False
+C15003042MUNNBI,Needs a contractor,newest report,4.0,4.0,4.0,51.12,6,2,,,98,7,True,False,7,2,2,1,76.4,risky now,False
+N0800506BMUNNBI,Needs a contractor,newest report,4.0,4.0,4.0,31.09,3,1,,,87,1,True,False,1,1,0,2,75.0,risky now,False
+G1100804KMUNNBI,Needs a contractor,DB fallback (no report in repo),2.0,2.0,2.0,0.0,0,0,,,77,8,True,False,8,3,1,1,66.9,risky now,False
+N1400701GMUNNBI,"Records disagree, please check",newest report,2.0,2.0,2.0,54.15,3,0,,,74,7,True,False,7,2,1,1,78.2,risky now,False
+H05010010DOTNBI,No action,newest report,6.0,6.0,6.0,0.54,0,1,,,57,11,True,False,11,1,1,1,54.0,ok,False
+P10073ABTMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,28,20,True,False,20,1,0,1,43.0,ok,False
+C050070ENMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,22,27,True,False,27,2,0,1,42.5,ok,False
+S260134H6DOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,0.08089489120796671,0.0,33,20,False,False,0,2,2,0,43.6,ok,False
+P10054021MUNNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,35,21,True,False,21,3,0,0,49.4,ok,False
+A0403300DMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,87,8,True,False,8,1,0,0,42.9,ok,False
+W220234HGDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,29,18,False,False,0,2,0,1,38.8,ok,False
+P100650B3DOTNBI,Plan,newest report,5.0,5.0,5.0,6.8,0,3,0.0005323396326856535,0.0,94,17,True,False,17,2,0,0,67.4,watch,False
+C1000203GMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,87,7,True,False,7,3,0,0,44.4,ok,False
+C200060KADOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,88,29,True,False,29,3,1,1,51.3,ok,False
+N050090A1DOTNBI,Plan,newest report,5.0,5.0,5.0,7.24,0,1,0.12433067781115319,221.0,81,7,True,False,7,2,0,0,70.2,watch,False
+C18017AU4MUNNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,,,24,8,True,False,8,4,0,1,51.5,ok,False
+N140110ECDOTNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,67,7,True,False,7,5,0,1,48.9,ok,False
+H140140HWMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,86,4,True,False,4,0,0,1,45.7,ok,False
+S1000509RDOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.04533261802575107,3.0,102,5,True,False,5,3,0,0,60.6,watch,False
+N05013066MUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,71,7,True,False,7,0,0,0,40.5,ok,False
+S1001802GMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,67,5,True,False,5,4,1,0,43.2,ok,False
+S260154H2DOTNBI,Plan,newest report,5.0,5.0,5.0,3.15,0,1,0.19206671563755778,1536.0,33,19,False,False,0,3,0,0,62.8,watch,False
+P10060079MUNNBI,No action,newest report,6.0,6.0,6.0,0.18,0,0,,,17,19,True,False,19,1,0,2,48.8,ok,False
+C180360GEMUNNBI,Plan,newest report,6.0,6.0,6.0,2.48,0,1,,,87,5,True,False,5,2,0,0,52.0,ok,False
+N050060A3DOTNBI,No action,DB fallback (no report in repo),5.0,5.0,5.0,0.0,0,0,0.028937577511368336,0.0,71,7,True,False,7,1,0,0,56.8,ok,False
+S0300202BMUNNBI,Plan,newest report,5.0,5.0,5.0,6.27,0,0,,,33,2,True,False,2,1,0,2,61.8,watch,False
+S1003409QDOTNBI,Plan,newest report,5.0,5.0,5.0,3.21,0,1,0.01475558000628733,112.0,67,1,True,False,1,2,2,2,71.9,watch,False
+S0302107MMUNNBI,No action,DB fallback (no report in repo),6.0,6.0,6.0,0.0,0,0,,,87,2,True,False,2,3,0,1,48.4,ok,False
+N0801601CMUNNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,86,9,True,False,9,2,3,0,36.1,ok,False
+C05025BGCDOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,0.0,0.0,13,7,True,False,7,2,0,1,32.2,ok,False
+W41025001DOTNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,86,2,True,False,2,0,0,0,33.5,ok,False
+S26008C57MUNNBI,No action,DB fallback (no report in repo),8.0,8.0,8.0,0.0,0,0,,,5,20,True,False,20,0,1,1,27.8,ok,False
+S03005BL5MUNNBI,No action,DB fallback (no report in repo),8.0,8.0,8.0,0.0,0,0,,,11,2,True,False,2,0,0,0,21.6,ok,False
+W22007AUHDOTNBI,No action,newest report,7.0,7.0,7.0,0.3,0,0,0.0,0.0,19,20,True,False,20,0,0,1,40.4,ok,False
+W41006093MUNNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,88,11,True,False,11,1,0,0,36.1,ok,False
+B28017C69MUNNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,4,26,True,False,26,0,1,1,32.0,ok,False
+W37015C4RDOTNBI,No action,DB fallback (no report in repo),9.0,9.0,9.0,0.0,0,0,0.0,0.0,2,6,True,False,6,0,2,0,21.2,ok,False
+W09009BU0MUNNBI,Act now,newest report,7.0,,7.0,8.24,1,4,,,9,23,True,False,23,3,0,2,46.8,ok,False
+B03053BU3MUNNBI,No action,DB fallback (no report in repo),7.0,,7.0,0.0,0,0,,,9,14,True,False,14,1,0,2,34.0,ok,False
+D0100400VMUNNBI,No action,DB fallback (no report in repo),7.0,7.0,7.0,0.0,0,0,,,74,14,True,False,14,0,0,0,34.2,ok,False
