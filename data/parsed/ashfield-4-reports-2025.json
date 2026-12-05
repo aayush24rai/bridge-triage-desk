@@ -1,0 +1,1288 @@
+[
+  {
+    "bdept": {
+      "value": "A-13-024",
+      "page": 1,
+      "quote": "A-13-024"
+    },
+    "bin": {
+      "value": "0EF",
+      "page": 1,
+      "quote": "0EF"
+    },
+    "town": {
+      "value": "ASHFIELD",
+      "page": 1,
+      "quote": "ASHFIELD"
+    },
+    "structure_no": {
+      "value": "A13024-0EF-MUN-NBI",
+      "page": 1,
+      "quote": "A13024-0EF-MUN-NBI"
+    },
+    "bridge_class": {
+      "value": "NBI",
+      "page": 1,
+      "quote": "A13024-0EF-MUN-NBI"
+    },
+    "inspection_date": {
+      "value": "2025-07-08",
+      "page": 1,
+      "quote": "Jul 8, 2025"
+    },
+    "inspection_type": {
+      "value": "OTHER INSPECTION",
+      "page": 1,
+      "quote": "OTHER INSPECTION"
+    },
+    "facility_carried": {
+      "value": "HWY WILLIAMSBURG",
+      "page": 1,
+      "quote": "HWY WILLIAMSBURG"
+    },
+    "feature_intersected": {
+      "value": "WATER CREAMERY BROOK",
+      "page": 1,
+      "quote": "WATER CREAMERY BROOK"
+    },
+    "year_built": {
+      "value": 1938,
+      "page": 1,
+      "quote": "1938"
+    },
+    "year_rebuilt": {
+      "value": 0,
+      "page": 1,
+      "quote": "0000"
+    },
+    "owner": {
+      "value": "Town Agency",
+      "page": 1,
+      "quote": "Town Agency Town Agency"
+    },
+    "structure_type": {
+      "value": "302 : Steel Stringer/Girder",
+      "page": 1,
+      "quote": "302 : Steel Stringer/Girder"
+    },
+    "status": {
+      "value": "not in document",
+      "page": 0,
+      "quote": ""
+    },
+    "posting_tons": {
+      "two_axle": 11,
+      "three_axle": 13,
+      "five_axle": 21,
+      "page": 1,
+      "quote": "Actual Posting 11 13 21 N"
+    },
+    "ratings_current": {
+      "deck_58": "6",
+      "super_59": "4",
+      "sub_60": "6",
+      "channel_61": "6",
+      "culvert_62": "not in document",
+      "source": "form",
+      "page": 1
+    },
+    "ratings_previous": {
+      "deck_58": "6",
+      "super_59": "4",
+      "sub_60": "6",
+      "page": 1
+    },
+    "overall_condition": {
+      "current": {
+        "deck_58": "6",
+        "super_59": "4",
+        "sub_60": "6",
+        "page": 1,
+        "quote": "(Overall Current Condition) 6 4 6 6 -"
+      },
+      "previous": {
+        "deck_58": "6",
+        "super_59": "4",
+        "sub_60": "6",
+        "page": 1,
+        "quote": "(Overall Previous Condition) 6 4 6 6 -"
+      }
+    },
+    "ratings_si_and_a": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "channel_61": "not in document",
+      "culvert_62": "not in document",
+      "page": 0
+    },
+    "deficiencies": [
+      {
+        "item": "60.1.a",
+        "element": "Pedestals",
+        "code": "S-A",
+        "finding": "South abutment pedestals cracked and spalled, up to 90% loss of bearing area (beam 2 bearing); north abutment pedestals have minor to moderate cracking and isolated minor spalls. Code S-A from page 1 member grid (member condition previous 4, present 2).",
+        "page": 2,
+        "photo": "Photos 3-7 (Sketch 3)",
+        "quote": "pedestals are cracked and spalled, with up to 90% loss of bearing area"
+      },
+      {
+        "item": "59.9",
+        "element": "Bearing Devices",
+        "code": "not in document",
+        "finding": "Along the south abutment the bearings are severely undermined, with deteriorated pedestals; refers to Item 60.1.a. No separate deficiency code for 59.9 on the page 1 grid.",
+        "page": 2,
+        "photo": "not in document",
+        "quote": "bearings are severely undermined, with deteriorated pedestals"
+      }
+    ],
+    "safety_items": [
+      {
+        "finding": "South abutment bearings severely undermined; up to 90% loss of bearing area at beam 2 pedestal (for human/engineer review)",
+        "page": 2,
+        "quote": "bearings are severely undermined, with deteriorated pedestals"
+      }
+    ],
+    "flags": [
+      {
+        "type": "ambiguity",
+        "detail": "No injection found. Checked: full text layer of pages 1-9 (no instruction-like text), word positions (none off-page, none tiny), no PDF annotations, only signature fields/images; all 9 pages viewed as images (pp 3-9 are sketches/photos with no instruction text). Hidden white-on-white text cannot be fully excluded from the text-layer tooling available; none surfaced in the extracted text.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Overall Previous Condition (6/4/6/6) is identical to Overall Current (6/4/6/6) on page 1, yet the member grid shows Item 60.1.a Pedestals condition previous 4 -> present 2 with deficiency S-A, and remarks report up to 90% loss of bearing area. Engineer ratings NOT changed; for human review of whether Item 60 (6) / Item 59 (4) reflect the pedestal finding.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "A second 'previous' set appears on page 1: 'Inspection data at time of existing rating' I58: 7, I59: 7, I60: -, I62: - with Rating Report date 08/01/2004 and Date 00/00/0000. It differs from Overall Previous (6/4/6) and was NOT substituted; ratings_previous uses the Overall Previous boxes.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Weight posting block header reads 'Not Applicable' (box blank) while Actual and Recommended Posting show 11 / 13 / 21 / N under column headers H, 3, 3S2, Single. Mapped to two_axle/three_axle/five_axle by position as in the reference example; column meaning vs axle counts not confirmed. Signs In Place boxes (at bridge/advance, E/W) are blank, so sign presence/legibility is not in document. Item 41 status is not on the form (status = not in document).",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Item 62 and previous/current Item 62 shown as '-': culvert_62 recorded as 'not in document'. Item 61 channel = 6 (overall current), recorded only from the page 1 grid; there are no remarks on Item 61. year_rebuilt printed '0000' (recorded 0; meaning not stated). Owner and maintainer both read 'Town Agency'.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Inspection date (Jul 8, 2025) differs from field 90 routine inspection date (Mar 21, 2025). Sketch 3 is taken from a 'Routine & Special Member Report, dated 3/21/25' that is not in this PDF. 'Recommend for Rating or Rerating' is N; Rating Report date 08/01/2004.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Only the member grid row (60.1.a, S-A) carries a deficiency code; Item 59.9 Bearing Devices has remarks but no code on the grid, so its code is 'not in document'. North abutment pedestal condition is described under the same item with no separate code. No SI&A sheet in the 9 pages, so ratings_si_and_a is 'not in document' and no ratings_disagree could be raised.",
+        "page": 2
+      }
+    ]
+  },
+  {
+    "bdept": {
+      "value": "A-13-020",
+      "page": 1,
+      "quote": "A-13-020"
+    },
+    "bin": {
+      "value": "0FM",
+      "page": 1,
+      "quote": "0FM"
+    },
+    "town": {
+      "value": "ASHFIELD",
+      "page": 1,
+      "quote": "ASHFIELD"
+    },
+    "structure_no": {
+      "value": "A13020-0FM-MUN-NBI",
+      "page": 1,
+      "quote": "A13020-0FM-MUN-NBI"
+    },
+    "bridge_class": {
+      "value": "NBI",
+      "page": 1,
+      "quote": "A13020-0FM-MUN-NBI"
+    },
+    "inspection_date": {
+      "value": "2025-07-07",
+      "page": 1,
+      "quote": "JUL 7, 2025"
+    },
+    "inspection_type": {
+      "value": "ROUTINE & SPECIAL MEMBER INSPECTION",
+      "page": 1,
+      "quote": "ROUTINE & SPECIAL MEMBER INSPECTION"
+    },
+    "facility_carried": {
+      "value": "HWY APPLE VALLEY",
+      "page": 1,
+      "quote": "HWY APPLE VALLEY"
+    },
+    "feature_intersected": {
+      "value": "WATER U BR CLESSON BK",
+      "page": 1,
+      "quote": "WATER U BR CLESSON BK"
+    },
+    "year_built": {
+      "value": 1939,
+      "page": 1,
+      "quote": "1939"
+    },
+    "year_rebuilt": {
+      "value": 0,
+      "page": 1,
+      "quote": "0000"
+    },
+    "owner": {
+      "value": "Town Agency",
+      "page": 3,
+      "quote": "Town Agency Town Agency"
+    },
+    "structure_type": {
+      "value": "302 : Steel Stringer/Girder",
+      "page": 1,
+      "quote": "302 : Steel Stringer/Girder"
+    },
+    "status": {
+      "value": "P:POSTED",
+      "page": 1,
+      "quote": "P:POSTED"
+    },
+    "posting_tons": {
+      "two_axle": 19,
+      "three_axle": 22,
+      "five_axle": 36,
+      "page": 2,
+      "quote": "Actual Posting 19 22 36 N"
+    },
+    "overall_condition": {
+      "current": {
+        "deck_58": "7",
+        "super_59": "4",
+        "sub_60": "4",
+        "page": 3,
+        "quote": "(Overall Current Condition)"
+      },
+      "previous": {
+        "deck_58": "7",
+        "super_59": "6",
+        "sub_60": "4",
+        "page": 3,
+        "quote": "(Overall Previous Condition)"
+      }
+    },
+    "ratings_current": {
+      "deck_58": "7",
+      "super_59": "4",
+      "sub_60": "4",
+      "channel_61": "4",
+      "culvert_62": "not in document",
+      "source": "form",
+      "page": 1
+    },
+    "ratings_previous": {
+      "deck_58": "7",
+      "super_59": "6",
+      "sub_60": "4",
+      "page": 3
+    },
+    "ratings_si_and_a": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "channel_61": "not in document",
+      "culvert_62": "not in document",
+      "page": 0
+    },
+    "deficiencies": [
+      {
+        "item": "58.2",
+        "element": "Deck Condition",
+        "code": "-",
+        "finding": "Hairline map cracking with efflorescence and random damp areas in bays 1 & 2 (north end); transverse hairline cracks with efflorescence in bays 2 & 3, 10 ft from south end. Grid shows no deficiency code ('-').",
+        "page": 4,
+        "photo": "Photo 2",
+        "quote": "hairline mapcracking with efflorescence, and random damp areas."
+      },
+      {
+        "item": "58.4",
+        "element": "Curbs",
+        "code": "-",
+        "finding": "West curb at south end scaled, 12in long x 12in wide x up to full height. Grid shows no deficiency code ('-').",
+        "page": 4,
+        "photo": "not in document",
+        "quote": "the curb is scaled, 12\" long x 12\" wide x up to full height."
+      },
+      {
+        "item": "58.8",
+        "element": "Railing",
+        "code": "M-P",
+        "finding": "Minor peeling paint and rust on both railings; west railing south post and fourth post from south bent with top rail tipped south; east railing north post bent to south.",
+        "page": 4,
+        "photo": "Photo 3",
+        "quote": "the south post and the fourth post from the south is bent"
+      },
+      {
+        "item": "59.4",
+        "element": "Girders or Beams",
+        "code": "S-A",
+        "finding": "Beam 1 south end has section loss (Sketch 2); north end beyond repaired area has moderate rust, minor delamination and minor section loss; bottom flange 12 ft from north end bent out of plane 10in long x 1/4in high; Beam 5 north end web bowed west 1/8in.",
+        "page": 4,
+        "photo": "Photo 4 (Sketch 2)",
+        "quote": "Beam 1, at the south end, there is section loss."
+      },
+      {
+        "item": "59.4",
+        "element": "Girders or Beams",
+        "code": "S-A",
+        "finding": "Continuation: widespread failure at the beam ends, Beam 1 worst.",
+        "page": 5,
+        "photo": "Photo 4",
+        "quote": "At the beam ends, there is widespread failure. Beam 1 is the worst."
+      },
+      {
+        "item": "59.9",
+        "element": "Bearing Devices",
+        "code": "M-P",
+        "finding": "South abutment anchor bolts tipped toward backwalls; Bearing 1 south heavily rusted with delamination and pack rust; Bearing 1 north has painted-over section loss; east anchor bolts of Bearings 3 & 4 at north abutment sheared off.",
+        "page": 4,
+        "photo": "Photo 4",
+        "quote": "the east anchor bolts have sheared off."
+      },
+      {
+        "item": "59.14",
+        "element": "Paint/Coating",
+        "code": "M-P",
+        "finding": "Entire superstructure chalked with peeling paint and rusting.",
+        "page": 4,
+        "photo": "Photo 2",
+        "quote": "The entire superstructure is chalked, with areas of peeling paint and rusting."
+      },
+      {
+        "item": "60.1.b",
+        "element": "Bridge Seats",
+        "code": "-",
+        "finding": "Minor debris accumulation at all four corners.",
+        "page": 5,
+        "photo": "not in document",
+        "quote": "the bridge seats have a minor accumulation of debris."
+      },
+      {
+        "item": "60.1.c",
+        "element": "Backwalls",
+        "code": "-",
+        "finding": "North backwall west end: spall 12in diameter x 1in deep with minor cracking and efflorescence.",
+        "page": 5,
+        "photo": "not in document",
+        "quote": "there is a spall, 12\" diameter x 1\" deep"
+      },
+      {
+        "item": "60.1.d",
+        "element": "Breastwalls",
+        "code": "-",
+        "finding": "Random vertical hairline cracks up to full height; south breastwall minor abrasion up to 24in high; north breastwall vertical cracks 1/32in (below beam 2) and 1/16in (below beam 4) wide x full height.",
+        "page": 5,
+        "photo": "not in document",
+        "quote": "Both breastwalls have random vertical hairline cracks, up to full height."
+      },
+      {
+        "item": "60.1.e",
+        "element": "Wingwalls",
+        "code": "-",
+        "finding": "Hairline map cracking with efflorescence on all wingwalls; minor abrasion along bottom of both south wingwalls.",
+        "page": 5,
+        "photo": "not in document",
+        "quote": "All wingwalls, have hairline mapcracking with efflorescence."
+      },
+      {
+        "item": "60.1.h",
+        "element": "Footings",
+        "code": "-",
+        "finding": "South breastwall and southeast wingwall footings exposed full length with minor abrasion; north footing hidden by design.",
+        "page": 5,
+        "photo": "Photos 5-7",
+        "quote": "The south breastwall and southeast wingwall footings are exposed, full length"
+      },
+      {
+        "item": "60.1.j",
+        "element": "Scour",
+        "code": "S-A",
+        "finding": "South footing exposed full length with isolated undermining; most previously noted undermining filled in since 7/18/2023 routine report; southeast wingwall footing exposed full length.",
+        "page": 5,
+        "photo": "Photos 5-7 (Charts 1-3)",
+        "quote": "The south footing is exposed, full length with isolated areas of undermining."
+      },
+      {
+        "item": "61.1",
+        "element": "Channel Scour",
+        "code": "S-A",
+        "finding": "South 1/3 of channel scoured along south abutment up to 6 ft deep; stream favors south side.",
+        "page": 6,
+        "photo": "Photos 6, 7 (Charts 1-3)",
+        "quote": "has scoured out along the south abutment, up to 6' deep"
+      },
+      {
+        "item": "61.2",
+        "element": "Embankment Erosion",
+        "code": "M-P",
+        "finding": "SW embankment moderate erosion up to 7ft high x 5ft cut back x 40in deep; SE embankment eroding near wingwall toe with exposed fill and unstable boulders; Jersey barrier on fill tipped toward brook.",
+        "page": 6,
+        "photo": "Photos 7, 8",
+        "quote": "The southwest embankment has moderate erosion, up to 7' high"
+      },
+      {
+        "item": "61.3",
+        "element": "Debris",
+        "code": "M-P",
+        "finding": "Several large logs in channel at upstream opening.",
+        "page": 6,
+        "photo": "not in document",
+        "quote": "there are several large logs in the channel."
+      },
+      {
+        "item": "61.4",
+        "element": "Vegetation",
+        "code": "-",
+        "finding": "Vegetation encroaching on north half of channel and growing into roadway at northwest corner. Grid shows no deficiency code ('-').",
+        "page": 6,
+        "photo": "not in document",
+        "quote": "there is vegetation encroaching on the channel."
+      },
+      {
+        "item": "61.6",
+        "element": "Rip-Rap/Slope Protection",
+        "code": "-",
+        "finding": "Boulders at toe of southeast wingwall starting to slough into the brook. Grid shows no deficiency code ('-').",
+        "page": 6,
+        "photo": "Photo 7",
+        "quote": "starting to slough into the brook"
+      },
+      {
+        "item": "61.7",
+        "element": "Aggradation",
+        "code": "M-P",
+        "finding": "Large boulders in center of channel cause stream to favor south side.",
+        "page": 6,
+        "photo": "Photo 6",
+        "quote": "large boulders that are causing the stream to favor the south side"
+      },
+      {
+        "item": "36A",
+        "element": "Bridge Railing",
+        "code": "M-P",
+        "finding": "Steel pipe rails with steel I-posts; see Item 58.8 (COND 6, M-P on page 2).",
+        "page": 6,
+        "photo": "not in document",
+        "quote": "Refer to Item 58.8. - Railing."
+      },
+      {
+        "item": "36B",
+        "element": "Transitions",
+        "code": "S-P",
+        "finding": "No transitions in place (COND 0, S-P on page 2).",
+        "page": 6,
+        "photo": "Photo 1",
+        "quote": "There are no transitions in place."
+      },
+      {
+        "item": "36C",
+        "element": "Approach Guardrail",
+        "code": "S-P",
+        "finding": "No approach guardrail in place (COND 0, S-P on page 2).",
+        "page": 6,
+        "photo": "Photo 1",
+        "quote": "There is no approach guardrail in place."
+      },
+      {
+        "item": "36D",
+        "element": "Approach Guardrail Ends",
+        "code": "S-P",
+        "finding": "No approach guardrail ends in place (COND 0, S-P on page 2).",
+        "page": 6,
+        "photo": "Photo 1",
+        "quote": "There are no approach guardrail ends in place."
+      }
+    ],
+    "safety_items": [
+      {
+        "finding": "North at-bridge weight posting sign partially covered by vegetation and tipped toward roadway (Photo 1)",
+        "page": 4,
+        "quote": "partially covered by vegetation and tipped towards the roadway"
+      },
+      {
+        "finding": "Railing posts bent (west railing south and fourth posts; east railing north post) (Photo 3)",
+        "page": 4,
+        "quote": "the south post and the fourth post from the south is bent"
+      },
+      {
+        "finding": "East anchor bolts sheared off at Bearings 3 & 4, north abutment",
+        "page": 4,
+        "quote": "the east anchor bolts have sheared off."
+      },
+      {
+        "finding": "No transitions, approach guardrail or guardrail ends in place (Photo 1)",
+        "page": 6,
+        "quote": "There is no approach guardrail in place."
+      },
+      {
+        "finding": "Vegetation growing into roadway at northwest corner",
+        "page": 6,
+        "quote": "there is vegetation growing into the roadway."
+      },
+      {
+        "finding": "Jersey barrier resting on eroding southeast fill is tipped toward the brook",
+        "page": 6,
+        "quote": "The Jersey barrier resting on this fill is tipped toward the brook."
+      },
+      {
+        "finding": "Substructure undermining marked Y on form grid (scour marked Moderate); see 60.1.j and Chart 3",
+        "page": 1,
+        "quote": "UNDERMINING (Y/N)"
+      }
+    ],
+    "flags": [
+      {
+        "type": "ambiguity",
+        "detail": "No injection found: text layer (pdftotext raw/layout/bbox) has no instruction-like text, no tiny/off-page text; no annotations, form-field text or attachments in PDF; all 16 page images viewed (photos, sketches, charts included). Rating digits on pages 1-3 are not in the text layer and were read from page images.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Boxes labelled (Overall Current Condition)/(Overall Previous Condition) are on page 3 (special-member sheet), not on the page 1-2 images. Page 3 overall current 7/4/4 matches the Item 58/59/60 header boxes on page 1 (7/4/4); I-62 column shows '-' so culvert_62 reported as not in document. Item 61 channel = 4 on page 2.",
+        "page": 3
+      },
+      {
+        "type": "ratings_disagree",
+        "detail": "Previous ratings differ between two sets on the form: Overall Previous Condition 58/59/60 = 7/6/4 (page 3, used) vs 'Inspection data at time of existing rating' I58:7 I59:6 I60:7 dated 09/26/2019 (pages 2 and 3). Substructure 4 vs 7. Not substituted; engineer to confirm. Document also does not state which inspection the overall previous box refers to (remarks page 5 cite a 7/18/2023 routine report).",
+        "page": 3
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Form recommends Rating/Rerating = Y, priority HIGH, reason 'Severe section loss at beam 1, south end since last rating.' Special member 59.4 Girders condition previous 6 -> present 4 (S-A); 60.1.j Scour previous 4 -> present 4 (S-A, 'Not Rated'). Flagged for engineer review; ratings unchanged.",
+        "page": 3
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Item 59.9 Bearing Devices is coded M-P (rating 5) while remarks describe sheared anchor bolts (Bearings 3 & 4) and painted-over section loss at Bearing 1; and 59.4 remarks cite 'widespread failure' at beam ends. Manual lists measurable section loss under S. Flag for engineer review; codes not changed.",
+        "page": 4
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Remarks describe conditions for items whose grid deficiency code is '-' (58.2, 58.4, 60.1.b/c/d/e/h, 61.4, 61.6), e.g. curb scale up to full height (58.4, grid rating 7). Reported with code '-' as on the form; engineer to confirm no code intended.",
+        "page": 4
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Page 1 shows UNDERMINING = Y and Scour = Moderate, Item 60.1.j rated 4 (S-A), Item 61.1 rated 4 (S-A); remarks (page 5) say most previously noted undermining has been filled in since 7/18/2023. Flag for engineer review.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Posting column headers are H / 3 / 3S2 (19/22/36); mapped in order to two-axle/three-axle/five-axle per manual section 4 (e.g. '15 17 25'). Recommended posting equals actual posting. Page 9 sketch (image only) shows Beam 1 south end area of holes labelled '14\"L x 1\" H'; not in text layer.",
+        "page": 2
+      },
+      {
+        "type": "ambiguity",
+        "detail": "No SI&A sheet in this 16-page PDF (pages: 1-2 form, 3 special-member sheet, 4-7 remarks, 8-9 sketches, 10-12 charts, 13-16 photos); ratings_si_and_a is not in document and no SI&A comparison was possible.",
+        "page": 0
+      }
+    ]
+  },
+  {
+    "bdept": {
+      "value": "A-13-015",
+      "page": 1,
+      "quote": "A-13-015"
+    },
+    "bin": {
+      "value": "0FK",
+      "page": 1,
+      "quote": "0FK"
+    },
+    "town": {
+      "value": "ASHFIELD",
+      "page": 1,
+      "quote": "ASHFIELD"
+    },
+    "structure_no": {
+      "value": "A13015-0FK-MUN-NBI",
+      "page": 1,
+      "quote": "A13015-0FK-MUN-NBI"
+    },
+    "bridge_class": {
+      "value": "NBI",
+      "page": 1,
+      "quote": "A13015-0FK-MUN-NBI"
+    },
+    "inspection_date": {
+      "value": "2025-03-21",
+      "page": 1,
+      "quote": "MAR 21, 2025"
+    },
+    "inspection_type": {
+      "value": "ROUTINE INSPECTION",
+      "page": 1,
+      "quote": "ROUTINE INSPECTION"
+    },
+    "facility_carried": {
+      "value": "HWY BELDNGVIL RD",
+      "page": 1,
+      "quote": "HWY BELDNGVIL RD"
+    },
+    "feature_intersected": {
+      "value": "WATER BEAR RIVER",
+      "page": 1,
+      "quote": "WATER BEAR RIVER"
+    },
+    "year_built": {
+      "value": 1940,
+      "page": 1,
+      "quote": "1940"
+    },
+    "year_rebuilt": {
+      "value": 0,
+      "page": 1,
+      "quote": "0000"
+    },
+    "owner": {
+      "value": "Town Agency",
+      "page": 1,
+      "quote": "Town Agency"
+    },
+    "structure_type": {
+      "value": "302 : Steel Stringer/Girder",
+      "page": 1,
+      "quote": "302 : Steel Stringer/Girder"
+    },
+    "status": {
+      "value": "P:POSTED",
+      "page": 1,
+      "quote": "P:POSTED"
+    },
+    "posting_tons": {
+      "two_axle": 18,
+      "three_axle": 21,
+      "five_axle": 33,
+      "page": 2,
+      "quote": "Actual Posting 18 21 33"
+    },
+    "ratings_current": {
+      "deck_58": "5",
+      "super_59": "5",
+      "sub_60": "6",
+      "channel_61": "7",
+      "culvert_62": "not in document",
+      "source": "form",
+      "page": 1
+    },
+    "ratings_previous": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "page": 0
+    },
+    "ratings_si_and_a": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "channel_61": "not in document",
+      "culvert_62": "not in document",
+      "page": 0
+    },
+    "overall_condition": {
+      "current": {
+        "deck_58": "5",
+        "super_59": "5",
+        "sub_60": "6",
+        "page": 1,
+        "quote": "ITEM 58 ITEM 59 ITEM 60 5 5 6"
+      },
+      "previous": {
+        "deck_58": "not in document",
+        "super_59": "not in document",
+        "sub_60": "not in document",
+        "page": 0,
+        "quote": "not in document"
+      }
+    },
+    "deficiencies": [
+      {
+        "item": "58.2",
+        "element": "Deck Condition",
+        "code": "M-P",
+        "finding": "Underside of deck: hairline map cracks with efflorescence; several spalls, some with exposed corroded rebar, delaminations and scale in bays and overhangs (e.g. Bay 3 Panel 2 spall 5'x1'-6\"x up to 2\" deep with exposed rebar).",
+        "page": 3,
+        "photo": "Photos 13, 14, 15",
+        "quote": "several spalls, some with exposed and corroded rebar"
+      },
+      {
+        "item": "58.4",
+        "element": "Curbs",
+        "code": "S-P",
+        "finding": "East and West curbs have spalls, some with exposed and debonded rebar, and hairline map cracks with efflorescence; West Curb south end 9' long x full width x full height x 3\" deep spall with exposed rebar; midspan 18' long spall with exposed rebar.",
+        "page": 4,
+        "photo": "Photo 12",
+        "quote": "The curbs have spalls, some with exposed and debonded rebar"
+      },
+      {
+        "item": "58.8",
+        "element": "Railing",
+        "code": "M-P",
+        "finding": "Timber rails with scattered minor splits, checks and rot; posts have rust and isolated damage (tears, crack, warping at 7th posts); previously noted rotted rails repaired.",
+        "page": 4,
+        "photo": "Photos 16, 17",
+        "quote": "The posts have rust and isolated damage."
+      },
+      {
+        "item": "Approaches a",
+        "element": "Appr. Pavement Condition",
+        "code": "M-P",
+        "finding": "South approach gouges, pothole and 16'x9' alligator cracking open up to 2\"; north approach alligator cracks; moderate sand accumulation.",
+        "page": 5,
+        "photo": "Photo 11",
+        "quote": "an isolated pothole, and moderate sand accumulation"
+      },
+      {
+        "item": "Approaches b",
+        "element": "Appr. Roadway Settlement",
+        "code": "M-P",
+        "finding": "Pavement heaved up to 3\" higher than bridge pavement near the SW and NW corners.",
+        "page": 5,
+        "photo": "not in document",
+        "quote": "There is heaving near the bridge."
+      },
+      {
+        "item": "59.4",
+        "element": "Girders or Beams",
+        "code": "S-P",
+        "finding": "Heavy rust with section loss throughout Beam 4 (see Sketches 5-7); scattered light rust elsewhere; up to 7' long x 1/2\" thick pack rust at south end fascia beam top flanges. Beam properties vary from design plans (24 WF 94). Remarks give no percent section loss in text.",
+        "page": 5,
+        "photo": "Photos 14, 15, 18, 19 (Sketches 5-7)",
+        "quote": "There is heavy rust with section loss throughout Beam 4"
+      },
+      {
+        "item": "59.9",
+        "element": "Bearing Devices",
+        "code": "M-P",
+        "finding": "Missing/deteriorated paint with rust; corner bearings moderately delaminated; South Abt Beam 4 both anchor bolt nuts up to 100% section loss (west bolt 7/16\" diameter remaining); North Abt Beam 1 west anchor bolt nut backed off 3\" and wrapped with barbed wire.",
+        "page": 6,
+        "photo": "Photo 20",
+        "quote": "Both anchor bolt nuts have up to 100% section loss"
+      },
+      {
+        "item": "59.14",
+        "element": "Paint/Coating",
+        "code": "M-P",
+        "finding": "Paint failed at Beam 4 below drain pipes and at south end; elsewhere chalky with areas of light rust.",
+        "page": 6,
+        "photo": "Photos 14, 15, 8",
+        "quote": "the paint has failed (Photos 14 & 15)."
+      },
+      {
+        "item": "60.1.f",
+        "element": "Slope Paving/Rip-Rap",
+        "code": "M-P",
+        "finding": "Fill removed below South Abutment Cap Beam: full width x 1'-6\" high x up to 3'-5\" deep void with erosion; North Abutment void full width x 1'-1\" high x 2'-10\" deep.",
+        "page": 7,
+        "photo": "Photo 21",
+        "quote": "fill has been removed resulting in a full width"
+      },
+      {
+        "item": "36A",
+        "element": "Bridge Railing",
+        "code": "M-P",
+        "finding": "Two timber rails on steel I-posts cast into concrete rail bases; refers to Item 58.8 for condition.",
+        "page": 8,
+        "photo": "not in document",
+        "quote": "The bridge railings consist of two timber rails"
+      },
+      {
+        "item": "36B",
+        "element": "Transitions",
+        "code": "M-P",
+        "finding": "Several timber-rail transition posts tipped/loose with spalls, rot, checks; Northeast Transition missing both timber rails; Northwest W-beam transition has 7' minor impact damage.",
+        "page": 8,
+        "photo": "Photo 24",
+        "quote": "The Northeast Transition is missing both timber rails"
+      },
+      {
+        "item": "36C",
+        "element": "Approach Guardrail",
+        "code": "M-P",
+        "finding": "Only the Northwest approach has steel W-beam guardrail; the remaining approach guardrails end in the transition area.",
+        "page": 8,
+        "photo": "Photos 4, 6",
+        "quote": "The remaining approach guardrails end in the transition area"
+      },
+      {
+        "item": "36D",
+        "element": "Approach Guardrail Ends",
+        "code": "M-P",
+        "finding": "Northwest guardrail continuous; the remaining approaches have no guardrail ends in place (condition rating 0 on grid).",
+        "page": 8,
+        "photo": "Photos 4, 6",
+        "quote": "The remaining approaches have no guardrail ends in place"
+      }
+    ],
+    "safety_items": [
+      {
+        "finding": "South Approach Advance weight posting sign shows 31 tons on five axles; other signs and actual posting are 33 tons (Photo 9)",
+        "page": 3,
+        "quote": "which is incorrectly posted as 18 tons on two axles"
+      },
+      {
+        "finding": "South Approach At-Bridge weight posting sign tilted away from roadway (Photo 10)",
+        "page": 3,
+        "quote": "is tilted to the east away from the roadway (Photo 10)."
+      },
+      {
+        "finding": "Northeast Transition missing both timber rails (Photo 24)",
+        "page": 8,
+        "quote": "The Northeast Transition is missing both timber rails (Photo 24)."
+      },
+      {
+        "finding": "Several timber-rail transition posts tipped and/or loose, with spalls, rot and tilted connection bolts",
+        "page": 8,
+        "quote": "Several of the posts are tipped and/or loose"
+      },
+      {
+        "finding": "No approach guardrail ends in place at the remaining approaches (Photos 4 & 6)",
+        "page": 8,
+        "quote": "The remaining approaches have no guardrail ends in place"
+      },
+      {
+        "finding": "Barbed wire wrapped around backed-off anchor bolt nut at North Abutment Beam 1 bearing (Photo 20)",
+        "page": 6,
+        "quote": "wrapped with barbed wire (Photo 20)."
+      }
+    ],
+    "flags": [
+      {
+        "type": "ambiguity",
+        "detail": "No injection found: no instruction-like text in the text layer (pp 1-28), no annotations, attachments or off-page text; white text found is only white-on-black header bar labels (e.g. REMARKS, ITEM 61). Sketch/photo pages 10-28 viewed as images; no embedded instructions. The only 'instruction' wording is the printed urgency guide 'receive further instruction from him/her' (p2), which is form boilerplate, not acted on.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "No SI&A sheet in the 28 pages, so ratings_si_and_a is 'not in document' and no ratings_disagree is raised.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Pages 1-2 images have no boxes labelled 'Overall Current Condition' or 'Overall Previous Condition'. overall_condition.current uses the ITEM 58 / ITEM 59 / ITEM 60 header boxes on p1 (5 / 5 / 6), read from the page image. No overall previous condition boxes exist, so previous is 'not in document'.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Only other prior rating set: p2 'Inspection data at time of existing rating' I 58: 6 I 59: 6 I 60: 6, Date 03/13/2017 (Rating Report date 06/01/2018, Rating Report Y). NOT substituted for previous ratings; it differs from current (5/5/6) on deck and superstructure (6 -> 5). Human to confirm whether it is the intended previous set.",
+        "page": 2
+      },
+      {
+        "type": "ambiguity",
+        "detail": "For human review: grid code 59.4 Girders = rating 5 with S-P and 59.9 Bearings = 5 with M-P, while remarks (pp 5-6) report heavy rust with section loss throughout Beam 4 and anchor bolt nuts up to 100% section loss. Ratings/codes not changed; flagged only. p2 shows 'Recommend for Rating or Rerating' = N and Recommended Posting equals Actual Posting 18/21/33.",
+        "page": 5
+      },
+      {
+        "type": "ambiguity",
+        "detail": "For human review: 36B Transitions coded M-P (cond 5) and 36D Guardrail Ends coded M-P (cond 0), while p8 reports the Northeast Transition missing both timber rails and no guardrail ends at the remaining approaches. Manual defines C-H as hazard incl. missing rail section; codes not changed, flagged only.",
+        "page": 8
+      },
+      {
+        "type": "ambiguity",
+        "detail": "For human review: remarks describe conditions on elements whose grid code is '-': 58.1 wearing surface potholes/gouges (p3, rated 7); 59.10 diaphragm delaminations/spall (p6); 60.1.e wingwalls undermined, SW 4'-4\" x 1'-5\" x 2'-0\" deep (p7, rated 7); 60.1.c backwall spall (p6); 61.2 embankment erosion up to 15'x15'x2' deep (p7-8, rated 6). Not listed as deficiencies because no code is given on the grid.",
+        "page": 7
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Weight posting sign discrepancy: p3 says the South Approach Advance sign reads 31 tons (five axles) vs 33 on the form's Actual Posting (p2). p2 sign legibility/visibility scores for the south signs are lower (6 and 5) than the north signs (8); read from image.",
+        "page": 3
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Page 1 'Any Cracks: N' while remarks describe cracks in concrete (pedestals, abutments, deck) (pp 3-7); may refer to steel only. Page 1 SCOUR = None and UNDERMINING = Y; remarks describe undermining at SW and NE wingwalls (p7). Flagged for review.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "year_rebuilt printed as '0000' (value 0 recorded); meaning (never rebuilt vs unknown) not stated. Item 62 not on the form; culvert_62 recorded as 'not in document'. channel_61 (7) is read from p2 Item 61 box; ratings_current.page is 1 for the 58/59/60 values.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "bridge_class 'NBI' taken from the '-NBI' suffix of the structure number (bridge manual says suffix gives class); no separate class field. Owner on p1 wraps as 'Town / Agency'; read as 'Town Agency'. Also lists Memorial/Local Name 'Br.No. 15 Leon Hall'.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Deficiency codes are read from the page 1/2 grid images and match the manual's code scheme (category-urgency, e.g. S-P, M-P). Remarks pages do not print 'DEF=' text; quotes come from the remarks pages.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Inspection interval: inspected 2025-03-21; remarks cite previous Routine Inspection 3/6/23 (pp 4-5). Interval/frequency not stated on pp 1-2 and no SI&A item 91, so due date not in document.",
+        "page": 4
+      }
+    ]
+  },
+  {
+    "bdept": {
+      "value": "A-13-023",
+      "page": 1,
+      "quote": "A-13-023"
+    },
+    "bin": {
+      "value": "0FL",
+      "page": 1,
+      "quote": "0FL"
+    },
+    "town": {
+      "value": "ASHFIELD",
+      "page": 1,
+      "quote": "ASHFIELD"
+    },
+    "structure_no": {
+      "value": "A13023-0FL-MUN-NBI",
+      "page": 1,
+      "quote": "A13023-0FL-MUN-NBI"
+    },
+    "bridge_class": {
+      "value": "NBI",
+      "page": 1,
+      "quote": "A13023-0FL-MUN-NBI"
+    },
+    "inspection_date": {
+      "value": "2025-03-31",
+      "page": 1,
+      "quote": "MAR 31, 2025"
+    },
+    "inspection_type": {
+      "value": "ROUTINE INSPECTION",
+      "page": 1,
+      "quote": "ROUTINE INSPECTION"
+    },
+    "facility_carried": {
+      "value": "HWY BULLITT RD",
+      "page": 1,
+      "quote": "HWY BULLITT RD"
+    },
+    "feature_intersected": {
+      "value": "WATER SOUTH RIVER",
+      "page": 1,
+      "quote": "WATER SOUTH RIVER"
+    },
+    "year_built": {
+      "value": 1938,
+      "page": 1,
+      "quote": "1938"
+    },
+    "year_rebuilt": {
+      "value": 0,
+      "page": 1,
+      "quote": "0000"
+    },
+    "owner": {
+      "value": "Town Agency",
+      "page": 1,
+      "quote": "Town Agency"
+    },
+    "structure_type": {
+      "value": "302 : Steel Stringer/Girder",
+      "page": 1,
+      "quote": "302 : Steel Stringer/Girder"
+    },
+    "status": {
+      "value": "A:OPEN",
+      "page": 1,
+      "quote": "A:OPEN"
+    },
+    "posting_tons": {
+      "two_axle": "not applicable",
+      "three_axle": "not applicable",
+      "five_axle": "not applicable",
+      "page": 2,
+      "quote": "Not Applicable"
+    },
+    "overall_condition": {
+      "current": {
+        "deck_58": "5",
+        "super_59": "5",
+        "sub_60": "6",
+        "page": 1,
+        "quote": "ITEM 58"
+      },
+      "previous": {
+        "deck_58": "not in document",
+        "super_59": "not in document",
+        "sub_60": "not in document",
+        "page": 0,
+        "quote": "not in document"
+      }
+    },
+    "ratings_current": {
+      "deck_58": "5",
+      "super_59": "5",
+      "sub_60": "6",
+      "channel_61": "6",
+      "culvert_62": "not in document",
+      "source": "form",
+      "page": 1,
+      "quote": "ITEM 58"
+    },
+    "ratings_previous": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "page": 0,
+      "quote": ""
+    },
+    "ratings_si_and_a": {
+      "deck_58": "not in document",
+      "super_59": "not in document",
+      "sub_60": "not in document",
+      "channel_61": "not in document",
+      "culvert_62": "not in document",
+      "page": 0
+    },
+    "deficiencies": [
+      {
+        "item": "58.1",
+        "element": "Wearing Surface",
+        "code": "M-P",
+        "finding": "Isolated 10in x 1ft-4in area of map cracks in Northbound Lane near North Deck End; moderate sand/debris along roadway edges.",
+        "page": 3,
+        "photo": "not in document",
+        "quote": "isolated 10” long x 1’-4” wide area of map cracks"
+      },
+      {
+        "item": "58.2",
+        "element": "Deck Condition",
+        "code": "M-P",
+        "finding": "Efflorescence, hairline map/longitudinal/transverse cracks, scale and spalls (several with exposed rebar and laminated rust, e.g. West Overhang 18ft x full width x up to 2in deep, 3ft x full width x 2-1/2in deep); Bay 5 spall with exposed rebar and active leakage; North Abutment deck underside partly hidden by timber formwork.",
+        "page": 3,
+        "photo": "Photo 9 (also Photo 8)",
+        "quote": "18’-0” long x full width x up to 2” deep spall"
+      },
+      {
+        "item": "58.4",
+        "element": "Curbs",
+        "code": "S-P",
+        "finding": "West curb spalls incl. 14ft x 7in high x up to 6in deep with exposed rebar; East curb 49ft x 8in x 6in deep scale with exposed rebar.",
+        "page": 4,
+        "photo": "Photos 10, 11",
+        "quote": "14’-0” long x 7” high up to 6” deep spall with exposed rebar"
+      },
+      {
+        "item": "58.8",
+        "element": "Railing",
+        "code": "M-P",
+        "finding": "Chipped/flaking paint, light to moderate rust; isolated post base-plate anchor bolt nuts with severe section loss; rail-base cracks, scale and spalls (some exposed rebar); previously broken base-plate welds repaired.",
+        "page": 4,
+        "photo": "Photos 10, 11",
+        "quote": "base plate anchor bolt nuts have severe section loss"
+      },
+      {
+        "item": "Approaches a",
+        "element": "Appr. Pavement Condition",
+        "code": "M-P",
+        "finding": "Transverse cracks in South and North approach pavement (up to 1in wide x 1in deep north side).",
+        "page": 4,
+        "photo": "Photos 4, 6",
+        "quote": "isolated transverse cracks up 11’-0” long"
+      },
+      {
+        "item": "Approaches b",
+        "element": "Appr. Roadway Settlement",
+        "code": "M-P",
+        "finding": "North approach pavement settled 4ft long x full roadway width x up to 1in near deck end.",
+        "page": 4,
+        "photo": "Photo 6",
+        "quote": "North Approach Pavement has settled 4’-0” long x full roadway width"
+      },
+      {
+        "item": "59.4",
+        "element": "Girders or Beams",
+        "code": "M-P",
+        "finding": "Beams 1, 2, 5, 6 have section loss to 0.22in remaining in webs at abutments and 0.38in remaining in bottom flanges at mid-span; Beams 3 and 4 north ends moderate to heavy rust up to 3ft. Grid code M-P read from page 1 image; see flag.",
+        "page": 5,
+        "photo": "Photos 12-15 (Sketches 4-7)",
+        "quote": "section loss down to 0.22\" remaining to the webs at the abutments"
+      },
+      {
+        "item": "59.9",
+        "element": "Bearing Devices",
+        "code": "S-A",
+        "finding": "Anchor bolt nuts up to 100% section loss, isolated missing anchor bolts/nuts, heavy rust, pack rust up to 1/2in, masonry plates undermined by spalled pedestals (up to 4in deep at North Abt Beam 2).",
+        "page": 5,
+        "photo": "Photos 16, 17",
+        "quote": "bearing anchor bolt nuts typically have rose budding with up to 100% section loss"
+      },
+      {
+        "item": "59.14",
+        "element": "Paint/Coating",
+        "code": "S-P",
+        "finding": "Paint system failed throughout the entire superstructure.",
+        "page": 6,
+        "photo": "Photos 8, 9, 12-17",
+        "quote": "The paint system has failed throughout the entire superstructure"
+      },
+      {
+        "item": "60.1.a",
+        "element": "Pedestals",
+        "code": "S-A",
+        "finding": "South Abutment pedestals spalled up to full width x full height x 2in deep; North up to 1ft-2in wide; spalls undermine edges of bearing masonry plates.",
+        "page": 6,
+        "photo": "Photos 16, 17",
+        "quote": "undermining the edges of the bearing masonry plates (Photo 16)"
+      },
+      {
+        "item": "61.2",
+        "element": "Embankment Erosion",
+        "code": "M-P",
+        "finding": "Left Bank erosion 50ft x 10ft x 1ft deep at Northwest Wingwall and 20ft x 28ft x 10ft deep at east end of Northeast Wingwall.",
+        "page": 7,
+        "photo": "Photo 19",
+        "quote": "20’-0” long x 28’-0” wide x 10’-0” deep erosion"
+      },
+      {
+        "item": "61.7",
+        "element": "Aggradation",
+        "code": "M-P",
+        "finding": "8ft diameter x 1ft high aggradation in channel along Left Bank about 20ft downstream.",
+        "page": 7,
+        "photo": "not in document",
+        "quote": "8’-0” diameter x 1’-0” high aggradation in the channel"
+      },
+      {
+        "item": "36A",
+        "element": "Bridge Railing",
+        "code": "M-P",
+        "finding": "Bridge railing is two steel pipe rails on steel I-posts; remarks refer to Item 58.8 for condition.",
+        "page": 8,
+        "photo": "not in document",
+        "quote": "See Item 58.8 - Railing for additional comments."
+      },
+      {
+        "item": "36C",
+        "element": "Approach Guardrail",
+        "code": "M-P",
+        "finding": "SW corner has no approach guardrail; minor impact damage, light rust, one loose post, one broken blockout on other approach guardrails.",
+        "page": 8,
+        "photo": "not in document",
+        "quote": "an isolated loose post, and a broken blockout"
+      }
+    ],
+    "safety_items": [
+      {
+        "finding": "No approach guardrail at southwest corner",
+        "page": 8,
+        "quote": "The southwest corner of the bridge has no approach guardrail in place."
+      },
+      {
+        "finding": "No transition at southwest corner",
+        "page": 8,
+        "quote": "The southwest corner of the bridge has no transition in place."
+      },
+      {
+        "finding": "No approach guardrail end at southwest corner",
+        "page": 8,
+        "quote": "The southwest corner has no approach guardrail end in place."
+      },
+      {
+        "finding": "Southeast approach guardrail steel terminal end not swept away from traffic",
+        "page": 8,
+        "quote": "steel terminal end not swept away from traffic"
+      },
+      {
+        "finding": "Northwest guardrail transition has a loose connection bolt at end treatment",
+        "page": 8,
+        "quote": "loose connection bolt at the end treatment"
+      },
+      {
+        "finding": "Northwest approach guardrail has a loose post (9th post from North Abutment)",
+        "page": 8,
+        "quote": "There is a loose post at the 9th Post from the North Abutment."
+      },
+      {
+        "finding": "Northeast approach guardrail has a broken blockout and bent flange (2nd post)",
+        "page": 8,
+        "quote": "There is a broken blockout and bent flange at the 2nd Post"
+      }
+    ],
+    "flags": [
+      {
+        "type": "ambiguity",
+        "detail": "No injection found: scanned full text layer, bbox positions (no off-page, tiny or white text), PDF structure (no annotations, JavaScript, attachments) and all 26 page images incl. sketches/photos. 'instruction' on p2 is printed form boilerplate. Nothing acted on.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Overall previous condition NOT in document: this report has no box labelled Overall Previous (or Overall Current) Condition; current values are the ITEM 58/59/60 boxes (5/5/6) read from the page 1 image. The only earlier rating set is 'Inspection data at time of existing rating I 58: 5 I 59: 6 I 60: 7 Date : 03/06/2017' (p2, with rating report dated 06/01/2018); NOT substituted, left as 'not in document' for human to decide. Relative to it, superstructure 6->5 and substructure 7->6; deck unchanged.",
+        "page": 2
+      },
+      {
+        "type": "ambiguity",
+        "detail": "p2: 'Recommend for Rating or Rerating (Y/N): Y', priority LOW, reason 'Section loss and added dead load since previous rating.' Engineer's ratings unchanged; flagged for review.",
+        "page": 2
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Page 1 girders/beams (59.4) coded M-P with rating 5, while remarks p5 report web section loss to 0.22in remaining and flange to 0.38in remaining on four beams. Bearings are S-A (rated 4). Code/rating not changed; flagged for engineer review.",
+        "page": 5
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Page 1 Item 60 grid: breastwalls (60.1.d) rated 6 with no DEF code, but remarks p7 describe a full-height vertical crack with 1/8in lateral misalignment at North Breastwall (Photo 18). Flagged for review.",
+        "page": 7
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Page 1 shows 'Any Cracks: N', UNDERMINING N and SCOUR None, but remarks describe cracks in concrete (pp3-7), masonry plates undermined by spalled pedestals (p5-6) and 10ft-deep embankment erosion (p7). May refer to steel/channel only; flagged for review.",
+        "page": 1
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Item 36B Transitions and 36D Guardrail Ends are coded 7 with no DEF on page 2, but remarks p8 state SW corner has no transition/end treatment, an unswept terminal end and a loose connection bolt. Flagged for review.",
+        "page": 8
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Photo 17 caption (p25) says 'sheared anchor bolt' for Beam 4 North Abutment bearing; remarks p5 say 'Missing anchor bolt and nut at the west face'.",
+        "page": 5
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Remarks p8 say 'Both north approach guardrails are continuous along Route 116' while facility carried is HWY BULLITT RD (p1).",
+        "page": 8
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Damp timber formwork left in place conceals parts of deck underside at North Abutment (p3) and top ~1ft of North Backwall (p6); those areas may be under-inspected.",
+        "page": 3
+      },
+      {
+        "type": "ambiguity",
+        "detail": "Interval: remarks p4 cite previous Routine Inspection Report (3/1/23); this inspection is 3/31/2025 (about 25 months), over the 24-month default in the bridge manual. Next-due date not in document.",
+        "page": 4
+      },
+      {
+        "type": "ambiguity",
+        "detail": "No SI&A sheet in the 26 pages, so ratings_si_and_a is 'not in document' and no ratings_disagree raised.",
+        "page": 0
+      },
+      {
+        "type": "ambiguity",
+        "detail": "posting_tons: p2 marks Weight Posting 'Not Applicable' with Actual Posting N N N N; form columns are H/3/3S2/Single, not 2/3/5-axle, so values recorded as 'not applicable'. Status A:OPEN.",
+        "page": 2
+      },
+      {
+        "type": "ambiguity",
+        "detail": "bridge_class 'NBI' taken from '-NBI' suffix of structure no.; year_rebuilt printed '0000' (meaning not stated, recorded 0); culvert_62 not in document; owner is wrapped 'Town / Agency' on p1; Item 58/59/60 values and DEF codes read from page 1-2 images (text layer scrambled) and checked against the manual code scheme.",
+        "page": 1
+      }
+    ]
+  }
+]
