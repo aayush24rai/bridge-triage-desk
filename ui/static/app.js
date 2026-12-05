@@ -365,6 +365,80 @@ function ratingsTable(b) {
     <tr><td>Newest report</td>${rc('deck')}${rc('super')}${rc('sub')}<td>${r ? esc(r.date) : '–'}</td></tr></table>
     <div class="cite">${r ? sourceLink(r.source || '') : 'No report on file: NBI record only'}</div>`;
 }
+
+const WINTER_ELEMS = new Set(['Deck', 'Joints', 'Wearing']);
+function infoTip(text) {
+  if (!text) return '';
+  return `<button type="button" class="info-tip" aria-label="Why this value"><span class="info-q">?</span><span class="info-pop">${esc(text)}</span></button>`;
+}
+function bindInfoTips(root) {
+  (root || document).querySelectorAll('.info-tip').forEach(btn => {
+    btn.onclick = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const willOpen = !btn.classList.contains('open');
+      document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open'));
+      if (willOpen) btn.classList.add('open');
+    };
+  });
+}
+function costTip(b) {
+  const rs = (b.reasons || []).filter(r => /price|cost|pay item|placeholder rate/i.test(r));
+  if (b.est_cost == null) {
+    return rs.join(' ') || 'No bid pay item matched this work, so there is no price yet. The engine never invents a number.';
+  }
+  const items = (b.findings || []).filter(f => f.qty != null).map(f => `${f.part}${f.qty != null ? ' (' + f.qty + (f.unit ? ' ' + f.unit : '') + ')' : ''}`);
+  const bits = [];
+  if (rs.length) bits.push(rs.join(' '));
+  if (items.length) bits.push('Quantities on the findings: ' + items.slice(0, 6).join('; ') + (items.length > 6 ? '…' : ''));
+  bits.push('This is an estimate from matched bid pay items, not a bid price.');
+  return bits.join(' ');
+}
+function startTip(b) {
+  const bits = [];
+  const crew = b.crew || '';
+  const inHouse = crew && !/CONTRACTOR/i.test(crew);
+  const winter = (b.findings || []).some(f => {
+    const part = f.part || '';
+    return inHouse && (part.includes('Deck') && (part.includes('Wearing') || part.includes('Joints') || /\/\s*Deck$/.test(part) || part.includes('/ Deck')));
+  });
+  if (b.district == 4 || /no crew data for district 4/i.test((b.reasons || []).join(' '))) {
+    bits.push('No crew data for District 4, so a start date cannot be scheduled from the calendar.');
+  }
+  if (winter || (inHouse && b.earliest_start && b.earliest_start >= '2027-04-01')) {
+    bits.push('In-house deck concrete, joint, or wearing-surface work cannot start in winter (1 Dec 2026–31 Mar 2027), so the first allowed start is 1 Apr 2027 if the crew is free.');
+  }
+  if (crew) {
+    bits.push(inHouse
+      ? `Assigned in-house crew ${crew}. The date is the first day that crew is free after it is booked through, not a safety clearance.`
+      : `Assigned contractor crew ${crew}. The date is contractor availability after BOOKED_THROUGH, not a safety clearance.`);
+  } else if (b.earliest_start) {
+    bits.push('The date is when a crew or contractor is first available (BOOKED_THROUGH), not a safety clearance.');
+  } else if (!bits.length) {
+    bits.push('No start date is scheduled yet (no crew assigned, or no calendar data). This is not a safety clearance.');
+  }
+  if (b.earliest_start) bits.push('Shown date: ' + b.earliest_start + '.');
+  return bits.join(' ');
+}
+function hireTip(b) {
+  const path = b.buying_path || 'unknown';
+  const law = 'M.G.L. c.30 §39M (public works). Sealed bids over $50k also follow c.149 §44J.';
+  if (path === 'under_10k_sound_business_practices')
+    return 'Under $10k: direct purchase under sound business practices. ' + law;
+  if (path === '10k_50k_three_written_quotes')
+    return 'Estimate is $10k–$50k, so the law requires a written scope and 3 written quotes. ' + law;
+  if (path === 'over_50k_advertised_sealed_bid')
+    return 'Estimate is over $50k, so this must be an advertised public sealed bid, awarded to the lowest responsible and eligible bidder. ' + law;
+  return 'There is no price yet, so the hiring path is unknown until a pay item matches. Thresholds: under $10k direct purchase; $10k–$50k three written quotes; over $50k public sealed bid. ' + law;
+}
+function crewTip(b) {
+  if (b.district == 4 || /no crew data for district 4/i.test((b.reasons || []).join(' ')))
+    return 'District 4 has no crew calendar in the dataset, so no in-house crew can be assigned from this file.';
+  if (!b.crew) return 'No crew is assigned yet. Contractor work uses a district contractor crew when one is on the calendar; in-house work uses a district bridge crew.';
+  if (/CONTRACTOR/i.test(b.crew))
+    return `Contractor crew ${b.crew} (the work needs a contractor). BOOKED_THROUGH on that crew sets the earliest start.`;
+  return `In-house district crew ${b.crew}. BOOKED_THROUGH on that crew, plus the winter restriction for deck/joint/wearing work, sets the earliest start.`;
+}
+
 function renderDetail() {
   const b = byKey[sel];
   if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; return; }
@@ -383,14 +457,14 @@ function renderDetail() {
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
     ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker">${esc(w.title)}</div><div class="why-line">${esc(w.line)} → <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.rule)}</a></div></div>`; })()}
     ${safetyBanner}
-    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
+    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>${infoTip(whyThisGroup(b).line + ' → ' + whyThisGroup(b).rule)}
       ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
       ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     <div class="gexplain">${esc(GROUP_EXPLAIN[b.group] || '')}</div>
     ${todayLine}
     ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
-    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>How we can hire</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
@@ -412,10 +486,10 @@ function renderDetail() {
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>Estimated cost</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>How we can hire</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
-      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
-      <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
+      <span>Estimated cost ${infoTip(costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
+      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
+      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
+      <span>Crew ${infoTip(crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
@@ -428,6 +502,7 @@ function renderDetail() {
   fillMsg(statusLine(last, b), last && canUndo(last) ? 'good' : '', canUndo(last));
   fillXlsx(b);
   if (contr) { fillDraft(b); fillReplies(b); }
+  bindInfoTips($('detail'));
   closeEdit();
 }
 async function fillXlsx(b) {
@@ -954,6 +1029,10 @@ function bindRightResize() {
 
 /* ----- boot ----- */
 bindSheetModal(); bindMobile(); bindRightResize();
+document.addEventListener('click', ev => {
+  if (ev.target.closest && ev.target.closest('.info-tip')) return;
+  document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open'));
+});
 MOBILE_MQ.addEventListener('change', () => {
   if (!isMobile()) {
     document.body.classList.remove('mobile-tab-left','mobile-tab-mid','mobile-tab-right');

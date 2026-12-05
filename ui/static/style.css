@@ -314,3 +314,12 @@ button.sec:hover{background:#f3f5f8}
 
 #hazCount{color:#fff;text-decoration:none;background:#9b1c1c}
 #hazCount.on{box-shadow:0 0 0 2px #fff}
+
+.info-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:4px;padding:0;border:1px solid #9aa8b8;border-radius:50%;background:#fff;font:inherit;font-weight:700;font-size:12px;line-height:1;color:var(--brand);cursor:pointer;vertical-align:middle}
+.info-q{pointer-events:none}
+.info-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:40;width:min(280px, calc(100vw - 48px));padding:8px 10px;background:#17212b;color:#fff;font-size:12.5px;font-weight:400;border-radius:8px;text-align:left;line-height:1.35;white-space:normal;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.info-tip:hover .info-pop,.info-tip.open .info-pop,.info-tip:focus .info-pop{display:block}
+.kv span:has(.info-tip){display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+@media (max-width:800px){
+  .info-tip{width:32px;height:32px;min-width:32px;min-height:32px;font-size:14px}
+}
