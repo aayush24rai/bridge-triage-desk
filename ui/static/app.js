@@ -3,10 +3,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GROUPS = ['act', 'contract', 'verify', 'plan', 'none', 'noreport'];
 const PATHS = {
-  unknown: 'Unknown (no price yet)',
-  under_10k_sound_business_practices: 'Under $10k: sound business practices',
-  '10k_50k_three_written_quotes': '$10k to $50k: written scope + 3 written quotes',
-  over_50k_advertised_sealed_bid: 'Over $50k: advertised sealed bid (lowest responsible and eligible bidder)',
+  unknown: 'Unknown until priced',
+  under_10k_sound_business_practices: 'Under $10k: direct purchase',
+  '10k_50k_three_written_quotes': '$10k–$50k: get 3 written quotes',
+  over_50k_advertised_sealed_bid: 'Over $50k: public sealed bid',
 };
 let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {}, contractors = [];
 
@@ -46,11 +46,76 @@ function isSafetyAlert(b) {
   if (imm.length) return true;
   return (b.findings || []).some(f => /critical|immediate safety/i.test((f.sev || '') + ' ' + (f.desc || '')));
 }
+function isSafetyHazard(b) {
+  // Public-safety view: rating ≤2, closed, temporary structure, or a critical Immediate finding.
+  if (isSafetyAlert(b)) return true;
+  const st = nbiStatus(b);
+  return st === 'K' || st === 'E';
+}
 function safetyText(b) {
   const low = lowestRating(b);
   const ratingBit = low != null && low <= 2 ? `rating ${low} (critical)` : 'critical finding';
   return `Safety alert: ${ratingBit}. Consider load posting or closure now; this is a safety call for the district bridge engineer, not a contract question.`;
 }
+
+const RULE_NAME = {
+  act: 'Rule 1: Act now',
+  contract: 'Rule 2: Needs a contractor',
+  verify: 'Rule 3: Records disagree',
+  plan: 'Rule 4: Plan',
+  none: 'Rule 5: No action',
+  noreport: 'Rule 6: No report on file',
+};
+const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure' };
+
+function whyThisGroup(b) {
+  const rule = RULE_NAME[b.group] || ('Rule: ' + (b.group || ''));
+  const bits = [];
+  const rated = [];
+  for (const [srcName, src] of [['newest report', b.report_ratings], ['NBI', b.nbi_ratings]]) {
+    if (!src) continue;
+    for (const k of ['deck', 'super', 'sub']) {
+      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k], value: src[k], src: srcName, date: src.date });
+    }
+  }
+  const low = rated.length ? rated.reduce((a, c) => (c.value < a.value ? c : a)) : null;
+  const imm = (b.findings || []).filter(f => f.urg === 'Immediate');
+  const urgentContract = (b.findings || []).filter(f => f.contract && (f.urg === 'Immediate' || f.urg === 'ASAP'));
+  const diffs = [];
+  if (b.report_ratings && b.nbi_ratings) {
+    for (const k of ['deck', 'super', 'sub']) {
+      const a = b.report_ratings[k], c = b.nbi_ratings[k];
+      if (typeof a === 'number' && typeof c === 'number' && a !== c) {
+        diffs.push(`${ELEM_LABEL[k]} ${a} (report${b.report_ratings.date ? ' ' + b.report_ratings.date : ''}) vs NBI ${c}${b.nbi_ratings.date ? ' (' + b.nbi_ratings.date + ')' : ''}`);
+      }
+    }
+  }
+  const srcDate = r => r && r.date ? ` (${r.src} ${r.date})` : (r ? ` (${r.src})` : '');
+  if (b.group === 'act') {
+    if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3`);
+    if (imm.length) bits.push(`Immediate finding: ${imm[0].part}: ${imm[0].desc}`);
+    if (!bits.length) bits.push('Urgent condition on this bridge');
+  } else if (b.group === 'contract') {
+    if (urgentContract.length) bits.push(`Urgent contractor work: ${urgentContract[0].part}: ${urgentContract[0].desc}`);
+    else if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3, contractor work needed`);
+    else bits.push((b.reasons || []).find(r => /contractor/i.test(r)) || 'Urgent work in-house crews cannot do');
+  } else if (b.group === 'verify') {
+    bits.push(diffs.length ? diffs.join('; ') : 'Newest report differs from the NBI record');
+  } else if (b.group === 'plan') {
+    const f = (b.findings || []).find(x => x.urg === 'Prioritize' || x.urg === 'Schedule') || (b.findings || [])[0];
+    bits.push(f ? `${f.urg || 'Planned'} work: ${f.part}` : 'Work to schedule with the district crew');
+  } else if (b.group === 'none') {
+    bits.push(low ? `No urgent findings; lowest rating ${low.value}${srcDate(low)}` : 'No urgent findings; stay on the inspection cycle');
+  } else {
+    bits.push('No report on file; NBI record only' + (low ? `. Lowest NBI rating ${low.value} on ${low.label}` : ''));
+  }
+  return {
+    title: 'Why this is ' + ((window.GROUP_META && GROUP_META[b.group] && GROUP_META[b.group].label) || b.group),
+    line: bits.join('. '),
+    rule,
+  };
+}
+
 function statusBadges(b) {
   const bits = [];
   if (nbiStatus(b) === 'K') bits.push('<span class="badge closed" title="NBI Item 41 = K">Closed</span>');
@@ -98,15 +163,21 @@ function askEngineer(force) {
 
 function filtered() {
   const s = q.toLowerCase();
-  return bridges.filter(b => active.has(b.group)
-    && (!safetyOnly || isSafetyAlert(b))
+  return bridges.filter(b => (safetyOnly ? isSafetyHazard(b) : active.has(b.group))
     && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
 }
 function renderFilters() {
   const cnt = {}; bridges.forEach(b => cnt[b.group] = (cnt[b.group] || 0) + 1);
-  const nSafety = bridges.filter(isSafetyAlert).length;
+  const nHaz = bridges.filter(isSafetyHazard).length;
   $('filters').innerHTML = GROUPS.map(g => `<span class="chip ${active.has(g) ? '' : 'off'}" data-g="${g}"><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label} <b>${cnt[g] || 0}</b></span>`).join('')
-    + `<span class="chip safety ${safetyOnly ? '' : 'off'}" data-g="safety" title="Rating 2 or lower, or an immediate / critical-safety finding"><i class="dot" style="background:#d92d20"></i>Safety alert <b>${nSafety}</b></span>`;
+    + `<span class="chip safety ${safetyOnly ? '' : 'off'}" data-g="safety" title="Rating ≤2, closed, temporary structure, or a critical Immediate finding"><i class="dot" style="background:#d92d20"></i>Safety hazards <b>${nHaz}</b></span>`;
+  const hc = $('hazCount');
+  if (hc) {
+    hc.hidden = false;
+    hc.textContent = nHaz + ' safety hazard' + (nHaz === 1 ? '' : 's');
+    hc.classList.toggle('on', safetyOnly);
+    hc.title = 'Show bridges that are a public safety hazard (rating ≤2, closed, temporary structure, or a critical Immediate finding)';
+  }
   $('legend').innerHTML = GROUPS.map(g => `<div><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label}</div>`).join('');
   $('filters').querySelectorAll('.chip').forEach(c => c.onclick = () => {
     const g = c.dataset.g;
@@ -144,6 +215,11 @@ function setMobileTab(tab) {
   });
   const back = $('mBack');
   if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  syncLegendMode();
+  if (isMobile() && mobileTab === 'mid' && sel && byKey[sel]) showMapSheet(byKey[sel]);
+  else hideMapSheet();
+  document.querySelector('header') && document.querySelector('header').classList.remove('menu-open');
+  const menuBtn = $('mMenu'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
   if (mobileTab === 'mid' && window.BridgeMap) {
     requestAnimationFrame(() => BridgeMap.invalidate());
     setTimeout(() => BridgeMap.invalidate(), 80);
@@ -163,7 +239,62 @@ function bindMobile() {
     back.dataset.bound = '1';
     back.onclick = () => setMobileTab(mobilePrev || 'left');
   }
+  const menuBtn = $('mMenu');
+  if (menuBtn && !menuBtn.dataset.bound) {
+    menuBtn.dataset.bound = '1';
+    menuBtn.onclick = ev => {
+      ev.stopPropagation();
+      const hdr = menuBtn.closest('header');
+      const open = !hdr.classList.contains('menu-open');
+      hdr.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    document.addEventListener('click', ev => {
+      const hdr = document.querySelector('header');
+      if (!hdr || !hdr.classList.contains('menu-open')) return;
+      if (hdr.contains(ev.target)) return;
+      hdr.classList.remove('menu-open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
   if (isMobile()) setMobileTab(mobileTab);
+  else syncLegendMode();
+}
+function syncLegendMode() {
+  const el = $('legend-wrap');
+  if (!el) return;
+  el.open = !isMobile();
+}
+function showMapSheet(b) {
+  const box = $('map-sheet'); if (!box || !b) return;
+  const gm = GROUP_META[b.group] || {};
+  const safety = isSafetyAlert(b) ? '<span class="badge rate">Safety alert</span>' : '';
+  box.hidden = false;
+  box.innerHTML = `<div class="map-sheet-card">
+    <div class="ms-id">${esc(b.bdept)} · ${esc(b.town)}</div>
+    <div class="ms-badges">${statusBadges(b)}${safety}<span class="badge" style="background:${gm.color};color:#fff">${esc(gm.label || b.group)}</span></div>
+    <div class="ms-status" title="${esc((b.reasons || []).join(' · '))}">${esc(listSubtitle(b))}</div>
+    <div class="ms-actions">
+      <button type="button" class="ms-review" id="msReview">Review this bridge →</button>
+      <button type="button" id="msBackList">Back to list</button>
+    </div>
+  </div>`;
+  const review = $('msReview'); if (review) review.onclick = () => { mobilePrev = 'mid'; hideMapSheet(); setMobileTab('right'); };
+  const back = $('msBackList'); if (back) back.onclick = () => { hideMapSheet(); setMobileTab('left'); };
+  box.hidden = false;
+  requestAnimationFrame(() => {
+    const card = box.querySelector('.map-sheet-card');
+    const h = card ? Math.ceil(card.getBoundingClientRect().height) : 170;
+    $('mapwrap') && $('mapwrap').style.setProperty('--sheet-h', h + 'px');
+    $('mapwrap') && $('mapwrap').classList.add('sheet-open');
+    if (window.BridgeMap) BridgeMap.invalidate();
+  });
+}
+function hideMapSheet() {
+  const box = $('map-sheet');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  const wrap = $('mapwrap');
+  if (wrap) { wrap.classList.remove('sheet-open'); wrap.style.removeProperty('--sheet-h'); }
 }
 function select(sn, fromMap) {
   const b = byKey[sn];
@@ -171,8 +302,15 @@ function select(sn, fromMap) {
   sel = sn || null;
   renderList(); renderDetail(); updateCtx();
   if (isMobile() && sel) {
-    if (mobileTab !== 'right') mobilePrev = fromMap ? 'mid' : mobileTab;
-    setMobileTab('right');
+    if (mobileTab === 'right' && !fromMap) {
+      // already on Review (e.g. switching bridges from a deep link while reading)
+      setMobileTab('right');
+    } else {
+      mobilePrev = fromMap ? (mobileTab === 'mid' ? 'left' : mobileTab) : 'left';
+      setMobileTab('mid');
+    }
+  } else {
+    hideMapSheet();
   }
   BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup; after the tab switch on mobile
   if (sel) { if (location.hash !== '#bridge=' + sel) history.replaceState(null, '', '#bridge=' + encodeURIComponent(sel)); }
@@ -209,7 +347,7 @@ function statusLine(row, b) {
   if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
   return `Dismissed by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
 }
-const pathShort = p => ({ unknown: 'unknown', under_10k_sound_business_practices: 'under $10k', '10k_50k_three_written_quotes': '$10k to $50k: 3 written quotes', over_50k_advertised_sealed_bid: 'over $50k: advertised sealed bid' }[p] || p);
+const pathShort = p => PATHS[p] || p || 'Unknown until priced';
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
 function sourceLink(source, page) {
@@ -227,6 +365,80 @@ function ratingsTable(b) {
     <tr><td>Newest report</td>${rc('deck')}${rc('super')}${rc('sub')}<td>${r ? esc(r.date) : '–'}</td></tr></table>
     <div class="cite">${r ? sourceLink(r.source || '') : 'No report on file: NBI record only'}</div>`;
 }
+
+const WINTER_ELEMS = new Set(['Deck', 'Joints', 'Wearing']);
+function infoTip(text) {
+  if (!text) return '';
+  return `<button type="button" class="info-tip" aria-label="Why this value"><span class="info-q">?</span><span class="info-pop">${esc(text)}</span></button>`;
+}
+function bindInfoTips(root) {
+  (root || document).querySelectorAll('.info-tip').forEach(btn => {
+    btn.onclick = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const willOpen = !btn.classList.contains('open');
+      document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open'));
+      if (willOpen) btn.classList.add('open');
+    };
+  });
+}
+function costTip(b) {
+  const rs = (b.reasons || []).filter(r => /price|cost|pay item|placeholder rate/i.test(r));
+  if (b.est_cost == null) {
+    return rs.join(' ') || 'No bid pay item matched this work, so there is no price yet. The engine never invents a number.';
+  }
+  const items = (b.findings || []).filter(f => f.qty != null).map(f => `${f.part}${f.qty != null ? ' (' + f.qty + (f.unit ? ' ' + f.unit : '') + ')' : ''}`);
+  const bits = [];
+  if (rs.length) bits.push(rs.join(' '));
+  if (items.length) bits.push('Quantities on the findings: ' + items.slice(0, 6).join('; ') + (items.length > 6 ? '…' : ''));
+  bits.push('This is an estimate from matched bid pay items, not a bid price.');
+  return bits.join(' ');
+}
+function startTip(b) {
+  const bits = [];
+  const crew = b.crew || '';
+  const inHouse = crew && !/CONTRACTOR/i.test(crew);
+  const winter = (b.findings || []).some(f => {
+    const part = f.part || '';
+    return inHouse && (part.includes('Deck') && (part.includes('Wearing') || part.includes('Joints') || /\/\s*Deck$/.test(part) || part.includes('/ Deck')));
+  });
+  if (b.district == 4 || /no crew data for district 4/i.test((b.reasons || []).join(' '))) {
+    bits.push('No crew data for District 4, so a start date cannot be scheduled from the calendar.');
+  }
+  if (winter || (inHouse && b.earliest_start && b.earliest_start >= '2027-04-01')) {
+    bits.push('In-house deck concrete, joint, or wearing-surface work cannot start in winter (1 Dec 2026–31 Mar 2027), so the first allowed start is 1 Apr 2027 if the crew is free.');
+  }
+  if (crew) {
+    bits.push(inHouse
+      ? `Assigned in-house crew ${crew}. The date is the first day that crew is free after it is booked through, not a safety clearance.`
+      : `Assigned contractor crew ${crew}. The date is contractor availability after BOOKED_THROUGH, not a safety clearance.`);
+  } else if (b.earliest_start) {
+    bits.push('The date is when a crew or contractor is first available (BOOKED_THROUGH), not a safety clearance.');
+  } else if (!bits.length) {
+    bits.push('No start date is scheduled yet (no crew assigned, or no calendar data). This is not a safety clearance.');
+  }
+  if (b.earliest_start) bits.push('Shown date: ' + b.earliest_start + '.');
+  return bits.join(' ');
+}
+function hireTip(b) {
+  const path = b.buying_path || 'unknown';
+  const law = 'M.G.L. c.30 §39M (public works). Sealed bids over $50k also follow c.149 §44J.';
+  if (path === 'under_10k_sound_business_practices')
+    return 'Under $10k: direct purchase under sound business practices. ' + law;
+  if (path === '10k_50k_three_written_quotes')
+    return 'Estimate is $10k–$50k, so the law requires a written scope and 3 written quotes. ' + law;
+  if (path === 'over_50k_advertised_sealed_bid')
+    return 'Estimate is over $50k, so this must be an advertised public sealed bid, awarded to the lowest responsible and eligible bidder. ' + law;
+  return 'There is no price yet, so the hiring path is unknown until a pay item matches. Thresholds: under $10k direct purchase; $10k–$50k three written quotes; over $50k public sealed bid. ' + law;
+}
+function crewTip(b) {
+  if (b.district == 4 || /no crew data for district 4/i.test((b.reasons || []).join(' ')))
+    return 'District 4 has no crew calendar in the dataset, so no in-house crew can be assigned from this file.';
+  if (!b.crew) return 'No crew is assigned yet. Contractor work uses a district contractor crew when one is on the calendar; in-house work uses a district bridge crew.';
+  if (/CONTRACTOR/i.test(b.crew))
+    return `Contractor crew ${b.crew} (the work needs a contractor). BOOKED_THROUGH on that crew sets the earliest start.`;
+  return `In-house district crew ${b.crew}. BOOKED_THROUGH on that crew, plus the winter restriction for deck/joint/wearing work, sets the earliest start.`;
+}
+
 function renderDetail() {
   const b = byKey[sel];
   if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; return; }
@@ -243,15 +455,16 @@ function renderDetail() {
   const summary = `<div class="card">
     <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
+    ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker">${esc(w.title)}</div><div class="why-line">${esc(w.line)} → <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.rule)}</a></div></div>`; })()}
     ${safetyBanner}
-    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
+    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>${infoTip(whyThisGroup(b).line + ' → ' + whyThisGroup(b).rule)}
       ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
       ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     <div class="gexplain">${esc(GROUP_EXPLAIN[b.group] || '')}</div>
     ${todayLine}
     ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
-    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
@@ -263,7 +476,7 @@ function renderDetail() {
     <textarea id="note" placeholder="Short note (required if you dismiss)"></textarea>
     <div class="btns">
       <button class="ok" id="bApprove" title="${contr ? 'Agree with the plan and keep the contractor email as the final draft' : 'Agree with this plan'}">${contr ? 'Approve and prepare email' : 'Approve plan'}</button>
-      <button id="bEdit" title="Change the group, action, cost, buying path, start date or crew (or the email) before approving">Change something first</button>
+      <button id="bEdit" title="Change the group, action, cost, how we can hire, start date or crew (or the email) before approving">Change something first</button>
       <button class="no" id="bReject" title="Dismiss this recommendation; a short reason is required">Not right, dismiss</button>
     </div>
     <div id="msg" class="${last ? 'good' : ''}">${esc(statusLine(last, b))}</div>`;
@@ -273,10 +486,10 @@ function renderDetail() {
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>Estimated cost</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>Buying path</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
-      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
-      <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
+      <span>Estimated cost ${infoTip(costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
+      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
+      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
+      <span>Crew ${infoTip(crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
@@ -288,7 +501,8 @@ function renderDetail() {
   $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = onReject;
   fillMsg(statusLine(last, b), last && canUndo(last) ? 'good' : '', canUndo(last));
   fillXlsx(b);
-  if (contr) { fillDraft(b); fillReplies(b); }
+  if (contr) { fillDraft(b); fillReplies(b); startRepliesPoll(b); } else { stopRepliesPoll(); }
+  bindInfoTips($('detail'));
   closeEdit();
 }
 async function fillXlsx(b) {
@@ -309,7 +523,9 @@ async function fillXlsx(b) {
 let _sheetData = null, _sheetName = null, _sheetHL = null, _sheetBdept = null, _sheetAll = false;
 function closeSheetModal() {
   const m = $('sheet-modal'); if (!m || m.hidden) return false;
-  m.hidden = true; return true;
+  m.hidden = true;
+  document.body.classList.remove('sheet-open');
+  return true;
 }
 function sheetRowsForBridge(sh, highlightRow, bdept) {
   const headers = sh.headers || [];
@@ -364,6 +580,7 @@ function renderSheet(name, highlightRow) {
 async function openSheetModal(bdept, row) {
   const m = $('sheet-modal'); if (!m) { location.href = '/files/review.xlsx'; return; }
   m.hidden = false;
+  document.body.classList.add('sheet-open');
   $('sheet-table-wrap').innerHTML = '<div class="muted empty">Loading…</div>';
   $('sheet-title').textContent = 'review.xlsx';
   $('sheet-meta').textContent = bdept ? ('Finding Bridge ID ' + bdept + (row ? ', row ' + row : '')) : '';
@@ -402,8 +619,31 @@ function gapTxt(v) {
   return `<span class="rfp-gap">matches estimate</span>`;
 }
 function contractorByName(name) { return (contractors || []).find(c => c.name === name); }
-async function fillReplies(b) {
+let _repliesTimer = null, _repliesFor = null, _repliesSeen = new Set(), _repliesChecked = null;
+function replyKey(r) { return [r.firm, r.received, r.amount].join('|'); }
+function stopRepliesPoll() {
+  if (_repliesTimer) { clearInterval(_repliesTimer); _repliesTimer = null; }
+  _repliesFor = null;
+}
+function startRepliesPoll(b) {
+  if (!b) { stopRepliesPoll(); return; }
+  if (_repliesFor === b.structure_number && _repliesTimer) return;
+  stopRepliesPoll();
+  _repliesFor = b.structure_number;
+  _repliesTimer = setInterval(() => {
+    if (!sel || sel !== _repliesFor) { stopRepliesPoll(); return; }
+    fillReplies(byKey[sel], { poll: true });
+  }, 60000);
+}
+function fmtChecked(d) {
+  try {
+    return d.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  } catch { return d.toISOString(); }
+}
+
+async function fillReplies(b, opts) {
   const box = $('rfp'); if (!box) return;
+  const isPoll = !!(opts && opts.poll);
   try {
     const d = await j('/api/replies/' + encodeURIComponent(b.bdept));
     const byFirm = Object.fromEntries((d.replies || []).map(r => [r.firm, r]));
@@ -412,7 +652,13 @@ async function fillReplies(b) {
     const n = d.replied || (d.replies || []).filter(r => typeof r.amount === 'number').length;
     const m = invited.length;
     const sample = d.sample ? '<span class="rfp-sample">SAMPLE</span>' : '';
-    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>`;
+    const keys = (d.replies || []).map(replyKey);
+    const isFirst = !_repliesSeen.size || _repliesFor !== b.structure_number;
+    const fresh = isPoll && !isFirst ? keys.filter(k => !_repliesSeen.has(k)) : [];
+    keys.forEach(k => _repliesSeen.add(k));
+    _repliesChecked = new Date();
+    const checked = `<div class="rfp-checked">Last checked ${esc(fmtChecked(_repliesChecked))} · updates every 60s, and when the Clerk bot posts a reply</div>`;
+    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>${checked}`;
     let rows = '';
     if (!invited.length) {
       rows = '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Nothing has been invited yet — shortlist firms in the email draft above.</div>';
@@ -431,7 +677,8 @@ async function fillReplies(b) {
         const note = r && r.note ? `<div class="cite">${esc(r.note)}</div>` : '';
         const samp = r && (r.sample || r.source === 'sample') ? '<span class="rfp-sample">SAMPLE</span>' : '';
         const prof = c.profile ? profileHtml(c, { includeName: false }) : '';
-        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}">
+        const isNew = fresh.includes(replyKey(r || { firm: name }));
+        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}${isNew ? ' rfp-new' : ''}">
           <div class="rfp-top"><div class="rfp-firm">${esc(name)}${samp}</div><div class="rfp-amt">${amt}</div></div>
           <div class="rfp-status">${status}${lowest}${replied ? gapTxt(r.vs_estimate) : ''}</div>
           <div class="rfp-meta">${esc(when)}${note}</div>
@@ -629,10 +876,10 @@ function profileHtml(c, opts) {
     <div><b>MassDOT prequalification:</b> ${link(p.prequalification_url, 'program info')} <span class="cite">(no public per-firm status; request the unofficial list)</span></div></div></details>`;
 }
 const KIND_LABEL = {
-  quote_under_10k: 'Under $10k: quote request to one contractor',
-  rfq_10k_50k: '$10k to $50k: RFQ for a written quote against the written scope (3 firms)',
-  ifb_over_50k: 'Over $50k: Invitation for Bids notice + courtesy email (not a direct solicitation)',
-  quote_unknown_cost: 'Cost tier unknown: request a site visit and a quote',
+  quote_under_10k: 'Under $10k: direct purchase — quote request to one contractor',
+  rfq_10k_50k: '$10k–$50k: get 3 written quotes',
+  ifb_over_50k: 'Over $50k: public sealed bid (courtesy notice; not a direct solicitation)',
+  quote_unknown_cost: 'Unknown until priced: request a site visit and a quote',
 };
 async function fillDraft(b) {
   const box = $('email-draft'); if (!box) return;
@@ -812,18 +1059,25 @@ function bindRightResize() {
 
 /* ----- boot ----- */
 bindSheetModal(); bindMobile(); bindRightResize();
+document.addEventListener('click', ev => {
+  if (ev.target.closest && ev.target.closest('.info-tip')) return;
+  document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open'));
+});
 MOBILE_MQ.addEventListener('change', () => {
   if (!isMobile()) {
     document.body.classList.remove('mobile-tab-left','mobile-tab-mid','mobile-tab-right');
     const back = $('mBack'); if (back) back.hidden = true;
     const saved = Number(localStorage.getItem(RIGHT_KEY));
     applyRightWidth(saved || RIGHT_DEFAULT, false);
+    syncLegendMode();
+    hideMapSheet();
   } else {
     document.documentElement.style.removeProperty('--right-w');
     setMobileTab(mobileTab || 'left');
   }
 });
 $('who').onclick = () => askEngineer(true);
+if ($('hazCount')) $('hazCount').onclick = ev => { ev.preventDefault(); safetyOnly = !safetyOnly; renderAll(); if (window.BridgeMap) BridgeMap.fitVisible(); };
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });

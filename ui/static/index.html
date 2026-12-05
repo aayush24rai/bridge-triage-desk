@@ -1,23 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>MassDOT Bridge Triage Desk</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
 </head><body class="mobile-tab-left">
 <header>
-  <h1>MassDOT Bridge Triage Desk</h1><span class="sub">Grok Bot Hackathon · Bridges track</span>
+  <h1><span class="title-full">MassDOT Bridge Triage Desk</span><span class="title-short">MassDOT Bridges</span></h1>
+  <span class="sub">Grok Bot Hackathon · Bridges track</span>
   <span class="sp"></span>
-  <nav class="refs" aria-label="References">
-    <a href="/files/review.xlsx" title="Download the review spreadsheet">Excel sheet</a>
-    <a href="/files/decision_log.csv" title="Download the append-only decision log">Decision log</a>
-    <a href="/files/CONTEXT.md" target="_blank" rel="noopener">Rules</a>
-    <a href="/files/DESIGN_NOTES.md" target="_blank" rel="noopener">Design notes</a>
-    <a href="/files/SOURCES.md" target="_blank" rel="noopener">Sources</a>
-  </nav>
-  <span class="pill" id="count"></span>
-  <span class="pill" id="modepill"></span>
-  <button class="pill btn" id="who" title="Engineer name used in the decision log">Engineer: (not set)</button>
+  <button type="button" id="mMenu" aria-expanded="false" aria-controls="header-menu">Menu</button>
+  <div id="header-menu">
+    <nav class="refs" aria-label="References">
+      <a href="/files/review.xlsx" title="Download the review spreadsheet">Excel sheet</a>
+      <a href="/files/decision_log.csv" title="Download the append-only decision log">Decision log</a>
+      <a href="/files/CONTEXT.md" target="_blank" rel="noopener">Rules</a>
+      <a href="/files/DESIGN_NOTES.md" target="_blank" rel="noopener">Design notes</a>
+      <a href="/files/SOURCES.md" target="_blank" rel="noopener">Sources</a>
+    </nav>
+    <div id="header-tools">
+      <span class="pill" id="count"></span>
+      <a class="pill" id="hazCount" href="#hazards" title="Show public safety hazards">0 safety hazards</a>
+      <span class="pill" id="modepill"></span>
+      <button class="pill btn" id="who" title="Engineer name used in the decision log">Engineer: (not set)</button>
+    </div>
+  </div>
 </header>
 <div id="sample-banner" hidden>
   <span class="banner-long">SAMPLE DATA: engine/output/bridges.json was not found, showing ui/sample/bridges.sample.json. Ratings and locations are real, findings are simulated, costs are placeholders.</span>
@@ -33,7 +40,13 @@
   </section>
   <section class="col" id="mid">
     <h2>Bridge map <span id="mapnote"></span></h2>
-    <div id="mapwrap"><div id="map"></div><div class="legend" id="legend"></div></div>
+    <div id="mapwrap"><div id="map"></div>
+      <details class="legend-box" id="legend-wrap" open>
+        <summary id="legend-toggle">Legend</summary>
+        <div class="legend" id="legend"></div>
+      </details>
+      <div id="map-sheet" hidden></div>
+    </div>
   </section>
   <section class="col" id="right">
     <div id="right-resizer" class="col-resizer" title="Drag to resize the Review panel. Double-click to reset." role="separator" aria-orientation="vertical" aria-label="Resize Review panel"></div>

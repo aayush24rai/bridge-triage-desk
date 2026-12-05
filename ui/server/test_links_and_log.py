@@ -183,11 +183,16 @@ def test_internal_routes_200(client):
     # served workbook is a real xlsx (B2's file if present, otherwise the SAMPLE fallback)
     wb = load_workbook(io.BytesIO(client.get("/files/review.xlsx").content))
     assert wb.sheetnames
-    # simulated PDF is served as a PDF; Ashfield (unbundled) is an HTML extract
+    # simulated PDF is served as a PDF. Ashfield is an HTML extract when the raw
+    # file is not bundled, or application/pdf when the real event data is in data/raw/.
     assert client.get("/files/source/B-16-044_4TE_Boston_routine_2021-11-06.pdf").headers["content-type"].startswith("application/pdf")
     ash = client.get("/files/source/ashfield_A-13-024_williamsburg_rd_2025.pdf")
-    assert "text/html" in ash.headers["content-type"]
-    assert "A-13-024" in ash.text
+    ctype = ash.headers["content-type"]
+    if "application/pdf" in ctype:
+        assert ash.content[:4] == b"%PDF"
+    else:
+        assert "text/html" in ctype
+        assert "A-13-024" in ash.text
     # unknown source is 404, not a made-up URL
     assert client.get("/files/source/not-a-real-file.pdf").status_code == 404
     cfg = client.get("/api/config").json()

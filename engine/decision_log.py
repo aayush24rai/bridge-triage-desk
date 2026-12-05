@@ -304,7 +304,7 @@ def import_review_xlsx(xlsx_path, who="excel import", when=None, path=None, brid
         original = shown_original(b)
         edited = {}
         sheet = {"suggested_action": cell(r, "Suggested action"), "est_cost": cell(r, "Estimated cost"),
-                 "buying_path": cell(r, "Buying path"), "earliest_start": cell(r, "Earliest start")}
+                 "buying_path": cell(r, "How we can hire") or cell(r, "Buying path"), "earliest_start": cell(r, "Earliest start")}
         shown = {"suggested_action": original["suggested_action"], "est_cost": b.get("est_cost"),
                  "buying_path": b.get("buying_path"), "earliest_start": b.get("earliest_start")}
         if str(dec).strip().capitalize() == "Edit":
