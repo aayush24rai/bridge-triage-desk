@@ -8,6 +8,7 @@ the same writer the Excel import uses, into engine/output/decision_log.csv.
 """
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,6 +32,28 @@ GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
 app = FastAPI(title="Bridge Triage Desk")
 _cache = {"key": None, "data": None}
 _xlsx_cache = {"key": None, "data": None, "source": None}
+
+
+def asset_version() -> str:
+    """Short git sha for cache-busting static URLs; file mtime if git is unavailable."""
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=REPO, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        pth = UI / "static" / "map.js"
+        return str(int(pth.stat().st_mtime)) if pth.exists() else "1"
+
+
+@app.middleware("http")
+async def no_cache_ui(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 
 def config() -> dict:
@@ -327,7 +350,11 @@ app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
 
 @app.get("/")
 def index():
-    return FileResponse(UI / "static" / "index.html")
+    html = (UI / "static" / "index.html").read_text(encoding="utf-8")
+    v = asset_version()
+    for name in ("style.css", "map.js", "app.js"):
+        html = html.replace(f"/static/{name}", f"/static/{name}?v={v}")
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
 if __name__ == "__main__":

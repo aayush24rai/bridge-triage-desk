@@ -100,3 +100,14 @@ details.sec>summary{cursor:pointer;padding:7px 10px;font-weight:600;font-size:13
 button.sec:hover{background:#f3f5f8}
 #msg button.sec{margin-left:8px;padding:3px 8px;font-size:12px;border-radius:6px;cursor:pointer;vertical-align:middle;font:inherit;font-weight:600}
 #note.need{border-color:#d92d20;background:#fff5f5}
+
+/* Hide vector pins during zoom/fly so Leaflet's CSS scale on the overlay cannot blow them up. */
+.leaflet-overlay-pane.pins-hidden,
+.leaflet-marker-pane.pins-hidden,
+.leaflet-tooltip-pane.pins-hidden,
+.leaflet-popup-pane.pins-hidden{
+  opacity:0 !important;
+  visibility:hidden;
+  pointer-events:none;
+  transition:none;
+}

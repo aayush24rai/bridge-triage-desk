@@ -7,12 +7,21 @@
  *   BridgeMap.select(structure_number)  // flyTo zoom ~15 (0.8s), open the pin popup, bigger highlighted pin
  *   BridgeMap.select(null)              // clear the selection and zoom back out to fit the visible pins
  *   BridgeMap.fitVisible()              // zoom out to fit visible pins (the page calls it when the group filter changes)
+ *   BridgeMap.invalidate()              // call after the map container is shown or resized (mobile tabs)
  *   BridgeMap.view()                    // {zoom, bounds} for the bot context
  * If map/bridge-map.html is embedded in an iframe instead, implement these same calls with postMessage
  * and keep the select / select(null) / fitVisible behaviour above.
  *
  * Markers are L.circleMarker (fixed CSS pixels), never L.circle (metres, which blow up at zoom 15).
- * Zoom animation on markers is off so a fly-to cannot CSS-scale the overlay and fill the map.
+ *
+ * Root cause of the "giant circles on zoom" bug:
+ * Leaflet's SVG/Canvas renderer CSS-scales the whole overlay during zoom and flyTo
+ * (Renderer._onZoom -> _updateTransform). circleMarker radius is in pixels, but that
+ * overlay transform still enlarges every pin mid-flight. Rebuilding layers on zoomend
+ * (clear + re-add) could also leave the transform stale, so pins stayed huge after the fly.
+ *
+ * Fix: prefer the canvas renderer; hide the overlay/popup panes for the duration of a
+ * zoom; restyle existing markers in place — never rebuild them on zoomend.
  */
 window.GROUP_META = {
   act:      { label: 'Act now',            color: '#d92d20' },
@@ -26,6 +35,7 @@ window.BridgeMap = (() => {
   const ZOOM_SELECTED = 15, FLY_SECONDS = 0.8;
   const R = 6, R_SEL = 9, R_RING = 14;
   let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null;
+
   function style(b) {
     const sel = b.structure_number === selected;
     return { radius: sel ? R_SEL : R, color: sel ? '#111' : 'rgba(0,0,0,.35)', weight: sel ? 2 : 1,
@@ -34,6 +44,34 @@ window.BridgeMap = (() => {
   function popupHtml(b) {
     const g = GROUP_META[b.group] || {};
     return `<b>${b.bdept}</b> · ${b.town}<br><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}`;
+  }
+  function panes() {
+    if (!map) return [];
+    return ['overlayPane', 'markerPane', 'tooltipPane', 'popupPane']
+      .map(n => map.getPane(n)).filter(Boolean);
+  }
+  function hidePins() {
+    panes().forEach(p => p.classList.add('pins-hidden'));
+  }
+  function showPins() {
+    // If a second zoom/fly interrupted the first, stay hidden until the live one ends.
+    if (map && map._animatingZoom) return;
+    panes().forEach(p => p.classList.remove('pins-hidden'));
+  }
+  function restyle() {
+    for (const b of bridges) {
+      const m = markers[b.structure_number];
+      if (m) m.setStyle(style(b));
+    }
+    if (halo) { layer.removeLayer(halo); halo = null; }
+    if (selected && markers[selected]) {
+      const ll = markers[selected].getLatLng();
+      halo = L.circleMarker(ll, { radius: R_RING, color: '#0b3d6e', weight: 2, fill: false, interactive: false }).addTo(layer);
+      markers[selected].bringToFront();
+      markers[selected].openPopup();
+    } else if (map) {
+      map.closePopup();
+    }
   }
   function redraw() {
     layer.clearLayers(); markers = {}; halo = null;
@@ -46,20 +84,21 @@ window.BridgeMap = (() => {
       m.on('click', () => onSelect && onSelect(b.structure_number));
       markers[b.structure_number] = m;
     }
-    if (selected && markers[selected]) {
-      const ll = markers[selected].getLatLng();
-      halo = L.circleMarker(ll, { radius: R_RING, color: '#0b3d6e', weight: 2, fill: false, interactive: false }).addTo(layer);
-      markers[selected].bringToFront();
-      markers[selected].openPopup();
-    }
+    restyle();
   }
   return {
     init(id, opts) {
       onSelect = opts.onSelect;
-      map = L.map(id, { preferCanvas: false, markerZoomAnimation: false, zoomAnimation: true }).setView([42.2, -71.8], 8);
+      map = L.map(id, {
+        preferCanvas: true,
+        markerZoomAnimation: false,
+        zoomAnimation: true,
+        fadeAnimation: true,
+      }).setView([42.2, -71.8], 8);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
       layer = L.layerGroup().addTo(map);
-      map.on('zoomend', redraw);
+      map.on('zoomstart', hidePins);
+      map.on('zoomend moveend', showPins);
       new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById(id));
     },
     setBridges(list) { bridges = list; redraw(); },
@@ -69,16 +108,17 @@ window.BridgeMap = (() => {
     },
     select(sn) {
       selected = sn || null;
-      if (!selected) { redraw(); this.fitVisible(); return; }
+      if (!selected) { restyle(); this.fitVisible(); return; }
       const b = bridges.find(x => x.structure_number === sn);
-      if (b && visible && !visible.has(sn)) { visible = null; }
-      redraw();
+      if (b && visible && !visible.has(sn)) { visible = null; redraw(); }
+      else restyle();
       if (b && b.lat != null) map.flyTo([b.lat, b.lon], ZOOM_SELECTED, { duration: FLY_SECONDS });
     },
     fitVisible() {
       const pts = Object.values(markers).map(m => m.getLatLng());
       if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
     },
+    invalidate() { if (map) map.invalidateSize(); },
     view() {
       const bd = map.getBounds();
       return { zoom: map.getZoom(), bounds: { south: bd.getSouth(), west: bd.getWest(), north: bd.getNorth(), east: bd.getEast() } };
