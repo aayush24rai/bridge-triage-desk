@@ -66,7 +66,8 @@ const RULE_NAME = {
   none: 'Rule 5: No action',
   noreport: 'Rule 6: No report on file',
 };
-const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure' };
+const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure', culvert: 'Culvert', channel: 'Channel' };
+const ELEM_KEYS = ['deck', 'super', 'sub', 'culvert', 'channel'];
 
 function sentences(bits) {
   return bits.map(s => {
@@ -84,8 +85,8 @@ function whyThisGroup(b) {
   const rated = [];
   for (const [srcName, src] of [['newest report', b.report_ratings], ['NBI', b.nbi_ratings]]) {
     if (!src) continue;
-    for (const k of ['deck', 'super', 'sub']) {
-      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k], value: src[k], src: srcName, date: src.date });
+    for (const k of ELEM_KEYS) {
+      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k] || k, value: src[k], src: srcName, date: src.date });
     }
   }
   const low = rated.length ? rated.reduce((a, c) => (c.value < a.value ? c : a)) : null;
@@ -93,22 +94,45 @@ function whyThisGroup(b) {
   const urgentContract = (b.findings || []).filter(f => f.contract && (f.urg === 'Immediate' || f.urg === 'ASAP'));
   const diffs = [];
   if (b.report_ratings && b.nbi_ratings) {
-    for (const k of ['deck', 'super', 'sub']) {
+    for (const k of ELEM_KEYS) {
       const a = b.report_ratings[k], c = b.nbi_ratings[k];
       if (typeof a === 'number' && typeof c === 'number' && a !== c) {
-        diffs.push({ label: ELEM_LABEL[k], report: a, nbi: c, date: b.report_ratings.date });
+        diffs.push({ label: ELEM_LABEL[k] || k, report: a, nbi: c, date: b.report_ratings.date });
       }
     }
   }
   const when = r => r && r.date ? ` (${String(r.date).replace(/-/g, '\u2011')})` : '';
   const bits = [];
   if (b.group === 'act') {
+    // Rating ≤3 (including culvert/channel — W-09-009 is culvert 3, not deck/super/sub).
     if (low && low.value <= 3) {
       if (low.src === 'NBI') bits.push(`The NBI record rates the ${low.label.toLowerCase()} ${low.value}${when(low)}, which is 3 or below`);
       else bits.push(`The latest report rates the ${low.label.toLowerCase()} ${low.value}${when(low)}, which is 3 or below`);
     }
+    // Fair-to-Poor / newer report worse than NBI (A-13-024 is super 4 vs NBI 6 — not ≤3, so the
+    // generic fallback used to fire even though the triggering values are on the record).
+    const worse = diffs.filter(d => d.report < d.nbi);
+    const notable = worse.filter(d => d.report <= 4 || (d.nbi - d.report) >= 2);
+    const drops = notable.length ? notable : worse.slice(0, 1);
+    if (drops.length && !(low && low.value <= 3)) {
+      bits.push(drops.map((d, i) => {
+        const dt = d.date ? ` (${String(d.date).replace(/-/g, '\u2011')})` : '';
+        if (i === 0) return `The latest report rates the ${d.label.toLowerCase()} ${d.report}${dt}, but the NBI record still says ${d.nbi}`;
+        return `the ${d.label.toLowerCase()} is ${d.report} in the report and ${d.nbi} in the NBI`;
+      }).join('; '));
+    }
     if (imm.length) bits.push(`Immediate finding: ${imm[0].part}: ${imm[0].desc}`);
-    if (!bits.length) bits.push('This bridge has an urgent condition that needs action now');
+    else {
+      const asap = (b.findings || []).find(f => f.urg === 'ASAP');
+      if (asap) bits.push(`ASAP finding: ${asap.part}: ${asap.desc}`);
+    }
+    if (!bits.length) {
+      const prose = (b.reasons || []).find(r => /\d/.test(r) || /post|poor|fair|rating|report dated/i.test(r));
+      bits.push(prose || 'This bridge has an urgent condition that needs action now');
+    } else {
+      const extra = (b.reasons || []).find(r => /posting required|posted weight limit|not show it as posted/i.test(r) && !bits.some(s => /posting required|weight limit|not show it as posted/i.test(s)));
+      if (extra) bits.push(extra);
+    }
   } else if (b.group === 'contract') {
     if (urgentContract.length) bits.push(`Urgent contractor work: ${urgentContract[0].part}: ${urgentContract[0].desc}`);
     else if (low && low.value <= 3) {
@@ -430,6 +454,12 @@ function infoTip(text, tight) {
   if (!text) return '';
   return `<button type="button" class="info-tip${tight ? ' tight' : ''}" aria-label="Why this value"><span class="info-q">?</span><span class="info-pop">${esc(text)}</span></button>`;
 }
+function labelWithTip(text, tip) {
+  const parts = String(text).split(' ');
+  const last = parts.pop();
+  const head = parts.length ? parts.join(' ') + ' ' : '';
+  return `${esc(head)}<span class="tip-tail">${esc(last)}${infoTip(tip)}</span>`;
+}
 function bindInfoTips(root) {
   (root || document).querySelectorAll('.info-tip').forEach(btn => {
     btn.onclick = ev => {
@@ -507,8 +537,8 @@ function renderDetail() {
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
   const last = decisions[sel];
   const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
-  const todayLine = (b.group === 'act' && b.est_cost == null)
-    ? '<div class="today">Today: site visit / emergency temp repair scope; price pending pay-item match</div>' : '';
+  const TODAY_LINE = 'Today: site visit / emergency temp repair scope; price pending pay-item match';
+  const todayLine = (b.group === 'act' && b.est_cost == null) ? `<div class="today">${TODAY_LINE}</div>` : '';
   const safetyBanner = isSafetyAlert(b) ? `<div class="safety-banner">${esc(safetyText(b))}</div>` : '';
 
   const summary = `<div class="card">
@@ -518,9 +548,9 @@ function renderDetail() {
     ${safetyBanner}
     <div class="flags">${statusBadges(b)}<span class="badge group" style="background:${gm.color};color:#fff">${esc(gm.label)}${infoTip(whyThisGroup(b).tip, true)}</span>${b.records_disagree && b.group !== 'verify' ? '<span class="badge rec" title="newest report differs from the NBI record">records disagree</span>' : ''}${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     ${todayLine}
-    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug); if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
-    <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug), today = norm(TODAY_LINE); if (today && (s === today || s.includes(today) || today.includes(s))) return ''; if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
+    <div class="kv sm"><span>${labelWithTip('Est. cost', costTip(b))}</span><span>${costTxt}</span><span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
@@ -542,10 +572,10 @@ function renderDetail() {
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>Estimated cost ${infoTip(costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
-      <span>Crew ${infoTip(crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
+      <span>${labelWithTip('Estimated cost', costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
+      <span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
+      <span>${labelWithTip('Crew', crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
