@@ -1376,7 +1376,7 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
   const chatLive = cfg.mode === 'webhook';
-  $('modepill').textContent = chatLive ? 'chat: Grok Bot' : 'chat: preview';
+  $('modepill').textContent = chatLive ? 'Grok Bot: live' : 'chat: preview';
   $('modepill').title = chatLive ? 'Questions in the chat bubble are answered by Grok Bot.' : 'The chat bubble is a demo preview. The Inspector, Clerk and Contractor bots are live.';
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   await reloadBridges();
