@@ -633,7 +633,7 @@ function refreshToday() {
 }
 function todayCtx() {
   return {
-    bridges, decisions, sel, hist: window._hist || [], isMobile: isMobile(),
+    bridges, decisions, get sel() { return sel; }, hist: window._hist || [], isMobile: isMobile(),
     showReview() {
       if (isMobile()) setMobileTab('right');
       const d = $('detail'); if (d) d.scrollTop = 0;
