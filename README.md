@@ -85,7 +85,8 @@ python3 ui/server/app.py                                  # http://localhost:878
 - Bot-to-bot handoffs (Inspector -> Risk Engineer -> Clerk)
 
 **In progress**
-- Accuracy measured against our civil engineer's own reading of the reports: [TO ADD]
+- Accuracy: the Inspector's condition ratings matched our civil engineer's own reading on all 4 real Ashfield reports
+  (12 of 12 deck, superstructure and substructure values). Findings and groups are being checked next.
 - Cost estimates: most repairs show "no price yet" (no matching bid pay item; prices are never invented)
 
 **Not built yet**
