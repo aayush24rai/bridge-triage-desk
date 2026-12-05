@@ -82,8 +82,10 @@ def p_drop_trend(pred, p10, p90, last, h):
 def deterioration(rh):
     last = int(rh.year.max()); ser = sv.series(rh)
     model, table, _ = sv.fit_time_at_rating(ser)
-    global HZ; HZ = yearly_hazard(ser)
-    med = {int(r.rating): r.km_median_years for r in table.itertuples()}
+    global HZ, MODEL, MED
+    HZ = yearly_hazard(ser)
+    MODEL, MED = model, {int(r.rating): r.km_median_years for r in table.itertuples()}
+    med = MED
     rows = []
     for bid, (y, r) in ser.items():
         p = sv.predict_next_drop(y, r, model, last)
@@ -286,6 +288,42 @@ def pricing(bridges):
                    bid_project_office_vs_low=proj.ape.round(3).to_dict(), n_exc=len(exc), n_mat=len(mat))
     return out, metrics
 
+
+def apply_newest_report_forecast(df, last):
+    """If the newest report rating is worse than NBI, forecast the next drop from the report rating.
+
+    Years already spent at the report rating are unknown (the report is a point observation),
+    so the forecast treats the bridge as just arriving at that rating. The NBI-only year is
+    kept in nbi_predicted_drop_year for audit. This stops cards like A-13-001 quoting 2037
+    from a stale NBI 6 when the report already rates the substructure 4.
+    """
+    df = df.copy()
+    df["drop_basis"] = "nbi_history"
+    df["nbi_predicted_drop_year"] = df["predicted_drop_year"]
+    lag = df.nbi_lags_report.eq(True) & df.report_min_rating.notna()
+    for i in df.index[lag]:
+        cur = int(df.at[i, "report_min_rating"])
+        df.at[i, "drop_basis"] = "newest_report"
+        df.at[i, "typical_years_at_rating"] = MED.get(cur)
+        df.at[i, "years_at_rating"] = 0
+        df.at[i, "method"] = "network_median_from_report"
+        for h in HORIZONS:
+            df.at[i, f"p_drop_{h}y"] = p_hazard(HZ, cur, h)
+        if cur in MODEL:
+            t, S, _ = MODEL[cur]
+            floor = last + 1
+            def yr(q):
+                return None if q is None else max(floor, int(last + q))
+            df.at[i, "predicted_drop_year"] = yr(sv.km_quantile(t, S, 0.5, 0))
+            df.at[i, "drop_p10"] = yr(sv.km_quantile(t, S, 0.1, 0))
+            df.at[i, "drop_p90"] = yr(sv.km_quantile(t, S, 0.9, 0))
+        else:
+            df.at[i, "predicted_drop_year"] = None
+            df.at[i, "drop_p10"] = None
+            df.at[i, "drop_p90"] = None
+    return df
+
+
 # ---------------- 4. triage priority ----------------
 def action_for(r):
     if r != r: return 'unknown'
@@ -294,6 +332,7 @@ def action_for(r):
 def priority(bridges, det, rk, pr, trusted, last):
     b = bridges.set_index('STRUCTURE_NUMBER_008')
     df = det.merge(rk, on='structure_number_008', how='left').merge(pr, on='structure_number_008', how='left')
+    df = apply_newest_report_forecast(df, last)
     df['bdept'] = df.structure_number_008.map(lambda x: f"{sv.bdept(x)}/{x[6:9]}")
     df['town'] = df.structure_number_008.map(b.TOWN)
     adt = pd.to_numeric(df.structure_number_008.map(b.ADT_029), errors='coerce').fillna(0)
@@ -331,9 +370,16 @@ def priority(bridges, det, rk, pr, trusted, last):
         hi = int(r.drop_p90) if r.drop_p90 == r.drop_p90 and r.drop_p90 is not None else 'open'
         return f"{lo}-{hi}"
     def card(r):
-        t = f"Typical time at this rating: {r.typical_years_at_rating:.0f} years." if r.typical_years_at_rating == r.typical_years_at_rating else "Typical time at this rating: n/a."
+        prefix = ""
+        if bool(r.nbi_lags_report) and r.report_min_rating == r.report_min_rating:
+            prefix = f"Newest report rates this {int(r.report_min_rating)} (NBI still {int(r.nbi_min_rating)}). "
+            if r.best_current_rating <= 4:
+                prefix += "Already at or past the preservation window (rating 4). "
+        typ = r.typical_years_at_rating
+        t = f"Typical time at this rating: {typ:.0f} years." if typ == typ else "Typical time at this rating: n/a."
         nd = int(r.predicted_drop_year) if r.predicted_drop_year == r.predicted_drop_year else f"after {last} (open-ended)"
-        return f"{t} Next drop likely around {nd} (80% band {band(r)}). Network chance of a drop within 5 yrs at this rating: {r.p_drop_5y:.0%}."
+        p5 = f"{r.p_drop_5y:.0%}" if r.p_drop_5y == r.p_drop_5y else "n/a"
+        return f"{prefix}{t} Next drop likely around {nd} (80% band {band(r)}). Network chance of a drop within 5 yrs at this rating: {p5}."
     df['card_label'] = df.apply(card, axis=1)
     def feed(r):
         bits = []
@@ -377,7 +423,7 @@ def main():
     rk.to_csv(OUT / 'risk_now.csv', index=False)
     cols = ['rank', 'bdept', 'structure_number_008', 'town', 'priority_score', 'risk_index', 'consequence_index', 'risk_now_score', 'risk_now_flag',
             'triage_group', 'nbi_min_rating', 'report_min_rating', 'best_current_rating', 'nbi_lags_report', 'p_drop_2y', 'p_drop_5y',
-            'method', 'years_at_rating', 'typical_years_at_rating', 'predicted_drop_year', 'drop_p10', 'drop_p90',
+            'method', 'drop_basis', 'nbi_predicted_drop_year', 'years_at_rating', 'typical_years_at_rating', 'predicted_drop_year', 'drop_p10', 'drop_p90',
             'window_close_date', 'reminder_date', 'action_now', 'action_if_wait', 'cost_now_lo', 'cost_now_hi', 'cost_if_wait_lo', 'cost_if_wait_hi',
             'cost_of_waiting_range', 'nbi_item94_bridge_imp_usd', 'n_severe_critical', 'n_section_loss_scour', 'element_poor_share', 'age_years',
             'flood_events_15km_2015_2025', 'over_water', 'scour_critical', 'wo_repair_emergency_3y', 'adt', 'detour_km', 'status_041',
@@ -445,7 +491,15 @@ def demo(pri, rh, out):
             f.write(f"- Action now: {x.action_now} {money(x.cost_now_lo)}-{money(x.cost_now_hi)} (assumption; NBI item 94 = {money(x.nbi_item94_bridge_imp_usd)}); findings severe/critical {x.n_severe_critical}; risk-now {x.risk_now_score} ({x.risk_now_flag}); rank {x['rank']} of 200.\n")
             f.write("- '100% section loss at beam ends' is NOT in the parsed data on this branch (parsed findings: pedestals 4 -> 2, code S-A; report text 'loss of bearing area'). Verify against the PDF before quoting it.\n")
 
-if __name__ == '__main__':
+def pipeline():
+    """Models → rank comparison → dashboard. Called by run.py and python -m engine.prediction_models."""
     main()
+    # Imports after main() so RAW / OUT from this package are already on sys.path.
     from compare_ranks import main as compare_main
+    from build_dashboard import main as dash_main
     compare_main()
+    dash_main()
+
+
+if __name__ == '__main__':
+    pipeline()
