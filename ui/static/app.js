@@ -100,7 +100,7 @@ function whyThisGroup(b) {
       }
     }
   }
-  const when = r => r && r.date ? ` (${r.date})` : '';
+  const when = r => r && r.date ? ` (${String(r.date).replace(/-/g, '\u2011')})` : '';
   const bits = [];
   if (b.group === 'act') {
     if (low && low.value <= 3) {
@@ -118,7 +118,7 @@ function whyThisGroup(b) {
   } else if (b.group === 'verify') {
     if (diffs.length) {
       bits.push(diffs.map((d, i) => {
-        const dt = d.date ? ` (${d.date})` : '';
+        const dt = d.date ? ` (${String(d.date).replace(/-/g, '\u2011')})` : '';
         if (i === 0) return `Latest report rates the ${d.label.toLowerCase()} ${d.report}${dt}, but the NBI record still says ${d.nbi}`;
         return `the ${d.label.toLowerCase()} is ${d.report} in the report and ${d.nbi} in the NBI`;
       }).join('; '));
@@ -508,7 +508,7 @@ function renderDetail() {
     ${safetyBanner}
     <div class="flags">${statusBadges(b)}<span class="badge group" style="background:${gm.color};color:#fff">${esc(gm.label)}${infoTip(whyThisGroup(b).tip, true)}</span>${b.records_disagree && b.group !== 'verify' ? '<span class="badge rec" title="newest report differs from the NBI record">records disagree</span>' : ''}${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     ${todayLine}
-    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const n = (w.next || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' '); const s = sug.toLowerCase().replace(/[^a-z0-9 ]/g, ' '); if (n && (n.includes(s) || s.includes(n.slice(0, 40).trim()))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
+    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug); if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
     <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
