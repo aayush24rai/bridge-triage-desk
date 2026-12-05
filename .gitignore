@@ -227,3 +227,4 @@ data/raw/
 engine/output/drafts/
 # Optional Clerk/Grok Bot override drafts (see ui/server/email_draft.py)
 engine/output/clerk_drafts/
+.DS_Store
