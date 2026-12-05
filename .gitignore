@@ -222,3 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/raw/
+
+# Approved contractor email drafts written by the UI on Approve
+engine/output/drafts/
+# Optional Clerk/Grok Bot override drafts (see ui/server/email_draft.py)
+engine/output/clerk_drafts/

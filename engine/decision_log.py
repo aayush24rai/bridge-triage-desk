@@ -12,8 +12,12 @@ Columns (in this order):
     decision  Approve | Edit | Reject
     original  JSON of {"group", "suggested_action", "est_cost"} exactly as shown to the engineer
     edited    JSON of only the fields the engineer changed (empty string when nothing changed)
-    note      engineer's note / reason
-    source    "ui" or "excel"
+    note         engineer's note / reason
+    source       "ui" or "excel"
+    email_draft  JSON of {"to", "subject", "body"} as approved or edited in the UI
+                 (empty for Excel imports and for Reject, or when the bridge has no contractor draft).
+                 Added after the original 9 columns; ensure_log() upgrades an older file in place
+                 by appending this column so existing rows stay valid.
 
 Rows are only ever appended. The latest row per bridge is the current decision.
 
@@ -45,7 +49,7 @@ Rows are only ever appended. The latest row per bridge is the current decision.
        from decision_log import append_decision
        append_decision(who="Priya Shah", bridge="A130240EFMUNNBI", decision="Approve",
                        original={"group": "verify", "suggested_action": "...", "est_cost": None},
-                       source="excel")
+                       source="excel")  # email_draft= is optional; leave it off for Excel rows
 
 4) Read back (e.g. to colour a map pin or fill a sheet): `latest_decisions()` -> {structure_number: row}.
 
@@ -70,7 +74,7 @@ except ImportError:  # pragma: no cover (Windows)
 ET = ZoneInfo("America/New_York")
 ENGINE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = ENGINE_DIR / "output"
-COLUMNS = ["who", "when", "bridge", "bdept", "decision", "original", "edited", "note", "source"]
+COLUMNS = ["who", "when", "bridge", "bdept", "decision", "original", "edited", "note", "source", "email_draft"]
 DECISIONS = ("Approve", "Edit", "Reject")
 SOURCES = ("ui", "excel")
 _LOCK = threading.Lock()
@@ -100,6 +104,22 @@ def ensure_log(path=None) -> Path:
     if not p.exists() or p.stat().st_size == 0:
         with p.open("w", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow(COLUMNS)
+        return p
+    with p.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        have = list(reader.fieldnames or [])
+        rows = list(reader)
+    if have == COLUMNS:
+        return p
+    # Upgrade an older log (missing email_draft, or any other new column) without dropping rows.
+    fields = list(dict.fromkeys(have + [c for c in COLUMNS if c not in have]))
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in fields})
+    tmp.replace(p)
     return p
 
 
@@ -108,7 +128,7 @@ def bdept_from_sn(sn: str) -> str:
 
 
 def append_decision(who, bridge, decision, original=None, edited=None, note="", source="ui",
-                    bdept=None, when=None, path=None) -> dict:
+                    bdept=None, when=None, path=None, email_draft=None) -> dict:
     """Append one row and return it as a dict. Raises ValueError on bad input (nothing is written)."""
     who = (who or "").strip()
     decision = (decision or "").strip().capitalize()
@@ -125,6 +145,7 @@ def append_decision(who, bridge, decision, original=None, edited=None, note="", 
         "bdept": bdept or bdept_from_sn(bridge), "decision": decision,
         "original": _json_cell(original), "edited": _json_cell(edited),
         "note": (note or "").strip(), "source": source,
+        "email_draft": _json_cell(email_draft),
     }
     p = ensure_log(path)
     with _LOCK, p.open("a", newline="", encoding="utf-8") as f:
@@ -144,7 +165,11 @@ def read_log(path=None) -> list[dict]:
     if not p.exists():
         return []
     with p.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for c in COLUMNS:
+            r.setdefault(c, "")
+    return rows
 
 
 def latest_decisions(path=None) -> dict[str, dict]:
