@@ -367,8 +367,9 @@ MIN_PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
 @pytest.fixture
 def intake_env(client, tmp_path, monkeypatch):
-    """Point intake at a temp folder and never read ui/config.json."""
+    """Point intake and the bot budget at a temp folder and never read ui/config.json."""
     import app as ui_app
+    monkeypatch.setenv("BOT_BUDGET_PATH", str(tmp_path / "bot_budget.json"))
     incoming = tmp_path / "incoming"
     incoming.mkdir()
     status = tmp_path / "bot_inbox_status.json"
