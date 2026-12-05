@@ -216,20 +216,33 @@
     "town": "Ashfield",
     "lat": 42.55475,
     "lon": -72.80761111111111,
-    "group": "plan",
-    "group_label": "Plan",
+    "group": "contract",
+    "group_label": "Needs a contractor",
     "reasons": [
-      "ACT-A-13-014-0FN-01: [contractor] Prioritize contractor-category finding: frozen/tipped bearings (B2) - plan a contract (B7: Plan, flagged contractor)",
-      "[Plan] ACT-A-13-014-0FN-02: [contractor] Prioritize contractor-category finding: steel beam/girder section loss (B2) - plan a contract (B7: Plan, flagged contractor)",
-      "[Plan] ACT-A-13-014-0FN-03: [contractor] Prioritize contractor-category finding: scour or undermining (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
-      "[Plan] ACT-A-13-014-0FN-04: [contractor] Prioritize contractor-category finding: scour or undermining (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "ACT-A-13-014-0FN-03: urgent (ASAP) contractor-category finding: steel beam/girder section loss (B2) (B2/B3)",
+      "[Needs a contractor] ACT-A-13-014-0FN-04: urgent (ASAP) contractor-category finding: steel beam/girder section loss (B2) (B2/B3)",
+      "[Needs a contractor] ACT-A-13-014-0FN-15: urgent (ASAP) contractor-category finding: steel beam/girder section loss (B2) (B2/B3)",
+      "[Plan] ACT-A-13-014-0FN-01: [contractor] Prioritize contractor-category finding: abutment/pier/wingwall concrete (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-02: Prioritize finding crews can do: railing -> crew (B2) (B3 Plan)",
+      "[Plan] ACT-A-13-014-0FN-05: [contractor] Prioritize contractor-category finding: steel beam/girder section loss (B2) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-06: Prioritize finding crews can do: paint failure on steel -> crew spot paint (B2; P12) (B3 Plan)",
+      "[Plan] ACT-A-13-014-0FN-07: [contractor] Prioritize contractor-category finding: steel beam/girder section loss (B2) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-08: Prioritize finding crews can do: debris -> crew (B2) (B3 Plan)",
+      "[Plan] ACT-A-13-014-0FN-09: [contractor] Prioritize contractor-category finding: steel beam/girder section loss (B2) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-10: [contractor] Prioritize contractor-category finding: abutment/pier/wingwall concrete (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-11: [contractor] Prioritize contractor-category finding: scour or undermining (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-12: [contractor] Prioritize contractor-category finding: CHANNEL structural element (B2 nearest category; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-13: Prioritize finding crews can do: debris -> crew (B2) (B3 Plan)",
+      "[Plan] ACT-A-13-014-0FN-14: [contractor] Prioritize contractor-category finding: scour or undermining (B2; P6) - plan a contract (B7: Plan, flagged contractor)",
+      "[Plan] ACT-A-13-014-0FN-16: Prioritize finding crews can do: railing -> crew (B2) (B3 Plan)",
+      "[Plan] ACT-A-13-014-0FN-17: Prioritize finding crews can do: railing -> crew (B2) (B3 Plan)",
       "Posted (Item 41=P): 30-day sign check due"
     ],
     "evidence": [
       {
-        "source": "A-13-014_0FN_Ashfield_routine_2023-07-25.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/A-13-014_0FN_Ashfield_routine_2023-07-25.pdf p.1"
+        "source": "data/parsed/inspector/upper-clesson-brook-2025.json p.4",
+        "page": null,
+        "text": "data/parsed/inspector/upper-clesson-brook-2025.json p.4"
       }
     ],
     "nbi_ratings": {
@@ -242,43 +255,134 @@
     },
     "report_ratings": {
       "deck": 6,
-      "super": 5,
-      "sub": 7,
+      "super": 4,
+      "sub": 6,
       "channel": 5,
       "culvert": "N",
-      "date": "2023-07-25",
-      "source": "A-13-014_0FN_Ashfield_routine_2023-07-25"
+      "date": "2025-07-22",
+      "source": "A-13-014_0FN_Ashfield_2025-07-22_inspector"
     },
     "records_disagree": false,
-    "contract_needed": false,
+    "contract_needed": true,
     "findings": [
       {
-        "part": "SUPER / Bearings",
-        "desc": "Bearings frozen and tipped; masonry plate corroded",
-        "sev": "Moderate",
+        "part": "DECK / Deck Condition",
+        "desc": "Scattered hairline/map cracking with efflorescence; spalls up to 8in dia with exposed rebar at North Abutment (Bays 3-5); honeycomb in Bay 4.",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "SUPER / Beams/girders",
-        "desc": "Section loss on bottom flanges near bearings",
-        "sev": "Moderate",
+        "part": "DECK / Curbs",
+        "desc": "West Rail Base has scattered scale up to 1ft diameter x 1in deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "DECK / Railing",
+        "desc": "Heavy rust in posts; isolated rust holes in posts and a rail (knife edge remaining); undersized baseplate bolts; anchor bolt nuts up to 25% section loss, isolated 100%.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "SUPER / Girders or Beams",
+        "desc": "Beams 1 and 6 have isolated heavy rust with up to 100% section loss over abutments; section loss to web and bottom flange (Beam 1 both abutments; Beam 6 south abutment, north abutment, midspan); minor out-of-plane bending top of Beam 6 web at North Abutment.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "SUPER / Bearing Devices",
+        "desc": "Heavy rust with up to 3/16in section loss to masonry and sole plates; anchor bolt nuts up to 90% section loss; one backed-off nut (North Abt Bearing 4); one bearing undermined by scale (North Abt Bearing 6).",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "CHANNEL / Scour",
-        "desc": "Undermining at abutment footing",
-        "sev": "Moderate",
+        "part": "SUPER / Paint/Coating",
+        "desc": "Scattered freckled rust with isolated failed paint; remaining paint chalked.",
+        "sev": "Severe",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "SUB / Pedestals",
+        "desc": "Full-height cracks up to 3/16in wide in Beam 4 pedestal at North Abutment.",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "CHANNEL / Channel",
-        "desc": "Bank erosion near abutment",
-        "sev": "Moderate",
+        "part": "SUB / Bridge Seats",
+        "desc": "Heavy debris buildup at all four corners; scattered scale up to 4in high x 2in deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "SUB / Breastwalls",
+        "desc": "Shrinkage and hairline cracks; scale; abrasion/undermining up to 3in deep (South, below Beam 6) and up to 6in deep (North, Bay 1).",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
+      },
+      {
+        "part": "SUB / Wingwalls",
+        "desc": "Isolated diagonal cracks up to 1/8in wide with efflorescence and some spalls (NW wingwall); scale and hairline crack (SW wingwall).",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Channel Scour",
+        "desc": "Stream favors south side of channel, up to 2ft deeper than north.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Embankment Erosion",
+        "desc": "SE and SW embankments eroded and cut back, up to 10ft high x 6ft deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Debris",
+        "desc": "Several small downed trees in upstream channel; debris buildup along South Breastwall below Beam 1.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "CHANNEL / Rip-Rap/Slope Protection",
+        "desc": "Rip-rap removed by high flows along SE and SW wingwalls.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "TRAFFIC SAFETY / Bridge Railing",
+        "desc": "Traffic-safety rating 4; see Item 58.8 for railing rust holes and section loss.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "TRAFFIC SAFETY / Approach Guardrail",
+        "desc": "SW corner has no guardrail; all guardrails have minor collision damage.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "TRAFFIC SAFETY / Approach Guardrail Ends",
+        "desc": "Terminal ends not swept from traffic; SW has no end treatment; all ends have moderate to heavy collision damage.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
       }
     ],
     "est_cost": null,
@@ -2187,18 +2291,16 @@
     "town": "Boston",
     "lat": 42.357825,
     "lon": -71.15791666666668,
-    "group": "contract",
-    "group_label": "Needs a contractor",
+    "group": "noreport",
+    "group_label": "No action",
     "reasons": [
-      "ACT-B-16-061-4RM-03: urgent (ASAP) contractor-category finding: steel beam/girder section loss (B2) (B2/B3)",
-      "[Plan] ACT-B-16-061-4RM-01: [contractor] Prioritize contractor-category finding: steel beam/girder section loss (B2) - plan a contract (B7: Plan, flagged contractor)",
-      "[Plan] ACT-B-16-061-4RM-02: Prioritize finding crews can do: paint failure on steel -> crew spot paint (B2; P12) (B3 Plan)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "B-16-061_4RM_Boston_routine_2024-03-20.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-061_4RM_Boston_routine_2024-03-20.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 6/5/6"
       }
     ],
     "nbi_ratings": {
@@ -2209,46 +2311,16 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 6,
-      "super": 5,
-      "sub": 6,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2024-03-20",
-      "source": "B-16-061_4RM_Boston_routine_2024-03-20"
-    },
+    "report_ratings": null,
     "records_disagree": false,
-    "contract_needed": true,
-    "findings": [
-      {
-        "part": "SUPER / Beams/girders",
-        "desc": "Section loss on bottom flanges near bearings",
-        "sev": "Moderate",
-        "urg": "Prioritize",
-        "contract": true
-      },
-      {
-        "part": "SUPER / Beams/girders",
-        "desc": "Paint system failed; active corrosion at fascia beams",
-        "sev": "Moderate",
-        "urg": "Prioritize",
-        "contract": false
-      },
-      {
-        "part": "SUPER / Beams/girders",
-        "desc": "Fascia beam 1: 100% section loss of bottom flange over 3 ft near south bearing; web perforated. Load path compromised.",
-        "sev": "Critical",
-        "urg": "ASAP",
-        "contract": true
-      }
-    ],
+    "contract_needed": false,
+    "findings": [],
     "est_cost": null,
-    "buying_path": "TBD - cost not computed (quantity unit differs from bid unit)",
-    "earliest_start": "2027-03-01",
-    "crew": "D6-CONTRACTOR",
+    "buying_path": "unknown",
+    "earliest_start": null,
+    "crew": null,
     "who_acts": "MassDOT-owned: work order",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B1606638DMUNNBI",
@@ -2664,16 +2736,16 @@
     "town": "Boston",
     "lat": 42.322788888888894,
     "lon": -71.10002777777777,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "only Schedule/minor findings or none (B3 No action)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "B-16-095_4VC_Boston_routine_2022-03-24.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-095_4VC_Boston_routine_2022-03-24.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 6/6/7"
       }
     ],
     "nbi_ratings": {
@@ -2684,15 +2756,7 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 6,
-      "super": 6,
-      "sub": 7,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2022-03-24",
-      "source": "B-16-095_4VC_Boston_routine_2022-03-24"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
     "findings": [],
@@ -2701,7 +2765,7 @@
     "earliest_start": null,
     "crew": null,
     "who_acts": "Other owner (code 21): notify owner (P18)",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B160964VDMBTNBI",
@@ -3071,17 +3135,14 @@
     "group": "contract",
     "group_label": "Needs a contractor",
     "reasons": [
-      "ACT-B-16-129-4VM-01: urgent (ASAP) contractor-category finding: diaphragm connections (B2) (B2/B3); bridge Item 41=K (P3/P4)",
-      "[Needs a contractor] ACT-B-16-129-4VM-02: urgent (ASAP) contractor-category finding: steel beam/girder section loss (B2) (B2/B3); bridge Item 41=K (P3/P4)",
-      "[Needs a contractor] rating <=3 (super_059=3) but bridge CLOSED (Item 41=K): confirm the closure is secure and move the repair forward, not an emergency (B7; P3)",
-      "[Plan] ACT-B-16-129-4VM-03: ASAP finding crews can do: paint failure on steel -> crew spot paint (B2; P12) (B3 Plan)",
+      "rating <=3 (super_059=3) but bridge CLOSED (Item 41=K): confirm the closure is secure and move the repair forward, not an emergency (B7; P3)",
       "Closed (Item 41=K): confirm closure is secure and move repair forward"
     ],
     "evidence": [
       {
-        "source": "B-16-129_4VM_Boston_routine_2020-04-18.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-129_4VM_Boston_routine_2020-04-18.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges OPEN_CLOSED_POSTED_041=K; DERIVED_bridges super_059"
       }
     ],
     "nbi_ratings": {
@@ -3092,46 +3153,16 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 6,
-      "super": 3,
-      "sub": 6,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2020-04-18",
-      "source": "B-16-129_4VM_Boston_routine_2020-04-18"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": true,
-    "findings": [
-      {
-        "part": "SUPER / Diaphragms",
-        "desc": "Diaphragm connections with rusted-through bolts",
-        "sev": "Severe",
-        "urg": "ASAP",
-        "contract": true
-      },
-      {
-        "part": "SUPER / Beams/girders",
-        "desc": "Section loss on bottom flanges near bearings",
-        "sev": "Severe",
-        "urg": "ASAP",
-        "contract": true
-      },
-      {
-        "part": "SUPER / Beams/girders",
-        "desc": "Paint system failed; active corrosion at fascia beams",
-        "sev": "Severe",
-        "urg": "ASAP",
-        "contract": false
-      }
-    ],
+    "findings": [],
     "est_cost": null,
-    "buying_path": "TBD - cost not computed (quantity unit differs from bid unit)",
-    "earliest_start": "2027-03-01",
-    "crew": "D6-CONTRACTOR",
+    "buying_path": "unknown",
+    "earliest_start": null,
+    "crew": null,
     "who_acts": "Other owner (code 21): notify owner (P18)",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B161298MQMBTNBI",
@@ -4577,16 +4608,16 @@
     "town": "Boston",
     "lat": 42.328363888888894,
     "lon": -71.09750555555556,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "only Schedule/minor findings or none (B3 No action)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "B-16-385_4VW_Boston_routine_2022-09-20.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-385_4VW_Boston_routine_2022-09-20.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 6/6/7"
       }
     ],
     "nbi_ratings": {
@@ -4597,15 +4628,7 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 6,
-      "super": 6,
-      "sub": 7,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2022-09-20",
-      "source": "B-16-385_4VW_Boston_routine_2022-09-20"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
     "findings": [],
@@ -4614,7 +4637,7 @@
     "earliest_start": null,
     "crew": null,
     "who_acts": "Other owner (code 21): notify owner (P18)",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B163928QGDOTNBI",
@@ -5350,16 +5373,16 @@
     "town": "Boston",
     "lat": 42.37417777777778,
     "lon": -71.02950277777778,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "ACT-B-16-586-58K-01: 'Immediate' label but severity Minor on crew work (graffiti -> crew (B2)): treated as Schedule, no action (Jack B5 B-16-586, provisional; P5)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "B-16-586_58K_Boston_routine_2023-03-13.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-586_58K_Boston_routine_2023-03-13.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 7/7/7"
       }
     ],
     "nbi_ratings": {
@@ -5370,32 +5393,16 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 7,
-      "super": 7,
-      "sub": 7,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2023-03-13",
-      "source": "B-16-586_58K_Boston_routine_2023-03-13"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
-    "findings": [
-      {
-        "part": "DECK / Signs",
-        "desc": "Graffiti on east parapet; object marker sign faded.",
-        "sev": "Minor",
-        "urg": "Immediate",
-        "contract": false
-      }
-    ],
+    "findings": [],
     "est_cost": null,
-    "buying_path": "crew work (no procurement)",
-    "earliest_start": "2027-01-16",
-    "crew": "D6-BRG1",
+    "buying_path": "unknown",
+    "earliest_start": null,
+    "crew": null,
     "who_acts": "MassDOT-owned: work order",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B1659057VMPANBI",
@@ -6006,16 +6013,16 @@
     "town": "Boston",
     "lat": 42.33532777777778,
     "lon": -71.06634444444444,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "only Schedule/minor findings or none (B3 No action)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "B-16-649_91G_Boston_routine_2024-12-14.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/B-16-649_91G_Boston_routine_2024-12-14.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 6/6/7"
       }
     ],
     "nbi_ratings": {
@@ -6026,15 +6033,7 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 6,
-      "super": 6,
-      "sub": 7,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2024-12-14",
-      "source": "B-16-649_91G_Boston_routine_2024-12-14"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
     "findings": [],
@@ -6043,7 +6042,7 @@
     "earliest_start": null,
     "crew": null,
     "who_acts": "MassDOT-owned: work order",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "B1665491EDOTNBI",
@@ -8542,16 +8541,16 @@
     "town": "Pittsfield",
     "lat": 42.43468333333333,
     "lon": -73.30511944444444,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "only Schedule/minor findings or none (B3 No action)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "P-10-060_079_Pittsfield_routine_2025-01-18.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/P-10-060_079_Pittsfield_routine_2025-01-18.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 8/8/6"
       }
     ],
     "nbi_ratings": {
@@ -8562,15 +8561,7 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 8,
-      "super": 8,
-      "sub": 6,
-      "channel": 8,
-      "culvert": "N",
-      "date": "2025-01-18",
-      "source": "P-10-060_079_Pittsfield_routine_2025-01-18"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
     "findings": [],
@@ -8579,7 +8570,7 @@
     "earliest_start": null,
     "crew": null,
     "who_acts": "Town-owned: letter to the town + track its written reply",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "P100650B3DOTNBI",
@@ -8982,17 +8973,16 @@
     "town": "Somerville",
     "lat": 42.38974722222222,
     "lon": -71.10053055555555,
-    "group": "plan",
-    "group_label": "Plan",
+    "group": "noreport",
+    "group_label": "No action",
     "reasons": [
-      "ACT-S-17-009-3G6-01: [contractor] Prioritize contractor-category finding: frozen/tipped bearings (B2) - plan a contract (B7: Plan, flagged contractor)",
-      "[Plan] ACT-S-17-009-3G6-02: [contractor] Prioritize contractor-category finding: abutment/pier/wingwall concrete (B2; P6) - plan a contract (B7: Plan, flagged contractor)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "S-17-009_3G6_Somerville_routine_2022-11-12.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/S-17-009_3G6_Somerville_routine_2022-11-12.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 7/7/5"
       }
     ],
     "nbi_ratings": {
@@ -9003,39 +8993,16 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 7,
-      "super": 7,
-      "sub": 5,
-      "channel": "N",
-      "culvert": "N",
-      "date": "2022-11-12",
-      "source": "S-17-009_3G6_Somerville_routine_2022-11-12"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
-    "findings": [
-      {
-        "part": "SUB / Abutments",
-        "desc": "Spalled bridge seat; bearing area reduced",
-        "sev": "Moderate",
-        "urg": "Prioritize",
-        "contract": true
-      },
-      {
-        "part": "SUB / Piers",
-        "desc": "Pier cap spalling with exposed rebar",
-        "sev": "Moderate",
-        "urg": "Prioritize",
-        "contract": true
-      }
-    ],
+    "findings": [],
     "est_cost": null,
-    "buying_path": "TBD - cost not computed (quantity unit differs from bid unit)",
-    "earliest_start": "2027-03-01",
-    "crew": "D6-CONTRACTOR",
+    "buying_path": "unknown",
+    "earliest_start": null,
+    "crew": null,
     "who_acts": "MassDOT-owned: work order",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "S17011AW2DOT634",
@@ -9727,16 +9694,16 @@
     "town": "West Stockbridge",
     "lat": 42.33481666666667,
     "lon": -73.36804444444444,
-    "group": "none",
+    "group": "noreport",
     "group_label": "No action",
     "reasons": [
-      "only Schedule/minor findings or none (B3 No action)"
+      "only Schedule/minor findings or none (B3 No action); DB fallback, no report in repo (P10)"
     ],
     "evidence": [
       {
-        "source": "W-22-007_AUH_West_Stockbridge_routine_2024-06-15.pdf",
-        "page": 1,
-        "text": "docs/SIMULATED_inspection_reports/W-22-007_AUH_West_Stockbridge_routine_2024-06-15.pdf p.1"
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "DERIVED_bridges ratings 7/8/7"
       }
     ],
     "nbi_ratings": {
@@ -9747,15 +9714,7 @@
       "culvert": "N",
       "date": null
     },
-    "report_ratings": {
-      "deck": 7,
-      "super": 8,
-      "sub": 7,
-      "channel": 8,
-      "culvert": "N",
-      "date": "2024-06-15",
-      "source": "W-22-007_AUH_West_Stockbridge_routine_2024-06-15"
-    },
+    "report_ratings": null,
     "records_disagree": false,
     "contract_needed": false,
     "findings": [],
@@ -9764,7 +9723,7 @@
     "earliest_start": null,
     "crew": null,
     "who_acts": "MassDOT-owned: work order",
-    "has_report": true
+    "has_report": false
   },
   {
     "structure_number": "W220234HGDOTNBI",
