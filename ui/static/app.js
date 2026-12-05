@@ -46,6 +46,12 @@ function isSafetyAlert(b) {
   if (imm.length) return true;
   return (b.findings || []).some(f => /critical|immediate safety/i.test((f.sev || '') + ' ' + (f.desc || '')));
 }
+function isSafetyHazard(b) {
+  // Public-safety view: rating ≤2, closed, temporary structure, or a critical Immediate finding.
+  if (isSafetyAlert(b)) return true;
+  const st = nbiStatus(b);
+  return st === 'K' || st === 'E';
+}
 function safetyText(b) {
   const low = lowestRating(b);
   const ratingBit = low != null && low <= 2 ? `rating ${low} (critical)` : 'critical finding';
@@ -157,15 +163,21 @@ function askEngineer(force) {
 
 function filtered() {
   const s = q.toLowerCase();
-  return bridges.filter(b => active.has(b.group)
-    && (!safetyOnly || isSafetyAlert(b))
+  return bridges.filter(b => (safetyOnly ? isSafetyHazard(b) : active.has(b.group))
     && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
 }
 function renderFilters() {
   const cnt = {}; bridges.forEach(b => cnt[b.group] = (cnt[b.group] || 0) + 1);
-  const nSafety = bridges.filter(isSafetyAlert).length;
+  const nHaz = bridges.filter(isSafetyHazard).length;
   $('filters').innerHTML = GROUPS.map(g => `<span class="chip ${active.has(g) ? '' : 'off'}" data-g="${g}"><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label} <b>${cnt[g] || 0}</b></span>`).join('')
-    + `<span class="chip safety ${safetyOnly ? '' : 'off'}" data-g="safety" title="Rating 2 or lower, or an immediate / critical-safety finding"><i class="dot" style="background:#d92d20"></i>Safety alert <b>${nSafety}</b></span>`;
+    + `<span class="chip safety ${safetyOnly ? '' : 'off'}" data-g="safety" title="Rating ≤2, closed, temporary structure, or a critical Immediate finding"><i class="dot" style="background:#d92d20"></i>Safety hazards <b>${nHaz}</b></span>`;
+  const hc = $('hazCount');
+  if (hc) {
+    hc.hidden = false;
+    hc.textContent = nHaz + ' safety hazard' + (nHaz === 1 ? '' : 's');
+    hc.classList.toggle('on', safetyOnly);
+    hc.title = 'Show bridges that are a public safety hazard (rating ≤2, closed, temporary structure, or a critical Immediate finding)';
+  }
   $('legend').innerHTML = GROUPS.map(g => `<div><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label}</div>`).join('');
   $('filters').querySelectorAll('.chip').forEach(c => c.onclick = () => {
     const g = c.dataset.g;
@@ -956,6 +968,7 @@ MOBILE_MQ.addEventListener('change', () => {
   }
 });
 $('who').onclick = () => askEngineer(true);
+if ($('hazCount')) $('hazCount').onclick = ev => { ev.preventDefault(); safetyOnly = !safetyOnly; renderAll(); if (window.BridgeMap) BridgeMap.fitVisible(); };
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });

@@ -311,3 +311,6 @@ button.sec:hover{background:#f3f5f8}
   .why-kicker,.why-line{font-size:13px}
   .why-kicker{font-size:12px}
 }
+
+#hazCount{color:#fff;text-decoration:none;background:#9b1c1c}
+#hazCount.on{box-shadow:0 0 0 2px #fff}
