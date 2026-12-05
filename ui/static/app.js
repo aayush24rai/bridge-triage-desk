@@ -47,12 +47,50 @@ function renderList() {
 }
 function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); }
 
+const MOBILE_MQ = window.matchMedia('(max-width: 800px)');
+let mobileTab = 'left', mobilePrev = 'left';
+function isMobile() { return MOBILE_MQ.matches; }
+function setMobileTab(tab) {
+  mobileTab = tab || 'left';
+  document.body.classList.remove('mobile-tab-left', 'mobile-tab-mid', 'mobile-tab-right');
+  document.body.classList.add('mobile-tab-' + mobileTab);
+  document.querySelectorAll('#mobile-tabs button').forEach(b => {
+    if (b.dataset.tab === mobileTab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  const back = $('mBack');
+  if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  if (mobileTab === 'mid' && window.BridgeMap) {
+    requestAnimationFrame(() => BridgeMap.invalidate());
+    setTimeout(() => BridgeMap.invalidate(), 80);
+  }
+}
+function bindMobile() {
+  const tabs = $('mobile-tabs');
+  if (tabs && !tabs.dataset.bound) {
+    tabs.dataset.bound = '1';
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.tab !== 'right') mobilePrev = b.dataset.tab;
+      setMobileTab(b.dataset.tab);
+    });
+  }
+  const back = $('mBack');
+  if (back && !back.dataset.bound) {
+    back.dataset.bound = '1';
+    back.onclick = () => setMobileTab(mobilePrev || 'left');
+  }
+  if (isMobile()) setMobileTab(mobileTab);
+}
 function select(sn, fromMap) {
   const b = byKey[sn];
   if (b && !active.has(b.group)) { active.add(b.group); renderFilters(); }
   sel = sn || null;
   renderList(); renderDetail(); updateCtx();
-  BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup
+  if (isMobile() && sel) {
+    if (mobileTab !== 'right') mobilePrev = fromMap ? 'mid' : mobileTab;
+    setMobileTab('right');
+  }
+  BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup; after the tab switch on mobile
   if (sel) { if (location.hash !== '#bridge=' + sel) history.replaceState(null, '', '#bridge=' + encodeURIComponent(sel)); }
   else history.replaceState(null, '', location.pathname + location.search);
   const r = document.querySelector('.row.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
@@ -455,7 +493,14 @@ async function copyEmail() {
 }
 
 /* ----- boot ----- */
-bindSheetModal();
+bindSheetModal(); bindMobile();
+MOBILE_MQ.addEventListener('change', () => {
+  if (!isMobile()) {
+    document.body.classList.remove('mobile-tab-left','mobile-tab-mid','mobile-tab-right');
+    const back = $('mBack'); if (back) back.hidden = true;
+    if (window.BridgeMap) BridgeMap.invalidate();
+  } else setMobileTab(mobileTab || 'left');
+});
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {

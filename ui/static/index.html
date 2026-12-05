@@ -4,7 +4,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
-</head><body>
+</head><body class="mobile-tab-left">
 <header>
   <h1>MassDOT Bridge Triage Desk</h1><span class="sub">Grok Bot Hackathon · Bridges track</span>
   <span class="sp"></span>
@@ -19,7 +19,10 @@
   <span class="pill" id="modepill"></span>
   <button class="pill btn" id="who" title="Engineer name used in the decision log">Engineer: (not set)</button>
 </header>
-<div id="sample-banner" hidden>SAMPLE DATA: engine/output/bridges.json was not found, showing ui/sample/bridges.sample.json. Ratings and locations are real, findings are simulated, costs are placeholders.</div>
+<div id="sample-banner" hidden>
+  <span class="banner-long">SAMPLE DATA: engine/output/bridges.json was not found, showing ui/sample/bridges.sample.json. Ratings and locations are real, findings are simulated, costs are placeholders.</span>
+  <span class="banner-short">SAMPLE DATA — not the live engine file</span>
+</div>
 <main>
   <section class="col" id="left">
     <h2>Bridges <span id="shown"></span></h2>
@@ -33,11 +36,16 @@
     <div id="mapwrap"><div id="map"></div><div class="legend" id="legend"></div></div>
   </section>
   <section class="col" id="right">
-    <h2>Review &amp; decision</h2>
+    <h2><button type="button" id="mBack" hidden>Back</button> Review &amp; decision</h2>
     <div id="detail" class="scroll"><div class="empty">Select a bridge from the list or the map.</div></div>
   </section>
 </main>
 
+<nav id="mobile-tabs" aria-label="Views">
+  <button type="button" data-tab="left" aria-current="page">List</button>
+  <button type="button" data-tab="mid">Map</button>
+  <button type="button" data-tab="right">Review</button>
+</nav>
 <div id="sheet-modal" hidden>
   <div class="sheet-backdrop" data-close="1"></div>
   <div class="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">

@@ -34,7 +34,22 @@ window.GROUP_META = {
 window.BridgeMap = (() => {
   const ZOOM_SELECTED = 15, FLY_SECONDS = 0.8;
   const R = 6, R_SEL = 9, R_RING = 14;
-  let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null;
+  let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null, pendingView = null;
+
+  function mapReady() {
+    if (!map) return false;
+    const s = map.getSize();
+    return s && s.x > 0 && s.y > 0;
+  }
+  function applyPending() {
+    if (!pendingView || !mapReady()) return;
+    const v = pendingView; pendingView = null;
+    if (v.type === 'fly') map.flyTo([v.lat, v.lon], v.zoom, { duration: FLY_SECONDS });
+    else if (v.type === 'fit') {
+      const pts = Object.values(markers).map(m => m.getLatLng());
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+    }
+  }
 
   function style(b) {
     const sel = b.structure_number === selected;
@@ -112,13 +127,18 @@ window.BridgeMap = (() => {
       const b = bridges.find(x => x.structure_number === sn);
       if (b && visible && !visible.has(sn)) { visible = null; redraw(); }
       else restyle();
-      if (b && b.lat != null) map.flyTo([b.lat, b.lon], ZOOM_SELECTED, { duration: FLY_SECONDS });
+      if (b && b.lat != null) {
+        if (mapReady()) map.flyTo([b.lat, b.lon], ZOOM_SELECTED, { duration: FLY_SECONDS });
+        else pendingView = { type: 'fly', lat: b.lat, lon: b.lon, zoom: ZOOM_SELECTED };
+      }
     },
     fitVisible() {
       const pts = Object.values(markers).map(m => m.getLatLng());
-      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+      if (!pts.length) return;
+      if (!mapReady()) { pendingView = { type: 'fit' }; return; }
+      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
     },
-    invalidate() { if (map) map.invalidateSize(); },
+    invalidate() { if (map) { map.invalidateSize(); applyPending(); } },
     view() {
       const bd = map.getBounds();
       return { zoom: map.getZoom(), bounds: { south: bd.getSouth(), west: bd.getWest(), north: bd.getNorth(), east: bd.getEast() } };
