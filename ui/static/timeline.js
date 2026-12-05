@@ -3,14 +3,15 @@
 (function (global) {
   const ASSUMPTIONS = {
     reply_under_10k_business_days: 3,
-    reply_quotes_calendar_days: 7,
-    reply_sealed_calendar_days: 21,
-    reply_unknown_calendar_days: 7,
+    reply_quotes_calendar_days: 14,
+    reply_sealed_calendar_days: 90,
+    reply_unknown_calendar_days: 60,
     award_business_days: 5,
+    award_sealed_calendar_days: 30,
     work_days_under_10k: [5, 10],
-    work_days_quotes: [14, 28],
-    work_days_sealed: [28, 56],
-    work_days_unknown: [14, 28],
+    work_days_quotes: [30, 90],
+    work_days_sealed: [90, 180],
+    work_days_unknown: [90, 180],
     work_days_crew: [5, 15],
     work_days_emergency: [3, 10],
     work_days_deck: [10, 21],
@@ -128,18 +129,18 @@
     if (band === BAND_SEALED) {
       return {
         days: a.reply_sealed_calendar_days, unit: 'calendar',
-        label: a.reply_sealed_calendar_days + ' calendar days',
-        tip: 'Assumed planning window for a public sealed bid: ' + a.reply_sealed_calendar_days +
-          ' calendar days after the invitation goes out today. The official Invitation for Bids may set a later due date. This is not a date from the bridge record.',
+        label: 'est. ' + a.reply_sealed_calendar_days + ' calendar days (~3 months)',
+        tip: 'Estimated window to advertise and bid a public sealed bid: about 3 months (' + a.reply_sealed_calendar_days +
+          ' calendar days) after the invitation is treated as going out today. The official Invitation for Bids may set a later due date. This is an estimate, not a date from the bridge record.',
       };
     }
     const days = band === BAND_QUOTES ? a.reply_quotes_calendar_days : a.reply_unknown_calendar_days;
     const why = band === BAND_QUOTES
-      ? 'Assumed reply window for three written quotes ($10k–$50k): '
-      : 'Hiring path is not priced yet, so the timeline uses the written-quotes reply window: ';
+      ? 'Estimated reply window for three written quotes ($10k–$50k), including the typical two-week notice: '
+      : 'Hiring path is not priced yet, so the timeline uses an estimated weeks-to-months window: ';
     return {
-      days, unit: 'calendar', label: days + ' calendar days',
-      tip: why + days + ' calendar days after the request goes out today. This is a planning assumption, not a date from the bridge record.',
+      days, unit: 'calendar', label: 'est. ' + days + ' calendar days',
+      tip: why + days + ' calendar days after the request goes out today. This is an estimate, not a date from the bridge record.',
     };
   }
 
@@ -147,6 +148,30 @@
     const band = hireBand(b);
     const win = replyWindow(band === BAND_CREW ? BAND_UNKNOWN : band);
     return win.unit === 'business' ? addBusinessDays(today, win.days) : addCalendarDays(today, win.days);
+  }
+  function awardDate(b, replies) {
+    const band = hireBand(b);
+    if (band === BAND_SEALED || band === BAND_UNKNOWN) return addCalendarDays(replies, ASSUMPTIONS.award_sealed_calendar_days);
+    return addBusinessDays(replies, ASSUMPTIONS.award_business_days);
+  }
+  function planningCost(b) {
+    if (b && b.est_cost != null && b.est_cost !== '') {
+      const v = Number(b.est_cost);
+      if (!Number.isNaN(v)) return { cost: v, src: 'the engine cost estimate' };
+    }
+    if (b && b.nbi_imp_cost != null && b.nbi_imp_cost !== '') {
+      const v = Number(b.nbi_imp_cost);
+      if (!Number.isNaN(v)) return { cost: v, src: 'the NBI total improvement cost (Item 96), a planning figure, not a bid price' };
+    }
+    return { cost: null, src: null };
+  }
+  function costWorkDays(cost) {
+    if (cost == null) return [90, 180];
+    if (cost < 10000) return [5, 15];
+    if (cost <= 50000) return [30, 90];
+    if (cost < 1000000) return [90, 180];
+    if (cost < 5000000) return [180, 365];
+    return [365, 730];
   }
 
   function workType(b) {
@@ -182,10 +207,22 @@
     else if (band === BAND_QUOTES) { [lo, hi] = a.work_days_quotes; label = '$10k–$50k cost band'; }
     else if (band === BAND_SEALED) { [lo, hi] = a.work_days_sealed; label = 'sealed-bid cost band (over $50k)'; }
     else if (band === BAND_CREW) { [lo, hi] = a.work_days_crew; label = 'in-house or crew work'; }
-    else { [lo, hi] = a.work_days_unknown; label = 'unpriced work (same band as written quotes)'; }
+    else { [lo, hi] = a.work_days_unknown; label = 'unpriced work (planning range: months, not weeks)'; }
+    if (kind !== 'emergency') {
+      const { cost, src } = planningCost(b);
+      const [sLo, sHi] = costWorkDays(cost);
+      if (cost != null) {
+        if (sLo > lo || sHi > hi) {
+          lo = Math.max(lo, sLo); hi = Math.max(hi, sHi);
+          label = label + ', scaled from ' + src;
+        }
+      } else if (band === BAND_SEALED || band === BAND_UNKNOWN) {
+        lo = Math.max(lo, 90); hi = Math.max(hi, 180);
+      }
+    }
     return {
       lo, hi, kind, label,
-      tip: 'Assumed work duration for ' + label + ': ' + lo + '–' + hi + ' calendar days after work starts. The engine has no duration field, so this is a planning range, not a date from the bridge record. The RFP also asks the contractor to confirm a duration estimate.',
+      tip: 'Estimated work duration for ' + label + ': ' + lo + '–' + hi + ' calendar days after work starts. This is a planning range (weeks to months, scaled roughly by cost when one is known), not a scheduled date from the bridge record. The RFP also asks the contractor to confirm a duration estimate.',
     };
   }
 
@@ -276,9 +313,9 @@
     const steps = [];
     if (isSafetyOrAct(b)) {
       steps.push({
-        id: 'make_safe', title: 'Site visit / make safe', when: iso(today), assumed: false,
-        note: 'Today',
-        tip: "For Act-now bridges and safety hazards, today's step is a site visit or a temporary make-safe. This is the same-day action, not a duration from the engine.",
+        id: 'make_safe', title: 'Interim action', when: null, when_label: 'within days', assumed: false,
+        note: 'Temporary measure, separate from the permanent repair',
+        tip: 'For Act-now bridges and safety hazards, the first step is a temporary make-safe or a site visit, expected within days. This is not the permanent repair date.',
       });
     }
     if ((b && b.group) === 'verify') {
@@ -293,13 +330,13 @@
     if (band !== BAND_CREW) {
       const win = replyWindow(band);
       replies = repliesDue(b, today);
-      award = addBusinessDays(replies, ASSUMPTIONS.award_business_days);
+      award = awardDate(b, replies);
       steps.push({
         id: 'rfp',
         title: band === BAND_SEALED ? 'Invitation for Bids advertised' : 'RFP sent',
-        when: iso(today), assumed: false,
-        note: 'Today, if the request goes out today',
-        tip: 'Planning date: the request or invitation is treated as going out today.',
+        when: iso(today), assumed: true,
+        note: 'est. today, if the request goes out today',
+        tip: 'Planning date: the request or invitation is treated as going out today. The date is an estimate.',
       });
       steps.push({
         id: 'replies', title: 'Replies due', when: iso(replies), assumed: true,
@@ -307,8 +344,10 @@
       });
       steps.push({
         id: 'award', title: 'Award', when: iso(award), assumed: true,
-        note: ASSUMPTIONS.award_business_days + ' business days after replies are due',
-        tip: 'Assumed award window: ' + ASSUMPTIONS.award_business_days + ' weekdays after the replies-due date (Saturdays and Sundays skipped; holidays are not excluded). This is a planning assumption, not a date from the bridge record.',
+        note: (band === BAND_SEALED || band === BAND_UNKNOWN)
+          ? ('est. ' + ASSUMPTIONS.award_sealed_calendar_days + ' calendar days after replies are due')
+          : ('est. ' + ASSUMPTIONS.award_business_days + ' business days after replies are due'),
+        tip: 'Estimated award window after replies or bids are due. Advertised sealed bids typically take about a month to award, not a few days. This is an estimate, not a date from the bridge record.',
       });
     }
 
@@ -384,14 +423,15 @@
 
   function stepHtml(step, today) {
     const st = stateFor(step, today);
-    let whenTxt = '—';
+    let whenTxt = step.when_label || '—';
     if (step.when_range && step.when_range[0]) {
       whenTxt = formatRange(parseISO(step.when_range[0]), parseISO(step.when_range[1]));
     } else if (step.when) {
       whenTxt = formatDate(parseISO(step.when));
     }
+    if (step.assumed && whenTxt && whenTxt !== '—' && !/^est\.?\s/i.test(whenTxt)) whenTxt = 'est. ' + whenTxt;
     const assumed = step.assumed
-      ? `<span class="tl-assumed">assumed</span>${tipBtn(step.tip)}`
+      ? `<span class="tl-assumed">est.</span>${tipBtn(step.tip)}`
       : (step.tip ? tipBtn(step.tip) : '');
     const note = step.note ? `<div class="tl-note">${esc(step.note)}</div>` : '';
     return `<li class="tl-step is-${st}">
@@ -426,18 +466,18 @@
             </div>
           </li>
         </ol>
-        <p class="tl-foot">Dates from the bridge record are unmarked. Dates labeled assumed use the rules behind each (?).</p>
+        <p class="tl-foot">Procurement and construction dates are estimates (advertise and bid take weeks to months; permanent work is months, scaled roughly by cost). Dates labeled est. use the rules behind each (?).</p>
       </section>`;
     }
     const items = tl.steps.map(s => stepHtml(s, tl.today)).join('');
     return `<section class="timeline" aria-label="Expected timeline">
       <h3>Expected timeline</h3>
       <ol class="tl-steps">${items}</ol>
-      <p class="tl-foot">Dates from the bridge record are unmarked. Dates labeled assumed use the rules behind each (?).</p>
+      <p class="tl-foot">Procurement and construction dates are estimates (advertise and bid take weeks to months; permanent work is months, scaled roughly by cost). Dates labeled est. use the rules behind each (?).</p>
     </section>`;
   }
 
   global.Timeline = {
-    ASSUMPTIONS, hireBand, build, html, repliesDue, rfpRequestParagraph, formatDate, formatLong, todayDate,
+    ASSUMPTIONS, hireBand, build, html, repliesDue, rfpRequestParagraph, formatDate, formatLong, todayDate, isSafetyOrAct,
   };
 })(window);

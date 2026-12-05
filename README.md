@@ -109,6 +109,6 @@ python3 ui/server/app.py                                  # http://localhost:878
 - Aayush Rai (aayush24rai): Grok Bots, integration, repo
 - Anne (annejin-art): triage engine
 - Jack (rowlandjack32): civil engineering rules and checks
-- SunandBean: UI and hosting
+- Sunbin Kim (SunandBean): UI and hosting
 
 Hackathon exercise using public and simulated data. Not an official MassDOT inspection or work order.
