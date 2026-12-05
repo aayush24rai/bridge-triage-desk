@@ -90,9 +90,10 @@ python3 ui/server/app.py                                  # http://localhost:878
 - Accuracy: the Inspector's condition ratings matched our civil engineer's own reading on all 4 real Ashfield
   reports (12 of 12 deck, superstructure and substructure values). Findings and groups are being checked next.
 
+- **One-click intake:** uploading a report saves it and triggers the Inspector's Grok Bot routine (webhook); the Inspector downloads, extracts and posts to the inbox, and the engine rebuilds on its own (tested with A-13-015)
+
 **Limits**
 - Cost estimates exist only where a repair matches a MassDOT bid pay item; otherwise "no price yet" (prices are never invented)
-- The page's upload button doesn't trigger the bot yet; reports are started by sending the Inspector a link
 
 ## Data
 
