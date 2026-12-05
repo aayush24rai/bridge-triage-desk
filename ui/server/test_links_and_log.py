@@ -160,6 +160,7 @@ def test_internal_routes_200(client):
         "/static/app.js",
         "/static/style.css",
         "/static/map.js",
+        "/static/today.js",
         "/api/bridges",
         "/api/config",
         "/api/contractors",

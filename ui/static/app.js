@@ -207,11 +207,16 @@ window.isSafetyAlert = isSafetyAlert;
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const rat = v => v == null ? '–' : v;
-const engineer = () => localStorage.getItem('triage.engineer') || '';
+const DEFAULT_ENGINEER = 'Demo engineer';
+const engineer = () => {
+  let n = '';
+  try { n = (localStorage.getItem('triage.engineer') || '').trim(); } catch (e) {}
+  return (!n || /^test$/i.test(n)) ? DEFAULT_ENGINEER : n;
+};
 function askEngineer(force) {
   let n = engineer();
-  if (!n || force) { n = (prompt('Engineer name (goes in the decision log "who" column):', n) || '').trim(); if (n) localStorage.setItem('triage.engineer', n); }
-  $('who').textContent = 'Engineer: ' + (engineer() || '(not set)');
+  if (force) { n = (prompt('Engineer name (goes in the decision log "who" column):', n) || '').trim(); if (n) { try { localStorage.setItem('triage.engineer', n); } catch (e) {} } }
+  $('who').textContent = 'Engineer: ' + engineer();
   return engineer();
 }
 
@@ -254,7 +259,7 @@ function renderList() {
   $('list').querySelectorAll('.row').forEach(r => r.onclick = () => select(r.dataset.k));
   BridgeMap.setVisible(new Set(items.map(b => b.structure_number)));
 }
-function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); }
+function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); refreshToday(); }
 
 const MOBILE_MQ = window.matchMedia('(max-width: 800px)');
 let mobileTab = 'left', mobilePrev = 'left';
@@ -268,7 +273,7 @@ function setMobileTab(tab) {
     else b.removeAttribute('aria-current');
   });
   const back = $('mBack');
-  if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  if (back) back.hidden = !(isMobile() && mobileTab === 'right' && sel);
   syncLegendMode();
   if (isMobile() && mobileTab === 'mid' && sel && byKey[sel]) showMapSheet(byKey[sel]);
   else hideMapSheet();
@@ -433,7 +438,12 @@ const pathShort = p => {
 };
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
+const isInspectorSource = src => /(^inspector$|_inspector$|INSPECTOR_BOT|parsed\/inspector|grok-inspector)/i.test(String(src || '').trim());
+const inspectorTag = src => isInspectorSource(src) ? ' <span class="by-inspector" title="This evidence was read from the uploaded report by the Inspector bot">Read by Inspector (Grok Bot)</span>' : '';
 function sourceLink(source, page) {
+  return sourceLinkBase(source, page) + inspectorTag(source);
+}
+function sourceLinkBase(source, page) {
   const m = String(source || '').match(/([A-Za-z0-9][A-Za-z0-9._-]*\.pdf)/i);
   const pageBit = page != null && page !== '' ? ' · p.' + page : (m ? '' : '');
   if (!m) return esc(source || '') + (page != null && page !== '' ? ' · p.' + esc(page) : '');
@@ -551,9 +561,54 @@ function crewTip(b) {
   return `In-house district crew ${b.crew}. BOOKED_THROUGH on that crew, plus the winter restriction for deck/joint/wearing work, sets the earliest start.`;
 }
 
+
+function refreshToday() {
+  if (window.Today) Today.refresh(todayCtx());
+  const back = $('mBack');
+  if (back && isMobile()) back.hidden = !(mobileTab === 'right' && sel);
+}
+function todayCtx() {
+  return {
+    bridges, decisions, sel, hist: window._hist || [], isMobile: isMobile(),
+    showReview() {
+      if (isMobile()) setMobileTab('right');
+      const d = $('detail'); if (d) d.scrollTop = 0;
+    },
+    open(sn, opts) {
+      const toReview = !opts || opts.tab !== 'map';
+      if (isMobile() && toReview) { mobilePrev = 'left'; mobileTab = 'right'; }
+      select(sn);
+      if (opts && opts.section === 'rfp') {
+        let n = 0;
+        const t = setInterval(() => {
+          const el = document.getElementById('rfp') || document.querySelector('#detail h3.rfp-h');
+          if (el) { el.scrollIntoView({ block: 'start' }); clearInterval(t); }
+          else if (++n > 25) clearInterval(t);
+        }, 80);
+      }
+    },
+    filter(kind) {
+      if (kind === 'safety') safetyOnly = true;
+      else if (kind === 'act') { safetyOnly = false; active = new Set(['act']); }
+      else if (kind === 'verify') { safetyOnly = false; active = new Set(['verify']); }
+      else if (kind === 'replies') { safetyOnly = false; active = new Set(['act', 'contract']); }
+      else return;
+      q = '';
+      const box = $('search'); if (box) box.value = '';
+      renderAll();
+      if (window.BridgeMap) BridgeMap.fitVisible();
+      if (isMobile()) setMobileTab('left');
+    },
+  };
+}
+
 function renderDetail() {
   const b = byKey[sel];
-  if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; return; }
+  if (!b) {
+    if (window.Today) refreshToday();
+    else $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>';
+    return;
+  }
   const gm = GROUP_META[b.group], contr = hasContractor(b);
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
   const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
@@ -929,7 +984,7 @@ $('bubble').onclick = () => { $('chat').classList.toggle('open'); updateCtx(); $
 const addMsg = (t, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; };
 $('cform').onsubmit = async ev => {
   ev.preventDefault(); const t = $('cq').value.trim(); if (!t) return; $('cq').value = ''; addMsg(t, 'u');
-  const th = addMsg('thinking…', 'b');
+  const th = addMsg('Grok Bot is thinking (up to 2 minutes)…', 'b');
   try { th.textContent = (await j('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: t, context: context() }) })).answer; }
   catch (e) { th.textContent = 'Bot unavailable: ' + e.message; }
 };
@@ -1010,10 +1065,10 @@ function renderEmailForm(d) {
     return `<div class="firmrow"><label class="firm" title="${esc(c.name)}"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}></label>${profileHtml(c, { includeName: true, place })}</div>`;
   }).join('');
   const note = d.source === 'clerk'
-    ? 'Text supplied by the Clerk bot. You can still edit it before approving.'
+    ? 'Drafted by Clerk (Grok Bot) from this bridge\'s findings. Edit anything before approving. Nothing is emailed from this page.'
     : d.source === 'decision_log'
       ? 'Showing the last saved draft. Use “Reset to template” to regenerate from the current shortlist.'
-      : 'Deterministic Clerk template (no LLM). The real Clerk / Grok Bot can replace this text later. Nothing is sent until you approve; this page does not send email.';
+      : 'Standard RFP template, filled in from this bridge\'s findings. Edit anything before approving. Nothing is emailed from this page.';
   const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
@@ -1252,7 +1307,9 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
-  $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
+  const chatLive = cfg.mode === 'webhook';
+  $('modepill').textContent = chatLive ? 'chat: Grok Bot' : 'chat: preview';
+  $('modepill').title = chatLive ? 'Questions in the chat bubble are answered by Grok Bot.' : 'The chat bubble is a demo preview. The Inspector, Clerk and Contractor bots are live.';
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   await reloadBridges();
   askEngineer(false);

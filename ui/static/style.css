@@ -209,6 +209,7 @@ button.sec:hover{background:#f3f5f8}
   #mobile-tabs button{flex:1;min-height:44px;border:0;background:transparent;font:inherit;font-weight:650;color:var(--mute);border-radius:8px;cursor:pointer}
   #mobile-tabs button[aria-current="page"]{background:#e7f0fb;color:var(--brand)}
   #mBack{display:inline-flex;align-items:center;margin-right:8px;padding:6px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:650;cursor:pointer;color:var(--brand)}
+  #mBack[hidden]{display:none !important}
   #right h2{align-items:center}
   #mid>h2{display:none}
   .row{min-height:44px;padding:10px 12px}
@@ -409,3 +410,48 @@ button.sec:hover{background:#f3f5f8}
   .tl-when{white-space:normal;font-size:12px;justify-content:flex-start;text-align:left}
   .timeline .info-tip{width:28px;height:28px;min-width:28px;min-height:28px}
 }
+/* Do now worklist (empty Review panel, and the top of the List tab on a phone) */
+#today-list-slot{display:none}
+.today-box{padding:2px 0 8px;min-width:0}
+.today-title{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 6px}
+.today-sum{font-size:14px;font-weight:650;margin:0 0 12px;line-height:1.4}
+.today-sum.today-ok{font-weight:500;color:var(--mute)}
+.today-sec{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.today-sec h4{margin:0;padding:8px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.today-sec ul{list-style:none;margin:0;padding:0}
+.today-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef1f5;padding:8px 10px;min-height:44px;font:inherit;cursor:pointer;color:var(--ink)}
+.today-item:last-child{border-bottom:0}
+.today-item:hover{background:#f6f9fc}
+.today-item:disabled{cursor:default;color:var(--mute)}
+.today-item:disabled:hover{background:#fff}
+.today-line{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.today-act{font-size:12px;font-weight:650;color:var(--brand);white-space:nowrap;padding-top:2px;align-self:start}
+.today-item:disabled .today-act{display:none}
+.today-more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#f8fafc;color:var(--brand);font:inherit;font-weight:650;font-size:13px;padding:10px;min-height:44px;cursor:pointer;text-align:center}
+.today-more:hover{background:#eef3f8}
+.today-haz{border-color:#fecdca}
+.today-haz h4{background:#fef3f2;color:#b42318;border-bottom-color:#fecdca}
+.today-haz .today-act{color:#b42318}
+.today-wait{color:var(--mute);font-size:12.5px;padding:4px 2px 10px}
+.today-done{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+.today-done>summary{cursor:pointer;padding:8px 10px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);list-style:none}
+.today-done>summary::-webkit-details-marker{display:none}
+.today-done>summary::marker{content:''}
+.today-done>summary::before{content:'▸';color:var(--mute);width:12px;flex:0 0 auto}
+.today-done[open]>summary::before{content:'▾'}
+.today-done ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.today-jumps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.today-jump{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;min-height:36px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.today-jump b{color:var(--mute);font-weight:650;margin-left:4px}
+.today-jump-haz{border-color:#fecdca;color:#b42318;background:#fef3f2}
+.today-compact ul.today-top{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+@media (max-width:800px){
+  #today-list-slot:not([hidden]){display:block;flex:0 0 auto;border-bottom:1px solid var(--line);padding:10px 10px 8px;background:#f8fafc}
+  #today-list-slot .today-title{font-size:15px}
+  #today-list-slot .today-sum{font-size:13.5px;margin-bottom:8px}
+  #today-list-slot .today-more{min-height:40px;padding:8px;border:0;background:transparent;color:var(--brand)}
+  .today-item{padding:10px 10px}
+}
+
+
+.by-inspector{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#e7f0fb;color:var(--brand);font-size:11px;font-weight:650;white-space:nowrap}
