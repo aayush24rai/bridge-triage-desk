@@ -517,6 +517,10 @@ _spec = _ilu.spec_from_file_location("bot_inbox", _pl.Path(__file__).with_name("
 bot_inbox = _ilu.module_from_spec(_spec); _spec.loader.exec_module(bot_inbox)
 app.include_router(bot_inbox.router)  # Grok Bot inbox
 
+_spec2 = _ilu.spec_from_file_location("intake", _pl.Path(__file__).with_name("intake.py"))
+intake = _ilu.module_from_spec(_spec2); _spec2.loader.exec_module(intake)
+app.include_router(intake.router)  # page upload -> Inspector routine
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8787")))

@@ -235,3 +235,6 @@ ui/data/contractor_emails.local.json
 # Bot inbox runtime files (written by the server, never committed)
 engine/output/bot_inbox_status.json
 data/parsed/inspector/*_1[0-9][0-9]*.json
+
+# Uploaded reports (served to the Inspector, never committed)
+data/incoming/
