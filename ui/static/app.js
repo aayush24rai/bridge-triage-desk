@@ -217,10 +217,19 @@ async function fillXlsx(b) {
   } catch { /* preview still works; row number omitted */ }
   a.onclick = ev => { ev.preventDefault(); openSheetModal(b.bdept, row); };
 }
-let _sheetData = null, _sheetName = null, _sheetHL = null;
+let _sheetData = null, _sheetName = null, _sheetHL = null, _sheetBdept = null, _sheetAll = false;
 function closeSheetModal() {
   const m = $('sheet-modal'); if (!m || m.hidden) return false;
   m.hidden = true; return true;
+}
+function sheetRowsForBridge(sh, highlightRow, bdept) {
+  const headers = sh.headers || [];
+  const i = headers.findIndex(h => String(h).toLowerCase() === 'bridge id');
+  return (sh.rows || []).filter(r => {
+    if (highlightRow && r.n === highlightRow) return true;
+    if (bdept && i >= 0 && String((r.cells || [])[i] ?? '') === bdept) return true;
+    return false;
+  });
 }
 function renderSheet(name, highlightRow) {
   const data = _sheetData; if (!data) return;
@@ -235,15 +244,33 @@ function renderSheet(name, highlightRow) {
     tabs.querySelectorAll('button').forEach(b => b.onclick = () => renderSheet(b.dataset.name, highlightRow));
   } else { tabs.hidden = true; tabs.innerHTML = ''; }
   const fillsFor = (fills, i) => (fills && fills[i]) ? ` style="background:${fills[i]}"` : '';
-  const head = `<tr><th class="rn"></th>${(sh.headers || []).map((h,i) => `<th${fillsFor(sh.header_fills, i)}>${esc(h)}</th>`).join('')}</tr>`;
-  const body = (sh.rows || []).map(r => {
-    const hl = highlightRow && r.n === highlightRow ? ' class="hl"' : '';
-    const id = highlightRow && r.n === highlightRow ? ' id="sheet-hl"' : '';
-    const cells = (r.cells || []).map((c,i) => `<td${fillsFor(r.fills, i)}>${c == null ? '' : esc(String(c))}</td>`).join('');
-    return `<tr${hl}${id}><td class="rn">${r.n}</td>${cells}</tr>`;
-  }).join('');
-  $('sheet-table-wrap').innerHTML = `<table class="sheet-table">${head}${body}</table>`;
-  const hl = $('sheet-hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+  const oneMode = !_sheetAll && ((_sheetBdept || highlightRow) && /review/i.test(sh.name));
+  const matches = oneMode ? sheetRowsForBridge(sh, highlightRow, _sheetBdept) : null;
+  const toggle = ( /review/i.test(sh.name) && (_sheetBdept || highlightRow) )
+    ? `<label class="sheet-toggle"><input type="checkbox" id="sheet-all" ${_sheetAll ? 'checked' : ''}> Show all bridges</label>`
+    : '';
+  if (oneMode && matches && matches.length) {
+    const blocks = matches.map(r => {
+      const kv = (sh.headers || []).map((h, i) => {
+        const v = (r.cells || [])[i];
+        return `<div class="sheet-kv"><dt>${esc(h)}</dt><dd>${v == null || v === '' ? '—' : esc(String(v))}</dd></div>`;
+      }).join('');
+      return `<article class="sheet-one" id="${r.n === highlightRow ? 'sheet-hl' : ''}"><h3>Row ${r.n}${_sheetBdept ? ' · ' + esc(_sheetBdept) : ''}</h3><dl>${kv}</dl></article>`;
+    }).join('');
+    $('sheet-table-wrap').innerHTML = toggle + blocks;
+  } else {
+    const head = `<tr><th class="rn"></th>${(sh.headers || []).map((h,i) => `<th${fillsFor(sh.header_fills, i)}>${esc(h)}</th>`).join('')}</tr>`;
+    const body = (sh.rows || []).map(r => {
+      const hl = highlightRow && r.n === highlightRow ? ' class="hl"' : '';
+      const id = highlightRow && r.n === highlightRow ? ' id="sheet-hl"' : '';
+      const cells = (r.cells || []).map((c,i) => `<td${fillsFor(r.fills, i)}>${c == null ? '' : esc(String(c))}</td>`).join('');
+      return `<tr${hl}${id}><td class="rn">${r.n}</td>${cells}</tr>`;
+    }).join('');
+    $('sheet-table-wrap').innerHTML = toggle + `<table class="sheet-table">${head}${body}</table>`;
+    const hl = $('sheet-hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+  }
+  const box = $('sheet-all');
+  if (box) box.onchange = () => { _sheetAll = box.checked; renderSheet(_sheetName, _sheetHL); };
 }
 async function openSheetModal(bdept, row) {
   const m = $('sheet-modal'); if (!m) { location.href = '/files/review.xlsx'; return; }
@@ -253,7 +280,7 @@ async function openSheetModal(bdept, row) {
   $('sheet-meta').textContent = bdept ? ('Finding Bridge ID ' + bdept + (row ? ', row ' + row : '')) : '';
   try {
     const data = await j('/api/review_sheet');
-    _sheetData = data; _sheetHL = row || null;
+    _sheetData = data; _sheetHL = row || null; _sheetBdept = bdept || null; _sheetAll = false;
     $('sheet-title').textContent = data.filename || 'review.xlsx';
     const bits = [];
     if (data.source === 'fallback') bits.push(data.data_source === 'sample' ? 'SAMPLE fallback spreadsheet' : 'Fallback spreadsheet (B2 has not built review.xlsx yet)');
