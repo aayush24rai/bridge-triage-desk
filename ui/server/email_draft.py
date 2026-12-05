@@ -21,7 +21,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import timeline as _timeline
+
 ET = ZoneInfo("America/New_York")
+
 UI = Path(__file__).resolve().parents[1]
 REPO = UI.parent
 CONTRACTORS_CSV = UI / "data" / "contractors.csv"
@@ -142,11 +145,27 @@ def load_contractors(path=None) -> list[dict]:
                 "address": (row.get("address") or "").strip(),
                 "email": email,
             })
+    # Only addresses actually published on the firm's official website, with the
+    # exact page URL. Never invent or guess (no estimating@/info@ + domain).
+    # A guessed flag, if present in an old file, is ignored.
+    profiles = {}
+    prof_path = UI / "data" / "contractor_profiles.json"
+    try:
+        raw = json.loads(prof_path.read_text(encoding="utf-8"))
+        profiles = raw if isinstance(raw, dict) else {}
+    except Exception:
+        profiles = {}
+    for c in out:
+        rec = profiles.get(c["name"]) or {}
+        if (not c.get("email") and rec.get("email") and valid_email(rec.get("email"))
+                and not rec.get("email_guess")):
+            c["email"] = rec["email"]
+            c["email_source"] = rec.get("email_source") or ""
     local = load_local_emails()
     for c in out:
-        if not c.get("email") and local.get(c["name"]):
+        if local.get(c["name"]):
             c["email"] = local[c["name"]]
-            c["email_source"] = "local"
+            c["email_source"] = "typed on this server"
     return [c for c in out if c["name"]]
 
 
@@ -172,7 +191,10 @@ def _today() -> date:
     return datetime.now(ET).date()
 
 
-def deadline_on(today: date | None = None) -> date:
+def deadline_on(today: date | None = None, bridge: dict | None = None) -> date:
+    """Replies-due date. When a bridge is given, this matches the Review timeline."""
+    if bridge is not None:
+        return _timeline.replies_due_date(bridge, today or _today())
     return (today or _today()) + timedelta(days=NOTICE_DAYS)
 
 
@@ -202,11 +224,11 @@ def shortlist_for(bridge: dict, contractors: list[dict] | None = None) -> list[d
 
 
 def default_selected(bridge: dict, contractors: list[dict]) -> list[dict]:
-    path = bridge.get("buying_path") or "unknown"
+    path = _timeline.hire_band(bridge)
     cost = bridge.get("est_cost")
-    if path == "10k_50k_three_written_quotes" or (cost is not None and 10_000 <= float(cost) <= 50_000):
+    if path == "quotes" or (cost is not None and 10_000 <= float(cost) <= 50_000):
         n = 3
-    elif path == "over_50k_advertised_sealed_bid" or (cost is not None and float(cost) > 50_000):
+    elif path == "sealed" or (cost is not None and float(cost) > 50_000):
         n = 3
     else:
         n = 1  # under $10k or unknown cost: one firm, engineer can add more
@@ -297,12 +319,12 @@ def _start_line(bridge: dict) -> str:
 
 
 def _kind(bridge: dict) -> str:
-    path = bridge.get("buying_path") or "unknown"
-    if path == "under_10k_sound_business_practices":
+    path = _timeline.hire_band(bridge)
+    if path == "under_10k":
         return "quote_under_10k"
-    if path == "10k_50k_three_written_quotes":
+    if path == "quotes":
         return "rfq_10k_50k"
-    if path == "over_50k_advertised_sealed_bid":
+    if path == "sealed":
         return "ifb_over_50k"
     return "quote_unknown_cost"
 
@@ -357,10 +379,9 @@ def _body(bridge: dict, kind: str, selected: list[dict], deadline: date) -> str:
         parts += [
             f"{who} is requesting a written quotation against the written scope below for the bridge "
             f"described here, under M.G.L. c.30 §39M (public works, $10,000 to $50,000). "
-            f"The engineer's estimate is {cost}. Please return a written quote by {by} "
-            f"(two weeks from the date of this notice).",
+            f"The engineer's estimate is {cost}. Please return a written quote by {by}.",
             "",
-            "This same request is being sent to the following firms and will also be posted for two weeks "
+            "This same request is being sent to the following firms and will also be posted "
             "on COMMBUYS, in the Central Register, and on the MassDOT website, with a posting at the "
             "district office:",
             _firm_list(selected),
@@ -432,7 +453,7 @@ def _body(bridge: dict, kind: str, selected: list[dict], deadline: date) -> str:
         parts += [scope_hdr, findings, "", start, ""]
         parts += ["Prevailing wage rates apply to this work under Massachusetts law.", "", disc, ""]
 
-    parts += ["Please contact this office with questions or to arrange access.", "", "Sincerely,", who]
+    parts += [_timeline.rfp_request_paragraph(bridge, due=deadline), "", "Please contact this office with questions or to arrange access.", "", "Sincerely,", who]
     return "\n".join(parts).rstrip() + "\n"
 
 
@@ -447,14 +468,14 @@ def template_draft(bridge: dict, selected: list[dict] | None = None, today: date
     if selected is None:
         selected = default_selected(bridge, contractors)
     kind = _kind(bridge)
-    due = deadline_on(today)
+    due = deadline_on(today, bridge)
     return {
         "show": True,
         "source": "template",
         "kind": kind,
-        "to": default_to(),
+        "to": "",
         "cc": "",
-        "bcc": firm_bcc(selected),
+        "bcc": "",
         "to_placeholder": TO_PLACEHOLDER,
         "subject": _subject(bridge, kind),
         "body": _body(bridge, kind, selected, due),
@@ -478,14 +499,14 @@ def draft_for(bridge: dict, selected: list[dict] | None = None, today: date | No
             "show": True,
             "source": "clerk",
             "kind": _kind(bridge),
-            "to": data.get("to") or default_to(),
+            "to": data.get("to") or "",
             "cc": data.get("cc") or "",
-            "bcc": data.get("bcc") or firm_bcc(chosen),
+            "bcc": data.get("bcc") or "",
             "to_placeholder": TO_PLACEHOLDER,
             "subject": data.get("subject") or "",
             "body": data.get("body") or "",
             "selected": data.get("selected") or [c["name"] for c in chosen],
-            "deadline": deadline_on(today).isoformat(),
+            "deadline": deadline_on(today, bridge).isoformat(),
             "signoff": signoff(bridge),
             "clerk_path": str(hook.relative_to(REPO)) if hook.is_relative_to(REPO) else str(hook),
         }

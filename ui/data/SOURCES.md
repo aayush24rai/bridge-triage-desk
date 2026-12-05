@@ -1,3 +1,17 @@
+The desk reads `engine/output/bridges.json` when that file is present, otherwise
+`ui/sample/bridges.sample.json`. The path currently in use is shown in a small
+footer on the map, and the Sources link in that footer opens this page.
+
+Public contact emails collected from each firm's official website are stored in
+`ui/data/contractor_profiles.json` with the exact page URL as the source
+(re-checked 5 Dec 2026): MIG `estimating@migcorporation.com` from
+https://www.migcorporation.com/, S&R `info@sandrcorp.com` from
+https://www.sandrcorp.com/contact (the page prints `info@s&rcorp.com`; we
+store the address on the firm's website host). Firms with no published
+address have no email; the desk never guesses `estimating@` or `info@` plus
+the domain. To stays blank until the engineer clicks **Fill from profile**
+or types an address. A typed local email (gitignored) still wins.
+
 # Contractor shortlist used by the UI
 
 `contractors.csv` is a copy of the research file `/workspace/contractors/contractors_sample.csv`
