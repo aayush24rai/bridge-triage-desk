@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>MassDOT Bridge Triage Desk</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%230b2a5b'/><stop offset='1' stop-color='%231f6feb'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><path d='M8 40h48' stroke='white' stroke-width='5' stroke-linecap='round'/><path d='M12 40c6-14 14-20 20-20s14 6 20 20' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M22 40V29M32 40V20M42 40V29' stroke='white' stroke-width='3'/><path d='M14 40v10M50 40v10' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
 </head><body class="mobile-tab-left">
@@ -12,13 +13,18 @@
   <button type="button" id="mMenu" aria-expanded="false" aria-controls="header-menu">Menu</button>
   <div id="header-menu">
     <nav class="refs" aria-label="References">
-      <a href="#howto" id="howto-link" hidden>How this works</a>
       <a href="#upload" id="addReportLink" title="Upload an inspection report PDF">Add inspection report</a>
-      <a href="/files/review.xlsx" title="Download the review spreadsheet">Excel sheet</a>
-      <a href="/files/decision_log.csv" title="Download the append-only decision log">Decision log</a>
-      <a href="/files/CONTEXT.md" target="_blank" rel="noopener">Rules</a>
-      <a href="/files/DESIGN_NOTES.md" target="_blank" rel="noopener">Design notes</a>
-      <a href="/files/SOURCES.md" target="_blank" rel="noopener">Sources</a>
+      <div class="more-wrap">
+        <button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More</button>
+        <div id="more-menu" role="menu" hidden>
+          <a href="#howto" id="howto-link" role="menuitem" hidden>How this works</a>
+          <a href="/files/review.xlsx" role="menuitem" title="Download the review spreadsheet">Excel sheet</a>
+          <a href="/files/decision_log.csv" role="menuitem" title="Download the append-only decision log">Decision log</a>
+          <a href="/files/CONTEXT.md" role="menuitem" target="_blank" rel="noopener">Rules</a>
+          <a href="/files/DESIGN_NOTES.md" role="menuitem" target="_blank" rel="noopener">Design notes</a>
+          <a href="/files/SOURCES.md" role="menuitem" target="_blank" rel="noopener">Sources</a>
+        </div>
+      </div>
     </nav>
     <div id="header-tools">
       <span class="pill" id="count"></span>
@@ -140,4 +146,5 @@
 <script src="/static/upload.js"></script>
 <script src="/static/timeline.js"></script>
 <script src="/static/today.js"></script>
+<script>(()=>{const b=document.getElementById("moreBtn"),m=document.getElementById("more-menu");if(!b||!m)return;const set=o=>{m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");};b.addEventListener("click",e=>{e.stopPropagation();set(m.hidden);if(!m.hidden){const f=m.querySelector("a:not([hidden])");if(f)f.focus();}});m.addEventListener("click",()=>set(false));document.addEventListener("click",e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==b)set(false);});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden){set(false);b.focus();}});})();</script>
 </body></html>
