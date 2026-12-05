@@ -20,6 +20,7 @@ Method (kept deliberately simple; see README.md):
    otherwise the network median conditional on years already spent at the rating.
 """
 import sys, os, math, datetime as dt
+from pathlib import Path
 import numpy as np, pandas as pd
 
 TODAY = dt.date(2026, 12, 5)
@@ -32,8 +33,18 @@ def bdept(s):
     return f"{s[0]}-{s[1:3]}-{s[3:6]}" if len(s) >= 6 else s
 
 # ---------------- ratings ----------------
-def load_history(path):
-    rh = pd.read_csv(os.path.join(path, 'DERIVED_rating_history.csv'), dtype=str)
+def load_history(path, df=None):
+    if df is None:
+        try:
+            from dbio import load_source
+            rh = load_source("rating_history", raw=Path(path) if path else None)
+        except Exception:
+            rh = pd.read_csv(os.path.join(path, 'DERIVED_rating_history.csv'), dtype=str)
+    else:
+        rh = df.copy()
+    rh = rh.copy()
+    for c in rh.columns:
+        rh[c] = rh[c].astype(str)
     rh['year'] = pd.to_numeric(rh['NBI_YEAR'], errors='coerce')
     for c in COMP:
         rh[c + '_n'] = pd.to_numeric(rh[c], errors='coerce')

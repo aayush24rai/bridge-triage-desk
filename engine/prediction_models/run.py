@@ -19,6 +19,7 @@ import numpy as np, pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'triage_desk'))
 import survival as sv
+import dbio
 try:
     from paths import raw_dir, repo_root
     RAW = Path(os.environ.get('TRIAGE_RAW') or raw_dir()); ROOT = repo_root()
@@ -202,7 +203,7 @@ def risk_now(bridges, det, last):
     else:
         f['findings_score'] = 0; f['n_severe_critical'] = 0; f['n_section_loss_scour'] = 0
     # (c) element condition states (NBI element data): share of quantity in CS3+CS4, weight CS4 x2
-    e = pd.read_csv(RAW / 'DERIVED_elements.csv')
+    e = dbio.load_source('elements', raw=RAW)
     e = e[pd.to_numeric(e.ELEMENT_NO, errors='coerce') < 1000]
     e['bad'] = e.CS3_POOR + 2 * e.CS4_SEVERE
     eg = e.groupby('STRUCTURE_NUMBER_008')
@@ -213,7 +214,7 @@ def risk_now(bridges, det, last):
     f['age_years'] = TODAY.year - np.where(yr > yb, yr, yb)
     # (e) storm exposure: flood-type events within radius, water crossings only, scour critical
     lat = b.LAT_016.map(ddmmss); lon = b.LONG_017.map(lambda v: ddmmss(v, True))
-    st = pd.read_csv(RAW / 'PUBLIC_storm_events.csv', low_memory=False)
+    st = dbio.load_source('storm_events', raw=RAW)
     st = st[st.EVENT_TYPE.isin(STORM_TYPES) & st.YEAR.between(*STORM_YEARS)].dropna(subset=['BEGIN_LAT', 'BEGIN_LON'])
     slat, slon = st.BEGIN_LAT.to_numpy(float), st.BEGIN_LON.to_numpy(float)
     water = b.FEATURES_DESC_006A.fillna('').str.upper().str.startswith('WATER')
@@ -224,7 +225,8 @@ def risk_now(bridges, det, last):
     f['scour_critical'] = sc.isin(['0', '1', '2', '3']).values
     f['storm_exposure'] = np.where(water, np.array(cnt) * (1 + f.scour_critical.astype(int)), 0)
     # (f) work orders (simulated): repair + emergency in last 3 years, open/deferred
-    wo = pd.read_csv(RAW / 'SIMULATED_work_orders.csv', parse_dates=['DATE_OPENED'])
+    wo = dbio.load_source('work_orders', raw=RAW)
+    wo['DATE_OPENED'] = pd.to_datetime(wo['DATE_OPENED'], errors='coerce')
     rec = wo[(wo.DATE_OPENED >= pd.Timestamp(TODAY) - pd.Timedelta(days=3 * 365)) & wo.CATEGORY.isin(['Repair', 'Emergency'])]
     f['wo_repair_emergency_3y'] = rec.groupby('STRUCTURE_NUMBER_008').size().reindex(b.index).fillna(0).astype(int)
     f['wo_open_or_deferred'] = wo[wo.STATUS.isin(['Open', 'Deferred - winter'])].groupby('STRUCTURE_NUMBER_008').size().reindex(b.index).fillna(0).astype(int)
@@ -247,7 +249,7 @@ def pricing(bridges):
     b['area_m2'] = pd.to_numeric(b.STRUCTURE_LEN_MT_049, errors='coerce') * pd.to_numeric(b.DECK_WIDTH_MT_052, errors='coerce')
     b['imp_usd'] = pd.to_numeric(b.BRIDGE_IMP_COST_094, errors='coerce') * 1000   # NBI item 94 is $ thousands
     b['total_imp_usd'] = pd.to_numeric(b.TOTAL_IMP_COST_096, errors='coerce') * 1000
-    b['wp'] = b.WORK_PROPOSED_075A.fillna('').astype(str).str.strip()
+    b['wp'] = b.WORK_PROPOSED_075A.fillna('').astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
     b['grp'] = np.where(b.wp.isin(REPLACE_CODES), 'replace', np.where(b.wp.isin(REHAB_CODES), 'rehab', 'other'))
     b['per_m2'] = b.imp_usd / b.area_m2
     ok = b[(b.imp_usd > 0) & (b.area_m2 > 0) & (b.grp != 'other')].copy()
@@ -262,7 +264,7 @@ def pricing(bridges):
     rates = {g: dict(lo=ok[ok.grp == g].per_m2.quantile(.1), mid=ok[ok.grp == g].per_m2.median(),
                      hi=ok[ok.grp == g].per_m2.quantile(.9), n=int((ok.grp == g).sum())) for g in ('rehab', 'replace')}
     # targeted repair from bid unit prices
-    u = pd.read_csv(RAW / 'DERIVED_unit_costs.csv'); d = u.item_description.str.upper()
+    u = dbio.load_source('unit_costs', raw=RAW); d = u.item_description.str.upper()
     exc = u[d.str.contains(r'DECK EXCAVATION \(PARTIAL DEPTH\)')].low_bid_unit
     mat = u[d.str.contains('CONCRETE REPAIRS') | d.str.contains('RAPID SETTING CONCRETE')].low_bid_unit
     depth_yd = REPAIR_DEPTH_IN / 36
@@ -404,8 +406,8 @@ def priority(bridges, det, rk, pr, trusted, last):
 # ---------------- main ----------------
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    bridges = pd.read_csv(RAW / 'DERIVED_bridges.csv', dtype=str)
-    rh = sv.load_history(str(RAW))
+    bridges = dbio.load_source('bridges', raw=RAW).astype(str)
+    rh = sv.load_history(str(RAW), df=dbio.load_source('rating_history', raw=RAW))
     det, model, table, last = deterioration(rh)
     table.to_csv(OUT / 'time_at_rating.csv', index=False)
     bt, _ = sv.backtest(rh, CUTOFF, last); bt.to_csv(OUT / 'backtest_detail.csv', index=False)
@@ -491,14 +493,27 @@ def demo(pri, rh, out):
             f.write(f"- Action now: {x.action_now} {money(x.cost_now_lo)}-{money(x.cost_now_hi)} (assumption; NBI item 94 = {money(x.nbi_item94_bridge_imp_usd)}); findings severe/critical {x.n_severe_critical}; risk-now {x.risk_now_score} ({x.risk_now_flag}); rank {x['rank']} of 200.\n")
             f.write("- '100% section loss at beam ends' is NOT in the parsed data on this branch (parsed findings: pedestals 4 -> 2, code S-A; report text 'loss of bearing area'). Verify against the PDF before quoting it.\n")
 
-def pipeline():
+def pipeline(argv=None):
     """Models → rank comparison → dashboard. Called by run.py and python -m engine.prediction_models."""
+    import argparse
+    ap = argparse.ArgumentParser(description="Prediction models using the Grokathon bridges.sqlite")
+    ap.add_argument("--db", default=os.environ.get("TRIAGE_DB"),
+                    help="Path to bridges.sqlite (default: $TRIAGE_DB or <RAW>/bridges.sqlite)")
+    args, _ = ap.parse_known_args(argv)
+    path = dbio.resolve_db(args.db, raw=RAW)
+    os.environ["TRIAGE_DB"] = str(path)
+    print(f"Using bridges database: {path}")
     main()
     # Imports after main() so RAW / OUT from this package are already on sys.path.
     from compare_ranks import main as compare_main
     from build_dashboard import main as dash_main
     compare_main()
     dash_main()
+    info = dbio.write_predictions(OUT)
+    print("Wrote pred_* tables to", info["db"], info["written"])
+    print("Input sources:")
+    for row in dbio.fallbacks():
+        print(" -", row)
 
 
 if __name__ == '__main__':

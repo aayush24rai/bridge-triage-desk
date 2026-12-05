@@ -230,3 +230,7 @@ engine/output/clerk_drafts/
 
 # Local prediction-models virtualenv (not the repo .venv name)
 .venv-pred/
+
+*.sqlite
+*.sqlite-journal
+bridges.local.sqlite

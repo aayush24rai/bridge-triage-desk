@@ -135,7 +135,11 @@ def build():
     pri = pd.read_csv(OUT / "priority_inputs.csv")
     rk = pd.read_csv(OUT / "risk_now.csv")
     det = pd.read_csv(OUT / "deterioration.csv")
-    bridges = pd.read_csv(RAW / "DERIVED_bridges.csv", dtype=str)
+    try:
+        from dbio import load_source
+        bridges = load_source("bridges", raw=RAW).astype(str)
+    except Exception:
+        bridges = pd.read_csv(RAW / "DERIVED_bridges.csv", dtype=str)
 
     # recompute contributions on the same 200-bridge set (must match run.py)
     r = rk.set_index("structure_number_008")

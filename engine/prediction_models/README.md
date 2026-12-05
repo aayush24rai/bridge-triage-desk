@@ -9,6 +9,7 @@ From the **repository root**, after unzipping the event data into `data/raw/` (s
 ```bash
 python3 -m pip install -r engine/prediction_models/requirements.txt   # pandas==3.1.2, numpy==2.5.5
 python -m engine.prediction_models
+python -m engine.prediction_models --db data/raw/Grokathon-main/data/bridges/bridges.sqlite
 # equivalent:
 python engine/prediction_models/run.py
 ```
@@ -25,6 +26,47 @@ Configurable paths (environment variables):
 | `PRED_OUT` | `engine/prediction_models/out/` | Output folder |
 
 The run also reads `engine/triage_desk/out/bridge_groups.csv` when present, so newest-report ratings can override stale NBI ratings.
+
+
+## Bridges database (source of truth)
+
+All tabular model **inputs** are read from the Grokathon `bridges.sqlite` (default `--db` / `$TRIAGE_DB` / `data/raw/Grokathon-main/data/bridges/bridges.sqlite`). Pass a path with:
+
+```bash
+python -m engine.prediction_models --db /path/to/bridges.sqlite
+```
+
+| Logical input | Expected sqlite table (aliases tried) | CSV used only if the table is absent |
+|---|---|---|
+| Rating history | `DERIVED_rating_history` | `DERIVED_rating_history.csv` |
+| Bridges (NBI 2025, Item 94) | `DERIVED_bridges` | `DERIVED_bridges.csv` |
+| Elements | `DERIVED_elements` | `DERIVED_elements.csv` |
+| Projects | `DERIVED_projects` | `DERIVED_projects.csv` |
+| Unit / bid costs | `DERIVED_unit_costs` | `DERIVED_unit_costs.csv` |
+| Storm events | `PUBLIC_storm_events` | `PUBLIC_storm_events.csv` |
+| Work orders | `SIMULATED_work_orders` | `SIMULATED_work_orders.csv` |
+
+**CSV fallbacks** are printed at the end of each run and recorded in `pred_run_log`. If `--db` is missing or is not a readable sqlite (a GitHub-contents fetch of the official `bridges.sqlite` binary was malformed / not page-aligned), the pipeline **builds a local** `bridges.sqlite` (or `bridges.local.sqlite` if a bad file is in the way) from those same-repo CSVs. That file lives under `data/raw/` and is **not committed**.
+
+**Not in the bridges database** (still read from the triage engine / parsed reports):
+
+- `data/parsed/defs_full.csv` — inspection findings
+- `engine/triage_desk/out/bridge_groups.csv` — newest-report ratings and engine groups
+
+### Outputs written back to the database
+
+Each run **replaces** only `pred_*` tables (never alters `DERIVED_*`, `PUBLIC_*`, or `SIMULATED_*`). Every row gets `run_at` and `model_version`.
+
+| Table | Contents |
+|---|---|
+| `pred_bridge_risk` | `priority_inputs.csv` (ranks, risk, costs, cards) |
+| `pred_deterioration` | drop years, 80% bands, P(drop) |
+| `pred_pricing` | repair/rehab/replace ranges |
+| `pred_rank_comparison` | engine vs model ranks and criteria |
+| `pred_backtest_summary` | key validation metrics (key/value) |
+| `pred_run_log` | append-only log of each run and which input source was used |
+
+CSV files and `dashboard.html` in `out/` are still written as well.
 
 ## Inputs
 
