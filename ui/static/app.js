@@ -646,7 +646,7 @@ function todayCtx() {
         let n = 0;
         const t = setInterval(() => {
           const el = document.getElementById('rfp') || document.querySelector('#detail h3.rfp-h');
-          if (el) { el.scrollIntoView({ block: 'start' }); clearInterval(t); }
+          if (el) { const fd = el.closest('details'); if (fd) fd.open = true; el.scrollIntoView({ block: 'start' }); clearInterval(t); }
           else if (++n > 25) clearInterval(t);
         }, 80);
       }
@@ -679,7 +679,24 @@ function isActOrSafety(b) {
   if (typeof Timeline !== 'undefined' && Timeline.isSafetyOrAct) return Timeline.isSafetyOrAct(b);
   return b.group === 'act';
 }
-
+function ratingTracks(b) {
+  // Signature element: NBI database value vs newest report value on the 0-9 scale, per component.
+  const nbi = b.nbi_ratings || {}, rep = b.report_ratings || {};
+  const parts = [['deck', 'Deck'], ['super', 'Superstructure'], ['sub', 'Substructure']];
+  if (!parts.some(([k]) => typeof nbi[k] === 'number' || typeof rep[k] === 'number')) return '';
+  const pos = v => `left:${(v / 9) * 100}%`;
+  const rows = parts.map(([k, label]) => {
+    const n = typeof nbi[k] === 'number' ? nbi[k] : null, r = typeof rep[k] === 'number' ? rep[k] : null;
+    const diff = n != null && r != null && n !== r;
+    const low = Math.min(n ?? 9, r ?? 9);
+    const cls = low <= 2 ? 'crit' : low <= 4 ? 'poor' : '';
+    const val = r != null ? (diff ? `${r} <span class="muted">(NBI ${n ?? '–'})</span>` : `${r}`) : (n != null ? `${n} <span class="muted">(NBI only)</span>` : '–');
+    return `<div class="rt-row ${diff ? 'diff' : ''} ${cls}"><span class="rt-label">${label}</span>
+      <span class="rt-track" aria-hidden="true">${diff ? `<i class="rt-gap" style="left:${(Math.min(n, r) / 9) * 100}%;width:${(Math.abs(n - r) / 9) * 100}%"></i>` : ''}${n != null ? `<i class="rt-nbi" style="${pos(n)}" title="NBI database: ${n}"></i>` : ''}${r != null ? `<i class="rt-rep" style="${pos(r)}" title="Newest report: ${r}"></i>` : ''}</span>
+      <span class="rt-val">${val}</span></div>`;
+  }).join('');
+  return `<div class="rt" aria-label="Condition ratings, 0 to 9"><div class="rt-key"><span><i class="rt-rep"></i>Newest report</span><span><i class="rt-nbi"></i>NBI database</span><span class="muted">0–9 scale</span></div>${rows}</div>`;
+}
 function renderDetail() {
   const b = byKey[sel];
   if (!b) {
@@ -699,10 +716,12 @@ function renderDetail() {
   const todayLine = actLike ? `<div class="today">${INTERIM_LINE}</div>` : '';
   const safetyBanner = isSafetyAlert(b) ? `<div class="safety-banner">${esc(safetyText(b))}</div>` : '';
 
+  const tlHtml = typeof Timeline !== 'undefined' ? Timeline.html(b) : '';
   const summary = `<div class="card">
     <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)}${featureLine(b) ? ' · ' + esc(featureLine(b)) : ''} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
     ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker"><a href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.kicker)}</a></div><div class="why-line">${esc(w.line)}</div>${w.next ? `<div class="why-next">${esc(w.next)}</div>` : ''}</div>`; })()}
+    ${ratingTracks(b)}
     ${safetyBanner}
     <div class="flags">${statusBadges(b)}<span class="badge group" style="background:${gm.color};color:#fff">${esc(gm.label)}${infoTip(whyThisGroup(b).tip, true)}</span>${b.records_disagree && b.group !== 'verify' ? '<span class="badge rec" title="newest report differs from the NBI record">records disagree</span>' : ''}${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     ${todayLine}
@@ -711,12 +730,12 @@ function renderDetail() {
       ${actLike
         ? `<span>${labelWithTip('Permanent repair', 'The lasting repair, separate from the interim make-safe. The date is an estimate (crew or contractor availability, or a planning date).')}</span><span>${b.earliest_start ? ('est. ' + esc(b.earliest_start)) : 'est. weeks to months'}<div class="cite">Permanent work, not the interim action</div></span>`
         : `<span>${labelWithTip('Earliest start', startTip(b))}</span><span>${b.earliest_start ? ('est. ' + esc(b.earliest_start)) : 'Not scheduled'}<div class="cite">Contractor availability, not a safety clearance</div></span>`}</div>
-    ${typeof Timeline !== 'undefined' ? Timeline.html(b) : ''}
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
-  const draftBlock = contr ? '<h3>Bid notice / email draft</h3><div id="email-draft">Loading draft…</div>' : '';
-  const repliesBlock = contr ? '<h3 class="rfp-h">RFP replies</h3><div id="rfp"><div class="muted">Loading…</div></div>' : '';
+  const fold = (title, body, extra) => `<details class="sec-fold"${extra || ''}><summary>${title}</summary>${body}</details>`;
+  const draftBlock = contr ? fold('Bid notice / email draft', '<div id="email-draft">Loading draft…</div>') : '';
+  const repliesBlock = contr ? fold('<span class="rfp-h">RFP replies</span>', '<div id="rfp"><div class="muted">Loading…</div></div>', ' id="rfp-fold"') : '';
 
   const prompt = `<h3>Decision</h3><div class="ask">Do you agree with this recommendation?</div>
     <div id="editbox" hidden></div>
@@ -727,7 +746,7 @@ function renderDetail() {
       <button class="no" id="bReject" title="Dismiss this recommendation; a short reason is required">Not right, dismiss</button>
     </div>
     <div id="msg" class="${last ? 'good' : ''}">${esc(statusLine(last, b))}</div>`;
-  const history = `<div class="hh">History</div>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}`;
+  const history = `<details class="sec-fold"><summary>History <span class="muted">${hist.length}</span></summary>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}</details>`;
 
   const reasons = (b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => { const f = ruleFor(r, b.group); return `<li>${esc(r)} <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener" title="${esc(f.sec)}">${esc(f.tag)}</a></li>`; }).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>';
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
@@ -741,7 +760,7 @@ function renderDetail() {
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
 
-  $('detail').innerHTML = summary + draftBlock + repliesBlock + prompt + history + '<div class="hh">Details</div>' + details;
+  $('detail').innerHTML = summary + prompt + (tlHtml ? fold('Expected timeline', tlHtml) : '') + draftBlock + repliesBlock + history + fold('Evidence, findings and rules', details);
   $('clearSel').onclick = () => select(null);
   $('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(link); $('copyLink').textContent = 'Link copied'; };
   dismissing = false;
