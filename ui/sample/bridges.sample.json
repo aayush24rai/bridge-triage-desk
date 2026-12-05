@@ -28,6 +28,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -133,6 +135,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -189,8 +193,8 @@
   "contract_needed": true,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
     "contract": false,
@@ -256,6 +260,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -287,6 +293,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -318,6 +326,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -344,7 +354,7 @@
    {
     "source": "B-16-080_4RQ_Boston_routine_2021-11-23.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "B-16-080_4RQ_Boston_routine_2021-11-23.pdf",
@@ -389,8 +399,8 @@
   "contract_needed": true,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -456,6 +466,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -579,6 +591,8 @@
   "buying_path": "over_50k_advertised_sealed_bid",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft invitation for bids (advertised sealed bid)",
   "_sample": true
  },
  {
@@ -610,7 +624,7 @@
    {
     "source": "B-16-365_4FD_Boston_routine_2023-06-20.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "B-16-365_4FD_Boston_routine_2023-06-20.pdf",
@@ -659,8 +673,8 @@
     "unit": "LF"
    },
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -735,6 +749,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -766,6 +782,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -791,7 +809,7 @@
    {
     "source": "C-01-039_4DN_Cambridge_routine_2024-06-03.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "C-01-039_4DN_Cambridge_routine_2024-06-03.pdf",
@@ -821,8 +839,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -897,6 +915,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "R",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -909,10 +929,10 @@
   "district": 6,
   "lat": 42.25567,
   "lon": -71.12526,
-  "group": "noreport",
+  "group": "act",
   "reasons": [
-   "NBI status K: bridge is closed",
-   "No report on file; NBI record only"
+   "Lowest rating 2 (poor or worse)",
+   "NBI status K: bridge is closed"
   ],
   "evidence": [],
   "nbi_ratings": {
@@ -929,6 +949,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "K",
+  "suggested_action": "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch",
   "_sample": true
  },
  {
@@ -995,8 +1017,8 @@
     "unit": "LF"
    },
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
     "contract": false,
@@ -1053,6 +1075,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -1224,6 +1248,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -1255,6 +1281,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1286,6 +1314,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1317,6 +1347,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1424,6 +1456,8 @@
   "buying_path": "10k_50k_three_written_quotes",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "K",
+  "suggested_action": "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch",
   "_sample": true
  },
  {
@@ -1571,6 +1605,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -1606,7 +1642,7 @@
    {
     "source": "B-16-457_4EE_Boston_routine_2022-05-13.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    }
   ],
   "nbi_ratings": {
@@ -1644,8 +1680,8 @@
     "unit": "SF"
    },
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -1693,6 +1729,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "R",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -1798,6 +1836,8 @@
   "buying_path": "under_10k_sound_business_practices",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor work order (sound business practices)",
   "_sample": true
  },
  {
@@ -1829,6 +1869,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1860,6 +1902,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "R",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1891,6 +1935,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1922,6 +1968,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "B",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1953,6 +2001,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -1980,7 +2030,7 @@
    {
     "source": "C-01-031_4DR_Cambridge_routine_2025-02-07.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "C-01-031_4DR_Cambridge_routine_2025-02-07.pdf",
@@ -2025,8 +2075,8 @@
   "contract_needed": true,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -2101,6 +2151,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D6-CONTRACTOR",
+  "nbi_status": "P",
+  "suggested_action": "Today: site visit / emergency temp repair scope; price pending pay-item match",
   "_sample": true
  },
  {
@@ -2132,6 +2184,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2163,6 +2217,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2194,6 +2250,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2225,6 +2283,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2256,6 +2316,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2287,6 +2349,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2318,6 +2382,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2398,6 +2464,8 @@
   "buying_path": "under_10k_sound_business_practices",
   "earliest_start": "2027-01-16",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -2429,6 +2497,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2510,6 +2580,8 @@
   "buying_path": "under_10k_sound_business_practices",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -2541,6 +2613,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2572,6 +2646,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2603,6 +2679,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2641,8 +2719,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -2670,8 +2748,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -2703,6 +2783,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2734,6 +2816,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2765,6 +2849,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2832,8 +2918,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-01-16",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -2901,8 +2989,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -2934,6 +3024,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2965,6 +3057,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -2996,6 +3090,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3063,8 +3159,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -3096,6 +3194,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3127,6 +3227,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3158,6 +3260,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3189,6 +3293,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3287,6 +3393,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -3318,6 +3426,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3349,6 +3459,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3430,6 +3542,8 @@
   "buying_path": "under_10k_sound_business_practices",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -3461,6 +3575,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3528,8 +3644,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-01-16",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -3561,6 +3679,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3604,6 +3724,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -3635,6 +3757,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3666,6 +3790,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3735,6 +3861,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -3766,6 +3894,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3797,6 +3927,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3864,8 +3996,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -3897,6 +4031,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -3964,8 +4100,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -3997,6 +4135,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4028,6 +4168,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4095,8 +4237,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -4128,6 +4272,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4195,8 +4341,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -4228,6 +4376,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4259,6 +4409,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4290,6 +4442,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4321,6 +4475,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4352,6 +4508,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4383,6 +4541,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4414,6 +4574,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4445,6 +4607,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4476,6 +4640,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4507,6 +4673,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4538,6 +4706,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4569,6 +4739,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4609,8 +4781,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
     "contract": false,
@@ -4649,6 +4821,8 @@
   "buying_path": "under_10k_sound_business_practices",
   "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -4680,6 +4854,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4769,6 +4945,8 @@
   "buying_path": "over_50k_advertised_sealed_bid",
   "earliest_start": "2027-01-16",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -4800,6 +4978,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4831,6 +5011,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4862,6 +5044,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4893,6 +5077,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4924,6 +5110,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4955,6 +5143,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -4986,6 +5176,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5024,8 +5216,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -5053,8 +5245,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -5122,8 +5316,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -5155,6 +5351,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5196,8 +5394,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -5245,6 +5443,8 @@
   "buying_path": "over_50k_advertised_sealed_bid",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -5276,6 +5476,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5307,6 +5509,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5347,8 +5551,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -5394,8 +5598,10 @@
   ],
   "est_cost": 8100,
   "buying_path": "under_10k_sound_business_practices",
-  "earliest_start": "2027-01-16",
+  "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -5427,6 +5633,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5458,6 +5666,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5489,6 +5699,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5520,6 +5732,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5551,6 +5765,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5582,6 +5798,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5651,6 +5869,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -5682,6 +5902,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5713,6 +5935,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5744,6 +5968,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5811,8 +6037,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -5844,6 +6072,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5875,6 +6105,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5906,6 +6138,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5937,6 +6171,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5968,6 +6204,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -5999,6 +6237,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6030,6 +6270,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6061,6 +6303,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6092,6 +6336,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6123,6 +6369,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6154,6 +6402,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6185,6 +6435,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6216,6 +6468,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6283,8 +6537,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -6316,6 +6572,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6347,6 +6605,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6378,6 +6638,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6409,6 +6671,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6476,8 +6740,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -6509,6 +6775,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6540,6 +6808,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6607,8 +6877,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -6640,6 +6912,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6671,6 +6945,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "R",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6756,8 +7032,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": "2027-01-16",
+  "earliest_start": "2027-04-01",
   "crew": "D6-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Check coding: Immediate label on a Minor finding (e.g. graffiti). Confirm before treating as a safety emergency",
   "_sample": true
  },
  {
@@ -6789,6 +7067,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6867,8 +7147,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -6900,6 +7182,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6931,6 +7215,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -6962,6 +7248,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -7058,8 +7346,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "P",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -7103,6 +7393,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -7140,6 +7432,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -7183,6 +7477,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -7226,6 +7522,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "Confirm the newest report ratings and update the NBI record",
   "_sample": true
  },
  {
@@ -7267,6 +7565,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -7307,8 +7607,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -7363,8 +7663,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -7406,6 +7708,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -7437,6 +7741,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -7468,6 +7774,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -7633,6 +7941,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -7709,8 +8019,8 @@
   "contract_needed": true,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -7794,6 +8104,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "E",
+  "suggested_action": "Temporary structure in place: site check first; do not treat the old rating alone as a closure order",
   "_sample": true
  },
  {
@@ -7826,6 +8138,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "K",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -7949,6 +8263,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "A",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -7980,6 +8296,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8005,7 +8323,7 @@
    {
     "source": "B-28-004_0KH_Buckland_routine_2024-08-15.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "B-28-004_0KH_Buckland_routine_2024-08-15.pdf",
@@ -8035,8 +8353,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -8111,6 +8429,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "P",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -8142,7 +8462,7 @@
    {
     "source": "C-15-003_042_Clarksburg_routine_2023-08-17.pdf",
     "page": null,
-    "text": "Deck / Wearing: surface Potholes and delaminated patches (ASAP)"
+    "text": "Deck / Wearing surface: Potholes and delaminated patches (ASAP)"
    },
    {
     "source": "C-15-003_042_Clarksburg_routine_2023-08-17.pdf",
@@ -8191,8 +8511,8 @@
     "unit": "SF"
    },
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
     "contract": false,
@@ -8267,6 +8587,8 @@
   "buying_path": "over_50k_advertised_sealed_bid",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "P",
+  "suggested_action": "Draft invitation for bids (advertised sealed bid)",
   "_sample": true
  },
  {
@@ -8323,8 +8645,8 @@
   "contract_needed": true,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
     "contract": false,
@@ -8399,6 +8721,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "P",
+  "suggested_action": "Draft contractor request; price the work first",
   "_sample": true
  },
  {
@@ -8411,10 +8735,10 @@
   "district": 1,
   "lat": 42.17611,
   "lon": -73.3591,
-  "group": "noreport",
+  "group": "act",
   "reasons": [
-   "NBI status K: bridge is closed",
-   "No report on file; NBI record only"
+   "Lowest rating 2 (poor or worse)",
+   "NBI status K: bridge is closed"
   ],
   "evidence": [],
   "nbi_ratings": {
@@ -8431,6 +8755,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "K",
+  "suggested_action": "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch",
   "_sample": true
  },
  {
@@ -8541,6 +8867,8 @@
   "buying_path": "unknown",
   "earliest_start": "2027-03-01",
   "crew": "D1-CONTRACTOR",
+  "nbi_status": "K",
+  "suggested_action": "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch",
   "_sample": true
  },
  {
@@ -8617,8 +8945,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -8650,6 +8980,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8681,6 +9013,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8712,6 +9046,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8743,6 +9079,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8774,6 +9112,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8805,6 +9145,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8903,6 +9245,8 @@
   "buying_path": "unknown",
   "earliest_start": "2026-12-21",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -8935,6 +9279,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "K",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -8966,6 +9312,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9006,8 +9354,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
     "contract": false,
@@ -9064,6 +9412,8 @@
   "buying_path": "10k_50k_three_written_quotes",
   "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -9095,6 +9445,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9126,6 +9478,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9157,6 +9511,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9188,6 +9544,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9219,6 +9577,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9250,6 +9610,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9290,8 +9652,8 @@
   "contract_needed": false,
   "findings": [
    {
-    "part": "Deck / Wearing",
-    "desc": "surface Potholes and delaminated patches",
+    "part": "Deck / Wearing surface",
+    "desc": "Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
     "contract": false,
@@ -9328,8 +9690,10 @@
   ],
   "est_cost": 3500,
   "buying_path": "under_10k_sound_business_practices",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -9379,8 +9743,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2026-12-21",
+  "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -9468,8 +9834,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -9501,6 +9869,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9588,8 +9958,10 @@
   ],
   "est_cost": 112300,
   "buying_path": "over_50k_advertised_sealed_bid",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -9677,8 +10049,10 @@
   ],
   "est_cost": 10200,
   "buying_path": "10k_50k_three_written_quotes",
-  "earliest_start": "2026-12-21",
+  "earliest_start": "2027-04-01",
   "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "Draft in-house work order and schedule with the district crew",
   "_sample": true
  },
  {
@@ -9710,6 +10084,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9741,6 +10117,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9772,6 +10150,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9803,6 +10183,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9834,6 +10216,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9865,6 +10249,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9923,8 +10309,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2027-04-01",
+  "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -9956,6 +10344,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -9987,6 +10377,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -10018,6 +10410,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "D",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -10076,8 +10470,10 @@
   ],
   "est_cost": null,
   "buying_path": "unknown",
-  "earliest_start": null,
-  "crew": null,
+  "earliest_start": "2026-12-21",
+  "crew": "D1-BRG1",
+  "nbi_status": "A",
+  "suggested_action": "No action; keep the inspection cycle",
   "_sample": true
  },
  {
@@ -10109,6 +10505,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "A",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  },
  {
@@ -10140,6 +10538,8 @@
   "buying_path": "unknown",
   "earliest_start": null,
   "crew": null,
+  "nbi_status": "P",
+  "suggested_action": "No report on file; schedule an inspection",
   "_sample": true
  }
 ]
