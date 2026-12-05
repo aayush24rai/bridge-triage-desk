@@ -2,17 +2,19 @@
 
 The public site can't let anyone drain the team's credits. Each bot trigger is recorded; once the
 limit for the last hour is reached, callers get a polite "demo limit" message instead of a bot run.
-Limit from ui/config.json "bot_runs_per_hour" (default 10). File-based so it survives restarts.
+Limit from ui/config.json "bot_runs_per_hour" (default 10). File-based so it survives restarts;
+the file is engine/output/bot_budget.json unless env BOT_BUDGET_PATH names another.
 """
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-LOG = REPO / "engine" / "output" / "bot_budget.json"
+DEFAULT_LOG = REPO / "engine" / "output" / "bot_budget.json"
 CONFIG = REPO / "ui" / "config.json"
 _lock = threading.Lock()
 
@@ -27,15 +29,16 @@ def _limit() -> int:
 def try_spend(kind: str) -> tuple[bool, int]:
     """Record one bot run if under the hourly limit. Returns (allowed, runs_left_this_hour)."""
     now = time.time()
+    log = Path(os.environ.get("BOT_BUDGET_PATH") or DEFAULT_LOG)
     with _lock:
         try:
-            runs = [r for r in json.loads(LOG.read_text()) if now - r["t"] < 3600]
+            runs = [r for r in json.loads(log.read_text()) if now - r["t"] < 3600]
         except Exception:
             runs = []
         limit = _limit()
         if len(runs) >= limit:
             return False, 0
         runs.append({"t": now, "kind": kind})
-        LOG.parent.mkdir(parents=True, exist_ok=True)
-        LOG.write_text(json.dumps(runs))
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(json.dumps(runs))
         return True, limit - len(runs)
