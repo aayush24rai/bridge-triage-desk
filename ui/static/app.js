@@ -8,7 +8,7 @@ const PATHS = {
   '10k_50k_three_written_quotes': '$10k to $50k: written scope + 3 written quotes',
   over_50k_advertised_sealed_bid: 'Over $50k: advertised sealed bid (lowest responsible and eligible bidder)',
 };
-let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {};
+let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {}, contractors = [];
 
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -76,15 +76,17 @@ function renderDetail() {
     <h3>Why</h3>${(b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>'}
     <h3>Ratings: NBI vs report</h3>${ratingsTable(b)}
     <h3>Evidence</h3>${(b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${esc(e.source)} · ${e.page != null ? 'p.' + esc(e.page) : 'page n/a'}</div></div>`).join('') || '<div class="muted">None.</div>'}
-    <h3>Findings (${(b.findings || []).length})</h3>${(b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>'}
+    <h3>Findings (${(b.findings || []).length})</h3>${(b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>'}
     <h3>Plan</h3><div class="kv">
       <span>Suggested action</span><span>${esc(b.suggested_action)}</span>
       <span>Estimated cost</span><span>${cost}</span>
       <span>Buying path</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
       <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
       <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>
+    ${(b.contract_needed || (b.findings || []).some(f => f.contract)) ? '<h3>Contractor email draft</h3><div id="email-draft">Loading draft…</div>' : ''}
     <h3>Decision history</h3>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}`;
   $('bar').hidden = false; closeEdit(); $('note').value = ''; setMsg('');
+  if ($('email-draft')) fillDraft(b);
 }
 
 /* ----- decisions (written by the server through engine/decision_log.py) ----- */
@@ -119,7 +121,7 @@ async function decide(kind) {
     edited = collectEdits(); if (!Object.keys(edited).length) { setMsg('Change at least one field to save an edit.', 'err'); return; }
   }
   try {
-    const row = await j('/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who, bridge: sel, decision: kind, edited, note }) });
+    const row = await j('/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who, bridge: sel, decision: kind, edited, note, email_draft: collectEmailDraft() }) });
     decisions[sel] = row; await loadHist(); renderList(); renderDetail(); setMsg(`${kind} recorded by ${row.who} at ${row.when}`, 'good');
   } catch (e) { setMsg('Error: ' + e.message, 'err'); }
 }
@@ -131,7 +133,7 @@ function context() {
   return { data_source: source, engineer: engineer(), selected_bridge: byKey[sel] || null,
     latest_decision: decisions[sel] || null, active_groups: [...active], visible_count: vis.length,
     visible_bridge_ids: vis.slice(0, 50).map(b => b.bdept), group_counts: Object.fromEntries(GROUPS.map(g => [g, bridges.filter(b => b.group === g).length])),
-    map: BridgeMap.view(), editing_open: editing };
+    map: BridgeMap.view(), editing_open: editing, email_draft: collectEmailDraft() };
 }
 function updateCtx() { const b = byKey[sel]; $('ctxline').textContent = `Context: ${b ? b.bdept + ' selected' : 'no bridge selected'} · ${filtered().length} in list · ${source} data`; }
 $('bubble').onclick = () => { $('chat').classList.toggle('open'); updateCtx(); $('cq').focus(); };
@@ -143,6 +145,88 @@ $('cform').onsubmit = async ev => {
   catch (e) { th.textContent = 'Bot unavailable: ' + e.message; }
 };
 
+
+/* ----- Contractor email draft (deterministic Clerk template; hook in ui/server/email_draft.py) ----- */
+function collectEmailDraft() {
+  if (!$('em_subject')) return null;
+  return { to: $('em_to').value.trim(), subject: $('em_subject').value.trim(), body: $('em_body').value };
+}
+const KIND_LABEL = {
+  quote_under_10k: 'Under $10k: quote request to one contractor',
+  rfq_10k_50k: '$10k to $50k: RFQ for a written quote against the written scope (3 firms)',
+  ifb_over_50k: 'Over $50k: Invitation for Bids notice + courtesy email (not a direct solicitation)',
+  quote_unknown_cost: 'Cost tier unknown: request a site visit and a quote',
+};
+async function fillDraft(b) {
+  const box = $('email-draft'); if (!box) return;
+  try {
+    const d = await j('/api/draft/email/' + encodeURIComponent(b.structure_number));
+    if (!d.show) { box.innerHTML = '<div class="muted">No contractor draft for this bridge.</div>'; return; }
+    renderEmailForm(d);
+  } catch (e) { box.innerHTML = '<div class="muted">Could not load the draft: ' + esc(e.message) + '</div>'; }
+}
+function renderEmailForm(d) {
+  const box = $('email-draft'); if (!box) return;
+  const selected = new Set(d.selected || []);
+  const firms = (contractors || []).map(c => {
+    const place = [c.city, c.state].filter(Boolean).join(', ');
+    return `<label class="firm"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}> ${esc(c.name)}${place ? ` <span class="muted">(${esc(place)})</span>` : ''}</label>`;
+  }).join('');
+  const note = d.source === 'clerk'
+    ? 'Text supplied by the Clerk bot. You can still edit it before approving.'
+    : d.source === 'decision_log'
+      ? 'Showing the last saved draft. Use “Reset to template” to regenerate from the current shortlist.'
+      : 'Deterministic Clerk template (no LLM). The real Clerk / Grok Bot can replace this text later. Nothing is sent until you approve; this page does not send email.';
+  box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
+    <div class="cite">${esc(note)}</div>
+    <div class="firms">${firms}</div>
+    <label class="f2">To</label>
+    <input id="em_to" value="${esc(d.to || '')}" placeholder="${esc(d.to_placeholder || 'contractor email (from MassDOT prequal list)')}" autocomplete="off">
+    <label class="f2">Subject</label>
+    <input id="em_subject" value="${esc(d.subject || '')}">
+    <label class="f2">Body</label>
+    <textarea id="em_body" rows="18">${esc(d.body || '')}</textarea>
+    <div class="ebtns">
+      <button type="button" id="em_copy">Copy email</button>
+      <a id="em_mail" class="btnlink">Open in mail app</a>
+      <button type="button" id="em_reset">Reset to template</button>
+    </div>
+    <div class="cite" id="em_msg"></div>`;
+  box.querySelectorAll('.firm input').forEach(cb => { cb.onchange = onFirmChange; });
+  $('em_copy').onclick = copyEmail;
+  $('em_reset').onclick = resetDraft;
+  ['em_to', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
+  updateMailto();
+}
+function selectedFirmNames() { return [...document.querySelectorAll('#email-draft .firm input:checked')].map(i => i.dataset.name); }
+async function onFirmChange() {
+  if (!sel) return;
+  try {
+    const d = await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: selectedFirmNames() }) });
+    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need.'; }
+  } catch (e) { $('em_msg').textContent = e.message; }
+}
+async function resetDraft() {
+  if (!sel) return;
+  const names = selectedFirmNames();
+  const d = names.length
+    ? await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: names }) })
+    : await j('/api/draft/email/' + encodeURIComponent(sel) + '?reset=1');
+  if (d.show) renderEmailForm(d);
+}
+function updateMailto() {
+  const a = $('em_mail'); if (!a) return;
+  const addrs = ($('em_to').value || '').split(/[,;]+/).map(s => s.trim()).filter(s => s.includes('@'));
+  a.href = 'mailto:' + addrs.map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent($('em_subject').value || '') + '&body=' + encodeURIComponent($('em_body').value || '');
+  a.title = addrs.length ? 'Opens your mail app with this draft' : 'No email addresses on file (To is a placeholder). Your mail app will open with the subject and body only.';
+}
+async function copyEmail() {
+  const d = collectEmailDraft() || {};
+  const text = `To: ${d.to || 'contractor email (from MassDOT prequal list)'}\nSubject: ${d.subject || ''}\n\n${d.body || ''}`;
+  try { await navigator.clipboard.writeText(text); $('em_msg').textContent = 'Copied to clipboard.'; }
+  catch { $('em_msg').textContent = 'Could not copy automatically; select the body and copy it manually.'; }
+}
+
 /* ----- boot ----- */
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
@@ -153,6 +237,7 @@ $('bReject').onclick = () => decide('Reject');
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
   $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
+  contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   const d = await j('/api/bridges');
   bridges = d.bridges; source = d.source; decisions = d.latest_decisions || {};
   byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
@@ -160,5 +245,5 @@ $('bReject').onclick = () => decide('Reject');
   $('mapnote').textContent = d.path;
   BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
   askEngineer(false);
-  const p = new URLSearchParams(location.search).get('select'); const b = bridges.find(x => x.bdept === p || x.structure_number === p); if (b) select(b.structure_number);
+  const p = new URLSearchParams(location.search).get('select'); const matches = bridges.filter(x => x.bdept === p || x.structure_number === p); const b = matches.find(x => x.structure_number === p) || matches.find(x => x.contract_needed || (x.findings || []).length) || matches[0]; if (b) select(b.structure_number);
 })().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });

@@ -33,8 +33,7 @@ every buying tier shows up, not bid prices; `est_cost` is null where no pay item
 The 4 test bridges are in it: A-13-024, C-20-004, N-14-007, B-16-586. Regenerate with `python ui/sample/make_sample.py <RAW dir>`.
 The sample never goes to `engine/output/bridges.json`.
 
-Fields the page reads that are not in section 6: it accepts an optional `suggested_action` string per bridge;
-if absent the server derives one from `group` / `buying_path` (`decision_log.suggested_action`).
+Fields the page reads that are not in section 6: optional `suggested_action` (else the server derives one), and optional `facility`, `feature`, `district`, and finding `qty` / `unit` (used in the contractor email draft; omitted if absent).
 
 ## Layout: panel to bot
 
@@ -42,13 +41,13 @@ if absent the server derives one from `group` / `buying_path` (`decision_log.sug
 |---|---|---|
 | Left: **list** (group chips with counts, search). PDF intake is a stub | Bridges filtered by group; `≠` marks `records_disagree`; badge shows the latest decision | **Inspector** (PDF intake trigger comes later) |
 | Center: **map** (`static/map.js`, Leaflet) | Pins colored by `group`; click a pin to select | **Risk Engineer** assigns the group |
-| Right: **detail + decision** | reasons, evidence (source + page), NBI vs report ratings (differences in red), `records_disagree`, findings, est_cost (null shows "no price yet" + reason), buying_path, earliest_start, crew; Approve / Edit / Reject + note | **Clerk** drafts the paperwork; a human approves |
+| Right: **detail + decision** | reasons, evidence (source + page), NBI vs report ratings (differences in red), `records_disagree`, findings, est_cost (null shows "no price yet" + reason), buying_path, earliest_start, crew, contractor email draft (when contractor work is needed); Approve / Edit / Reject + note | **Clerk** drafts the paperwork; a human approves |
 | Bottom-right: **Grok Bot bubble** | Chat that sends the current screen as context (selected bridge, filters, visible IDs, counts, map view, latest decision, data source) | Grok Bot via webhook (**mock only now**) |
 
 ## Decisions and the shared log
 
 `engine/output/decision_log.csv`, append-only, columns:
-`who, when, bridge, bdept, decision, original, edited, note, source`
+`who, when, bridge, bdept, decision, original, edited, note, source, email_draft`
 
 - `who`: engineer name (the page asks once, keeps it in localStorage; click the name in the header to change it)
 - `when`: ISO time with the ET offset, e.g. `2026-12-05T11:11:13-05:00`
@@ -57,12 +56,49 @@ if absent the server derives one from `group` / `buying_path` (`decision_log.sug
 - `original`: JSON of `group`, `suggested_action`, `est_cost` as shown
 - `edited`: JSON of only the fields changed in Edit (group, suggested_action, est_cost, buying_path, earliest_start, crew), else empty
 - `note`: engineer's note (required for Reject); `source`: `ui` or `excel`
+- `email_draft`: JSON of `to`, `subject`, `body` as shown when the engineer Approved or Edited (empty on Reject and on Excel imports). Older logs without this column are upgraded in place by `ensure_log()`.
 
 The latest row per bridge is the current decision. Edit needs at least one changed field. Test rows are never committed:
 the file is not part of this PR, and the page only creates it on the first decision. For tests set `DECISION_LOG_PATH=/tmp/x.csv`.
 
 **B2:** call `engine/decision_log.py` from `outputs.py`: `ensure_log()` and `import_review_xlsx("engine/output/review.xlsx", who="...")`
 (usage in the module docstring). Don't write a second CSV writer.
+
+
+## Contractor email draft
+
+Shown in the detail panel, between Plan and Decision history, for any bridge with `contract_needed`
+or any finding marked `contract: true`. A-13-024 (verify, no contractor findings) has no draft.
+The text is a **deterministic template** in `ui/server/email_draft.py` (no LLM). That is the Clerk
+bot's output; to replace it later, drop a JSON file `{to, subject, body}` at
+`engine/output/clerk_drafts/<structure_number>.json` (or `<bdept>.json`).
+
+Editable fields: **To** (shortlist checkboxes + address field), **Subject**, **Body**.
+
+Wording follows the buying path (M.G.L. c.30 §39M / c.149 §44J):
+
+| Path | What the draft is |
+|---|---|
+| Under $10k | A simple quote request to one contractor |
+| $10k to $50k | An RFQ for a written quote against the written scope. Three firms are pre-selected. The same request is posted on COMMBUYS, the Central Register and the website for 2 weeks. 50% payment bond if over $25k |
+| Over $50k | Not a direct solicitation. An Invitation for Bids notice (Central Register, local newspaper, COMMBUYS, 2 weeks) plus a courtesy email to the shortlist pointing at the notice. 5% bid deposit, 100% performance and payment bonds, award to the lowest responsible and eligible bidder |
+| `est_cost` null | Asks for a site visit and a quote; says the cost tier is unknown |
+
+Every draft includes the bridge ID, BIN, town, facility/feature when present, lat/lon, contractor-only
+findings (part, description, severity, urgency, quantity and unit when present), the requested scope,
+the earliest start, a reply deadline 2 weeks out, a prevailing-wage line, a note that ratings are real
+and findings are simulated, and the sign-off "MassDOT District N Bridge Maintenance".
+
+The shortlist is `ui/data/contractors.csv` (the 8 real bidders on the event bid tabs; sources in
+`ui/data/SOURCES.md`). **No email addresses are in the file.** To stays blank with the placeholder
+`contractor email (from MassDOT prequal list)`. Do not invent addresses.
+
+Buttons: **Copy email** and **Open in mail app** (`mailto:`; subject and body only when To has no
+real address). There is **no server-side send**. The draft goes out only after a human approves,
+by copying it or opening it in a mail app.
+
+Approve / Edit save the final To / Subject / Body in `email_draft`. Approve also writes
+`engine/output/drafts/<bdept>_contractor_email.txt` (git-ignored).
 
 ## Map: swap for `map/bridge-map.html` when B2 pushes it
 
@@ -93,10 +129,12 @@ request the per-project eligible list from MassDOT.
 ## Files
 
 ```
-ui/server/app.py        FastAPI: /api/bridges, /api/decision, /api/decisions, /api/ask, /api/config
-ui/server/bot_hook.py   mock bot + the webhook stub
-ui/static/              index.html, app.js, style.css, map.js
-ui/sample/              bridges.sample.json (SAMPLE), make_sample.py
-ui/design/              wireframe.png, screenshots
-engine/decision_log.py  shared decision-log writer + Excel import
+ui/server/app.py          FastAPI: /api/bridges, /api/decision, /api/draft/email, /api/contractors, /api/ask
+ui/server/bot_hook.py     mock bot + the webhook stub
+ui/server/email_draft.py  deterministic Clerk email / IFB template + Clerk-file hook
+ui/data/contractors.csv   shortlist (public names only; see SOURCES.md)
+ui/static/                index.html, app.js, style.css, map.js
+ui/sample/                bridges.sample.json (SAMPLE), make_sample.py
+ui/design/                wireframe.png, screenshots
+engine/decision_log.py    shared decision-log writer + Excel import
 ```
