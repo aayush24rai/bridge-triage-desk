@@ -92,6 +92,8 @@ python3 ui/server/app.py                                  # http://localhost:878
 
 - **One-click intake:** uploading a report saves it and triggers the Inspector's Grok Bot routine (webhook); the Inspector downloads, extracts and posts to the inbox, and the engine rebuilds on its own (tested with A-13-015)
 
+- **Ask Grok Bot:** the page's chat answers common questions instantly from the bridge record; anything else goes to the Inspector's Grok Bot routine, which answers only from that bridge's data, cites the fields it used, and never changes a rating
+
 **Limits**
 - Cost estimates exist only where a repair matches a MassDOT bid pay item; otherwise "no price yet" (prices are never invented)
 
