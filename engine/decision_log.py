@@ -205,10 +205,52 @@ def shown_original(b: dict) -> dict:
             "est_cost": b.get("est_cost")}
 
 
+def nbi_status(b: dict):
+    """K = closed, E = temporary structure. Sample exports nbi_status; engine reasons mention Item 41."""
+    s = b.get("nbi_status")
+    if s in ("K", "E"):
+        return s
+    reasons = " ".join(b.get("reasons") or [])
+    if "Item 41=K" in reasons or "status K" in reasons or "bridge is closed" in reasons.lower() or "Closed (Item 41=K)" in reasons:
+        return "K"
+    if "Item 41=E" in reasons or "status E" in reasons or "temporary structure" in reasons.lower() or "Temporary structure (Item 41=E" in reasons:
+        return "E"
+    return s
+
+
+def lowest_rating(b: dict):
+    vals = []
+    for src in (b.get("report_ratings"), b.get("nbi_ratings")):
+        if not src:
+            continue
+        for k in ("deck", "super", "sub"):
+            v = src.get(k)
+            if isinstance(v, int):
+                vals.append(v)
+    return min(vals) if vals else None
+
+
 def suggested_action(b: dict) -> str:
     """Plain-English next step derived from bridges.json fields (used until the engine adds its own
-    `suggested_action` field). The UI gets it from the server (bridge["suggested_action"])."""
+    `suggested_action` field). The UI gets it from the server (bridge["suggested_action"]).
+    Wording varies by trigger so a closed bridge, a temp structure, a rating-2 safety call,
+    and an Immediate-but-Minor coding issue are not written the same way."""
     g, path = b.get("group"), b.get("buying_path")
+    status = nbi_status(b)
+    low = lowest_rating(b)
+    findings = b.get("findings") or []
+    imm = [f for f in findings if f.get("urg") == "Immediate"]
+    minor_only = bool(imm) and all((f.get("sev") or "") == "Minor" for f in imm)
+    if g == "act" and status == "K":
+        return "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch"
+    if g == "act" and status == "E":
+        return "Temporary structure in place: site check first; do not treat the old rating alone as a closure order"
+    if g == "act" and low is not None and low <= 2 and not minor_only:
+        return "Safety: consider load posting or closure now — a district bridge engineer safety call, not a contract question"
+    if g == "act" and minor_only:
+        return "Check coding: Immediate label on a Minor finding (e.g. graffiti). Confirm before treating as a safety emergency"
+    if g == "act" and b.get("est_cost") is None:
+        return "Today: site visit / emergency temp repair scope; price pending pay-item match"
     if g == "act":
         return "Urgent: engineer review now; temporary repair scope only, permanent fix goes to bid"
     if g == "contract":

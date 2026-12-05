@@ -290,3 +290,54 @@ def test_contractor_local_email(tmp_path, monkeypatch):
     assert "Bcc: mig.quotes@example.com" in text
     # cleanup approved draft in the repo output dir
     out.unlink(missing_ok=True)
+
+
+def _by_id(bid, group=None):
+    hits = [b for b in _bridges() if b["bdept"] == bid and (group is None or b["group"] == group)]
+    assert hits, bid
+    return hits[0]
+
+
+def test_sample_act_wins_on_nbi_rating_without_a_report():
+    """CONTEXT §4: NBI super=2 must be Act now, even with no report on file."""
+    for bid in ("B-16-109", "G-11-008"):
+        b = _by_id(bid)
+        assert b["group"] == "act", bid
+        assert (b.get("nbi_ratings") or {}).get("super") == 2
+        assert b.get("nbi_status") == "K"
+
+
+def test_sample_winter_in_house_deck_starts_after_ban():
+    for bid in ("A-13-014", "S-03-002"):
+        b = _by_id(bid)
+        assert b["earliest_start"] == "2027-04-01", (bid, b["earliest_start"])
+
+
+def test_sample_suggested_action_varies_by_trigger():
+    closed = _by_id("B-16-109")["suggested_action"]
+    graffiti = _by_id("B-16-586")["suggested_action"]
+    temp = _by_id("C-20-004")["suggested_action"]
+    assert "Closed" in closed
+    assert "Check coding" in graffiti
+    assert "Temporary" in temp
+    assert closed != graffiti
+
+
+def test_sample_wearing_surface_not_split():
+    found = False
+    for b in _bridges():
+        for f in b.get("findings") or []:
+            if "Wearing" in (f.get("part") or ""):
+                found = True
+                assert f["part"].endswith("Wearing surface"), f
+                assert not (f.get("desc") or "").lower().startswith("surface ")
+    assert found
+
+
+def test_suggested_action_act_null_cost_and_safety():
+    b = {"group": "act", "est_cost": None, "nbi_ratings": {"deck": 2, "super": 5, "sub": 6}, "findings": []}
+    assert "Safety" in dl.suggested_action(b)
+    b2 = {"group": "act", "est_cost": None, "nbi_ratings": {"deck": 5, "super": 5, "sub": 6}, "findings": []}
+    assert "Today: site visit" in dl.suggested_action(b2)
+    b3 = {"group": "act", "nbi_status": "K", "nbi_ratings": {"deck": 2, "super": 2, "sub": 6}}
+    assert "Closed" in dl.suggested_action(b3)

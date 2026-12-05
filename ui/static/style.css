@@ -213,3 +213,24 @@ button.sec:hover{background:#f3f5f8}
   .sheet-kv{grid-template-columns:1fr}
   .sheet-toggle{min-height:44px}
 }
+
+/* Safety alert + Closed / Temporary / Rating badges */
+.badge.closed{background:#111;color:#fff}
+.badge.temp{background:#7c3aed;color:#fff}
+.badge.rate,.badge.safety{background:#d92d20;color:#fff}
+.row.safety{box-shadow:inset 3px 0 0 #d92d20}
+.row-badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:46%;align-items:center}
+.row .t .sub{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.safety{border-color:#d92d20}
+.safety-banner{background:#fef3f2;border:1px solid #fecdca;color:#b42318;padding:8px 10px;border-radius:8px;font-weight:600;margin:8px 0;font-size:13px;line-height:1.35}
+.gexplain{font-size:13px;color:#334155;margin:6px 0 8px;line-height:1.35}
+.today{font-size:13px;margin:4px 0 8px;font-weight:600}
+.sug{font-size:13px;margin:0 0 8px;color:#0b3d6e}
+.cite{font-size:11px;color:var(--mute);font-weight:400;margin-top:2px}
+.safety-pulse-icon{background:none!important;border:none!important}
+.safety-pulse{display:block;width:28px;height:28px;border:2px solid #d92d20;border-radius:50%;box-sizing:border-box;pointer-events:none;animation:safety-pulse 1.4s ease-out infinite}
+@keyframes safety-pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+@media (max-width:800px){
+  .row-badges{max-width:40%}
+  .safety-banner{font-size:12.5px}
+}

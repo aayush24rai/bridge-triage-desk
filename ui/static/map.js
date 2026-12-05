@@ -58,7 +58,12 @@ window.BridgeMap = (() => {
   }
   function popupHtml(b) {
     const g = GROUP_META[b.group] || {};
-    return `<b>${b.bdept}</b> · ${b.town}<br><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}`;
+    const safety = b._safety || (window.isSafetyAlert && window.isSafetyAlert(b));
+    const alert = safety ? '<div style="color:#d92d20;font-weight:600;margin-top:2px">Safety alert</div>' : '';
+    return `<b>${b.bdept}</b> · ${b.town}<br><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}${alert}`;
+  }
+  function isSafety(b) {
+    return !!(b._safety || (window.isSafetyAlert && window.isSafetyAlert(b)));
   }
   function panes() {
     if (!map) return [];
@@ -93,6 +98,15 @@ window.BridgeMap = (() => {
     for (const b of bridges) {
       if (visible && !visible.has(b.structure_number)) continue;
       if (b.lat == null || b.lon == null) continue;
+      if (isSafety(b)) {
+        const icon = L.divIcon({
+          className: 'safety-pulse-icon',
+          html: '<span class="safety-pulse"></span>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+        L.marker([b.lat, b.lon], { icon, interactive: false, keyboard: false, zIndexOffset: -200 }).addTo(layer);
+      }
       const m = L.circleMarker([b.lat, b.lon], style(b)).addTo(layer);
       m.bindPopup(popupHtml(b), { autoPan: false, closeButton: false, offset: [0, -8] });
       if (b.structure_number !== selected) m.bindTooltip(`${b.bdept} · ${b.town}`);

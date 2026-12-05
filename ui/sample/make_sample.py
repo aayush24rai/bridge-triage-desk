@@ -45,6 +45,41 @@ def rating(x):
     return R.to_rating(x)
 
 
+def suggested_action_for(b):
+    """Vary the next step by trigger, so a graffiti/coding issue is not worded like a closure."""
+    status = b.get("nbi_status")
+    ratings = [src[k] for src in (b.get("report_ratings"), b.get("nbi_ratings")) if src
+               for k in ("deck", "super", "sub") if isinstance(src.get(k), int)]
+    low = min(ratings) if ratings else None
+    findings = b.get("findings") or []
+    imm = [f for f in findings if f.get("urg") == "Immediate"]
+    minor_only = imm and all((f.get("sev") or "") == "Minor" for f in imm)
+    if b["group"] == "act" and status == "K":
+        return "Closed: confirm the closure is secure and move the repair forward; not an emergency dispatch"
+    if b["group"] == "act" and status == "E":
+        return "Temporary structure in place: site check first; do not treat the old rating alone as a closure order"
+    if b["group"] == "act" and low is not None and low <= 2 and not minor_only:
+        return "Safety: consider load posting or closure now — a district bridge engineer safety call, not a contract question"
+    if b["group"] == "act" and minor_only:
+        return "Check coding: Immediate label on a Minor finding (e.g. graffiti). Confirm before treating as a safety emergency"
+    if b["group"] == "act" and b.get("est_cost") is None:
+        return "Today: site visit / emergency temp repair scope; price pending pay-item match"
+    if b["group"] == "act":
+        return "Urgent: engineer review now; temporary repair scope only, permanent fix goes to bid"
+    if b["group"] == "contract":
+        return {"over_50k_advertised_sealed_bid": "Draft invitation for bids (advertised sealed bid)",
+                "10k_50k_three_written_quotes": "Draft quote request (written scope, 3 written quotes)",
+                "under_10k_sound_business_practices": "Draft contractor work order (sound business practices)"
+                }.get(b.get("buying_path"), "Draft contractor request; price the work first")
+    if b["group"] == "verify":
+        return "Confirm the newest report ratings and update the NBI record"
+    if b["group"] == "plan":
+        return "Draft in-house work order and schedule with the district crew"
+    if b["group"] == "none":
+        return "No action; keep the inspection cycle"
+    return "No report on file; schedule an inspection"
+
+
 def main():
     nbi = pd.read_csv(RAW / "DERIVED_bridges.csv", dtype=str)
     rep = pd.read_csv(REPO / "data/parsed/reports.csv", dtype=str)
@@ -69,10 +104,18 @@ def main():
             src = r.file
             for f in defs[(defs.file == r.file) & (defs.cycle == "current")].itertuples():
                 qty = None if pd.isna(f.qty) else (int(f.qty) if float(f.qty) == int(f.qty) else float(f.qty))
-                findings.append(dict(part=f"{COMP.get(f.comp, f.comp)} / {f.elem}", desc=f.desc, sev=f.sev, urg=f.urg,
-                                     contract=R.needs_contractor(f.elem, f.desc),
+                elem, desc = f.elem, f.desc or ""
+                part = f"{COMP.get(f.comp, f.comp)} / {elem}"
+                # Don't leave "Deck / Wearing" + "surface Potholes..." split across part/desc.
+                if elem == "Wearing" and desc.lower().startswith("surface "):
+                    part = f"{COMP.get(f.comp, f.comp)} / Wearing surface"
+                    desc = desc[8:].strip()
+                    if desc:
+                        desc = desc[0].upper() + desc[1:]
+                findings.append(dict(part=part, desc=desc, sev=f.sev, urg=f.urg,
+                                     contract=R.needs_contractor(elem, desc),
                                      qty=qty, unit=(f.unit or None),
-                                     _elem=f.elem, _qty=f.qty, _unit=f.unit))
+                                     _elem=elem, _qty=f.qty, _unit=f.unit))
         if sn in ASHFIELD:
             rr, date, pdf = ASHFIELD[sn]
             rr = list(rr)
@@ -80,11 +123,16 @@ def main():
             src = pdf or src
         group = R.assign_group(rr, nb, [dict(elem=f["_elem"], desc=f["desc"], urg=f["urg"]) for f in findings]) \
             if (rr is not None or findings) else "noreport"
+        # CONTEXT §4: act wins first on any report or NBI rating of 3 or lower, even with no
+        # report on file. reference.assign_group currently returns noreport before it looks at
+        # NBI; B1's rules.py should use the same first-match order.
+        if any(x is not None and x <= 3 for x in (rr or []) + nb):
+            group = "act"
         disagree = R.records_disagree(rr, nb)
         contract_needed = any(f["contract"] and f["urg"] in ("Immediate", "ASAP") for f in findings)
         # reasons (SAMPLE: B1's rules.py writes the real ones)
-        if rr:
-            low = [x for x in rr + nb if x is not None]
+        if True:
+            low = [x for x in (rr or []) + nb if x is not None]
             if low and min(low) <= 3: reasons.append(f"Lowest rating {min(low)} (poor or worse)")
         for f in findings:
             if f["urg"] == "Immediate":
@@ -116,9 +164,14 @@ def main():
         # schedule
         dist = int(n.HIGHWAY_DISTRICT_002)
         crew = start = None
-        if dist in (1, 6) and actionable:
+        if dist in (1, 6) and (actionable or findings):
             crew = f"D{dist}-CONTRACTOR" if contract_needed else f"D{dist}-BRG1"
-            st = R.earliest_start(booked[crew], actionable[0]["_elem"], crew != f"D{dist}-CONTRACTOR")
+            in_house = crew != f"D{dist}-CONTRACTOR"
+            # Winter ban applies if any in-house deck concrete / joint / wearing work is on the
+            # list, not only the first "actionable" finding (A-13-014, S-03-002, deck-spall jobs).
+            winter_elem = next((f["_elem"] for f in findings if in_house and f["_elem"] in R.WINTER_ELEMS), None)
+            elem = winter_elem or ((actionable[0]["_elem"] if actionable else None) or (findings[0]["_elem"] if findings else "Deck"))
+            st = R.earliest_start(booked[crew], elem, in_house)
             start = st.strftime("%Y-%m-%d")
         elif dist == 4 and actionable:
             reasons.append("No crew data for District 4")
@@ -131,12 +184,17 @@ def main():
             records_disagree=disagree, contract_needed=contract_needed,
             findings=[{k: v for k, v in f.items() if not k.startswith("_")} for f in findings],
             est_cost=est, buying_path=bp, earliest_start=start, crew=crew,
+            nbi_status=(n.OPEN_CLOSED_POSTED_041 or None),
+            suggested_action=None,
             _sample=True))
+    for b in out:
+        b["suggested_action"] = suggested_action_for(b)
     json.dump(out, OUT.open("w"), indent=1)
     from collections import Counter
     print(len(out), Counter(b["group"] for b in out))
     for b in out:
-        if b["bdept"] in ("A-13-024", "C-20-004", "N-14-007", "B-16-586"):
-            print(b["bdept"], b["group"], b["records_disagree"], b["est_cost"], b["reasons"][:3])
+        if b["bdept"] in ("A-13-024", "C-20-004", "N-14-007", "B-16-586", "B-16-109", "G-11-008", "A-13-014", "S-03-002"):
+            print(b["bdept"], b["group"], b["nbi_status"], b["earliest_start"], b["suggested_action"][:70], "|", b["reasons"][:2])
 
-main()
+if __name__ == "__main__":
+    main()

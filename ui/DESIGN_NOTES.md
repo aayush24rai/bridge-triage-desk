@@ -299,3 +299,17 @@ Not built yet (and not required for sign-off or the decision log):
 - B1/B2's real `bridges.json` and `review.xlsx`.
 - A live contractor-reply inbox (the panel only reads a local JSON file).
 - Any automatic send of email or bid advertisements.
+
+
+## 8. Safety alerts (UI-side until they move into rules.py)
+
+The page flags a **Safety alert** when any report or NBI rating is 2 or lower, or there is an Immediate / critical-safety finding. Immediate + Minor only (the graffiti coding issue on B-16-586) is not treated as a safety emergency.
+
+The banner reads: “Safety alert: rating 2 (critical). Consider load posting or closure now; this is a safety call for the district bridge engineer, not a contract question.” It sits above the group badge on the card, as a one-line status plus Closed / Temporary / Rating ≤2 badges on the list row, and as a pulsing ring on the map pin. A Safety alert filter chip narrows the list and the map.
+
+Every group badge also has a one-line explanation. For Act now that line is “Prioritize: send the contract or crew work now; not a closure order.” If Act now has no price yet, the card also says “Today: site visit / emergency temp repair scope; price pending pay-item match.” The earliest-start label is “Contractor availability, not a safety clearance.”
+
+This flag does **not** change engine groups. It should move into B1’s `rules.py` as **rule 0**, ahead of the other first-match groups. Two related sample-generator fixes belong in `rules.py` as well:
+
+- **Act must win first** (CONTEXT §4): any report or NBI rating of 3 or lower, or an Immediate finding, is Act now — even when there is no report on file. `reference.assign_group` currently returns `noreport` before it looks at NBI, which is why sample B-16-109 and G-11-008 (NBI super = 2, closed) were grouped `noreport`. The sample generator now overrides that so Act wins. The current engine `bridges.json` groups those two as `contract`, not `act`.
+- **Winter restriction:** in-house deck joint / deck concrete / wearing-surface work between 2026-12-01 and 2027-03-31 must start on 2027-04-01. The start date must look at any such finding on the bridge, not only the first “actionable” element (A-13-014, S-03-002, and the deck-spall jobs).

@@ -10,6 +10,81 @@ const PATHS = {
 };
 let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {}, contractors = [];
 
+let safetyOnly = false;
+
+const GROUP_EXPLAIN = {
+  act: 'Prioritize: send the contract or crew work now; not a closure order.',
+  contract: 'Needs a contractor: get quotes or bid this work. Not a closure order.',
+  verify: 'Records disagree: confirm the newest ratings and update the NBI record before acting on a number.',
+  plan: 'Plan the work with the district crew or a future contract; not urgent today.',
+  none: 'No action needed now; stay on the inspection cycle.',
+  noreport: 'No report on file; the NBI record is all we have. Schedule an inspection.',
+};
+
+function lowestRating(b) {
+  const vals = [];
+  for (const src of [b.report_ratings, b.nbi_ratings]) {
+    if (!src) continue;
+    for (const k of ['deck', 'super', 'sub']) if (typeof src[k] === 'number') vals.push(src[k]);
+  }
+  return vals.length ? Math.min(...vals) : null;
+}
+function nbiStatus(b) {
+  if (b.nbi_status === 'K' || b.nbi_status === 'E') return b.nbi_status;
+  const r = (b.reasons || []).join(' ');
+  if (/Item 41=K|status K|Closed \(Item 41=K\)|bridge is closed/i.test(r)) return 'K';
+  if (/Item 41=E|status E|Temporary structure \(Item 41=E|temporary structure/i.test(r)) return 'E';
+  return b.nbi_status || null;
+}
+function isSafetyAlert(b) {
+  // Immediate + Minor (e.g. graffiti on B-16-586) is a coding check, not a safety emergency.
+  const imm = (b.findings || []).filter(f => f.urg === 'Immediate');
+  const minorOnly = imm.length && imm.every(f => (f.sev || '') === 'Minor');
+  if (minorOnly) return false;
+  const low = lowestRating(b);
+  if (low != null && low <= 2) return true;
+  if (imm.length) return true;
+  return (b.findings || []).some(f => /critical|immediate safety/i.test((f.sev || '') + ' ' + (f.desc || '')));
+}
+function safetyText(b) {
+  const low = lowestRating(b);
+  const ratingBit = low != null && low <= 2 ? `rating ${low} (critical)` : 'critical finding';
+  return `Safety alert: ${ratingBit}. Consider load posting or closure now; this is a safety call for the district bridge engineer, not a contract question.`;
+}
+function statusBadges(b) {
+  const bits = [];
+  if (nbiStatus(b) === 'K') bits.push('<span class="badge closed" title="NBI Item 41 = K">Closed</span>');
+  if (nbiStatus(b) === 'E') bits.push('<span class="badge temp" title="NBI Item 41 = E">Temporary structure</span>');
+  const low = lowestRating(b);
+  if (low != null && low <= 2) bits.push(`<span class="badge rate" title="Lowest report or NBI rating">Rating ${low}</span>`);
+  return bits.join('');
+}
+function topFinding(b) {
+  const rank = { Immediate: 0, ASAP: 1, Prioritize: 2, Schedule: 3 };
+  const fs = [...(b.findings || [])].sort((a, c) => (rank[a.urg] ?? 9) - (rank[c.urg] ?? 9));
+  if (!fs.length) return '';
+  const f = fs[0];
+  const part = (f.part || '').replace(/^[^/]+\/\s*/, '');
+  return [f.urg, part, f.desc].filter(Boolean).join(' · ');
+}
+function listSubtitle(b) {
+  const bits = [];
+  const low = lowestRating(b);
+  if (low != null) bits.push(`Rating ${low}`);
+  if (nbiStatus(b) === 'K') bits.push('Closed');
+  if (nbiStatus(b) === 'E') bits.push('Temporary structure');
+  const find = topFinding(b);
+  if (find) bits.push(find);
+  return bits.join(' · ') || (b.reasons || [])[0] || '';
+}
+function enrichBridge(b) {
+  b._low = lowestRating(b);
+  b._status = nbiStatus(b);
+  b._safety = isSafetyAlert(b);
+  return b;
+}
+window.isSafetyAlert = isSafetyAlert;
+
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const rat = v => v == null ? '–' : v;
@@ -23,13 +98,22 @@ function askEngineer(force) {
 
 function filtered() {
   const s = q.toLowerCase();
-  return bridges.filter(b => active.has(b.group) && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
+  return bridges.filter(b => active.has(b.group)
+    && (!safetyOnly || isSafetyAlert(b))
+    && (!s || `${b.bdept} ${b.town} ${b.bin} ${b.structure_number}`.toLowerCase().includes(s)));
 }
 function renderFilters() {
   const cnt = {}; bridges.forEach(b => cnt[b.group] = (cnt[b.group] || 0) + 1);
-  $('filters').innerHTML = GROUPS.map(g => `<span class="chip ${active.has(g) ? '' : 'off'}" data-g="${g}"><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label} <b>${cnt[g] || 0}</b></span>`).join('');
+  const nSafety = bridges.filter(isSafetyAlert).length;
+  $('filters').innerHTML = GROUPS.map(g => `<span class="chip ${active.has(g) ? '' : 'off'}" data-g="${g}"><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label} <b>${cnt[g] || 0}</b></span>`).join('')
+    + `<span class="chip safety ${safetyOnly ? '' : 'off'}" data-g="safety" title="Rating 2 or lower, or an immediate / critical-safety finding"><i class="dot" style="background:#d92d20"></i>Safety alert <b>${nSafety}</b></span>`;
   $('legend').innerHTML = GROUPS.map(g => `<div><i class="dot" style="background:${GROUP_META[g].color}"></i>${GROUP_META[g].label}</div>`).join('');
-  $('filters').querySelectorAll('.chip').forEach(c => c.onclick = () => { const g = c.dataset.g; active.has(g) ? active.delete(g) : active.add(g); renderAll(); BridgeMap.fitVisible(); });
+  $('filters').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const g = c.dataset.g;
+    if (g === 'safety') safetyOnly = !safetyOnly;
+    else active.has(g) ? active.delete(g) : active.add(g);
+    renderAll(); BridgeMap.fitVisible();
+  });
 }
 function decBadge(sn) {
   const d = decisions[sn]; if (!d) return '';
@@ -38,10 +122,10 @@ function decBadge(sn) {
 function renderList() {
   const items = filtered();
   $('shown').textContent = `${items.length} shown`;
-  $('list').innerHTML = items.map(b => `<div class="row ${b.structure_number === sel ? 'sel' : ''}" data-k="${b.structure_number}">
+  $('list').innerHTML = items.map(b => `<div class="row ${b.structure_number === sel ? 'sel' : ''} ${isSafetyAlert(b) ? 'safety' : ''}" data-k="${b.structure_number}">
     <i class="dot" style="background:${GROUP_META[b.group].color}"></i>
-    <div class="t"><b>${esc(b.bdept)}</b> · ${esc(b.town)}<div>${esc((b.reasons || [])[0] || '')}</div></div>
-    ${b.records_disagree ? '<span class="badge rec" title="records disagree">≠</span>' : ''}${decBadge(b.structure_number)}</div>`).join('') || '<div class="empty">No bridges match.</div>';
+    <div class="t"><b>${esc(b.bdept)}</b> · ${esc(b.town)}<div class="sub" title="${esc((b.reasons || []).join(' · '))}">${esc(listSubtitle(b))}</div></div>
+    <div class="row-badges">${statusBadges(b)}${b.records_disagree ? '<span class="badge rec" title="records disagree">≠</span>' : ''}${decBadge(b.structure_number)}</div></div>`).join('') || '<div class="empty">No bridges match.</div>';
   $('list').querySelectorAll('.row').forEach(r => r.onclick = () => select(r.dataset.k));
   BridgeMap.setVisible(new Set(items.map(b => b.structure_number)));
 }
@@ -150,19 +234,24 @@ function renderDetail() {
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
   const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
-  const why = (b.reasons || [])[0] ? `${esc(b.reasons[0])} <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener" title="${esc(ruleFor(b.reasons[0], b.group).sec)}">${esc(ruleFor(b.reasons[0], b.group).tag)}</a>` : `<a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(ruleTag(b.group))}</a>`;
   const last = decisions[sel];
   const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
+  const todayLine = (b.group === 'act' && b.est_cost == null)
+    ? '<div class="today">Today: site visit / emergency temp repair scope; price pending pay-item match</div>' : '';
+  const safetyBanner = isSafetyAlert(b) ? `<div class="safety-banner">${esc(safetyText(b))}</div>` : '';
 
   const summary = `<div class="card">
     <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
-    <div class="flags"><span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
+    ${safetyBanner}
+    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
       ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
       ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
-    <div class="why">${why}</div>
+    <div class="gexplain">${esc(GROUP_EXPLAIN[b.group] || '')}</div>
+    ${todayLine}
+    ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
     <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span></div>
+      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
@@ -666,7 +755,7 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   const d = await j('/api/bridges');
-  bridges = d.bridges; source = d.source; decisions = d.latest_decisions || {};
+  bridges = d.bridges.map(enrichBridge); source = d.source; decisions = d.latest_decisions || {};
   byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
   $('sample-banner').hidden = source !== 'sample';
   $('mapnote').textContent = d.path;
