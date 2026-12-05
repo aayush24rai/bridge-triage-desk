@@ -7,6 +7,7 @@ the triage engine's groups (`engine/triage_desk`) are unchanged; this adds a ran
 
 ```bash
 python3 engine/prediction_models/run.py          # needs pandas, numpy
+python3 engine/prediction_models/build_dashboard.py   # writes out/dashboard.html (offline SME page)
 # data: data/raw/Grokathon-main/data/bridges/ (event zip) or TRIAGE_RAW=/path/to/data/bridges
 # optional: uses engine/triage_desk/out/bridge_groups.csv (newest-report ratings) and data/parsed/defs_full.csv
 ```
@@ -19,6 +20,7 @@ python3 engine/prediction_models/run.py          # needs pandas, numpy
 | `risk_now.csv` | condition risk independent of the last NBI rating: newest report, findings, element CS3/CS4, age, storm exposure, work orders |
 | `pricing.csv` | repair / rehab / replace cost ranges per bridge (ASSUMPTIONS) |
 | `rank_comparison.csv`, `criteria_legend.md` | side-by-side engine rank vs model rank for all 200 bridges, with every scoring criterion as a column |
+| `dashboard.html` | self-contained SME dashboard (inline CSS/JS, embedded data, no CDN); rebuild with `build_dashboard.py` |
 | `time_at_rating.csv`, `backtest_detail.csv`, `backtest_summary.md`, `pricing_metrics.md`, `metrics.json`, `demo_bridges.md` | model evidence |
 
 ## Method (short)
