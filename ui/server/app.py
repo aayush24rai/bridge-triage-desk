@@ -191,6 +191,20 @@ def api_review_row(bdept: str):
     return {"exists": True, "source": "fallback", "row": row}
 
 
+@app.get("/api/review_sheet")
+def api_review_sheet():
+    """JSON preview of the same workbook /files/review.xlsx serves (B2 file, else generated fallback)."""
+    if REVIEW_XLSX.exists():
+        preview = xlsx.preview_workbook(REVIEW_XLSX)
+        preview.update(source="b2", filename="review.xlsx")
+        return preview
+    bundle = fallback_review()
+    preview = xlsx.preview_workbook(bundle["data"])
+    fname = "review-SAMPLE.xlsx" if bundle["source"] == "sample" else "review.xlsx"
+    preview.update(source="fallback", filename=fname, data_source=bundle["source"])
+    return preview
+
+
 @app.get("/api/replies/{bdept}")
 def api_replies(bdept: str):
     """Contractor replies from engine/output/replies/<bdept>.json: [{firm, received, amount, note}]

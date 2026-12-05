@@ -176,6 +176,7 @@ def test_internal_routes_200(client):
         "/files/source/ashfield_A-13-025_burton_hill_rd_2025.pdf",
         "/files/source/ashfield_A-13-028_watson_rd_2025.pdf",
         "/api/review-row/B-16-044",
+        "/api/review_sheet",
     ]:
         r = client.get(url)
         assert r.status_code == 200, f"{url} -> {r.status_code} {r.text[:200]}"
@@ -194,6 +195,16 @@ def test_internal_routes_200(client):
     assert cfg["review_xlsx_source"] == "fallback-sample"
     row = client.get("/api/review-row/B-16-044").json()
     assert row["exists"] is True and row["row"]
+    sheet = client.get("/api/review_sheet").json()
+    assert sheet["source"] == "fallback"
+    assert sheet["filename"] == "review-SAMPLE.xlsx"
+    assert len(sheet["sheets"]) >= 2
+    names = [s["name"] for s in sheet["sheets"]]
+    assert "review (SAMPLE)" in names and "ABOUT" in names
+    review = next(s for s in sheet["sheets"] if s["name"].startswith("review"))
+    assert "Bridge ID" in review["headers"]
+    hit = next(r for r in review["rows"] if "B-16-044" in [str(c) for c in r["cells"] if c is not None])
+    assert hit["n"] == row["row"]
 
 
 def test_withdraw_api(client):

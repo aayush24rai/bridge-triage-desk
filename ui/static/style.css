@@ -111,3 +111,22 @@ button.sec:hover{background:#f3f5f8}
   pointer-events:none;
   transition:none;
 }
+
+/* Excel preview modal (hidden until opened). */
+#sheet-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px}
+#sheet-modal[hidden]{display:none}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(17,24,32,.45)}
+.sheet-dialog{position:relative;z-index:1;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28);width:min(1100px,100%);max-height:min(860px,calc(100vh - 48px));display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;flex:0 0 auto}
+.sheet-head h2{margin:0;font-size:16px;color:var(--ink)}
+.sheet-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.sheet-tabs{display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap;background:#fafbfd}
+.sheet-tabs button{padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;cursor:pointer}
+.sheet-tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:650}
+.sheet-table-wrap{overflow:auto;flex:1;min-height:0;background:#fff}
+.sheet-table{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.sheet-table th,.sheet-table td{border-bottom:1px solid #e8edf2;border-right:1px solid #f1f4f7;padding:6px 8px;text-align:left;vertical-align:top;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.sheet-table th{position:sticky;top:0;background:#f4f7fa;font-weight:650;z-index:1}
+.sheet-table tr.hl td{background:#fff4c8;font-weight:600}
+.sheet-table td.rn,.sheet-table th.rn{color:var(--mute);font-weight:500;text-align:right;width:2.5em;max-width:none;background:#fafbfd;position:sticky;left:0;z-index:1}
+.sheet-table tr.hl td.rn{background:#ffe9a8}

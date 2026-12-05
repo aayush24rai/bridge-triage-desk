@@ -37,6 +37,24 @@
     <div id="detail" class="scroll"><div class="empty">Select a bridge from the list or the map.</div></div>
   </section>
 </main>
+
+<div id="sheet-modal" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="sheet-title">review.xlsx</h2>
+        <div class="cite" id="sheet-meta"></div>
+      </div>
+      <div class="sheet-actions">
+        <a id="sheet-download" class="btnlink" href="/files/review.xlsx">Download .xlsx</a>
+        <button type="button" class="x" id="sheet-close" title="Close (Esc)">×</button>
+      </div>
+    </header>
+    <div class="sheet-tabs" id="sheet-tabs" hidden></div>
+    <div class="sheet-table-wrap" id="sheet-table-wrap"><div class="muted empty">Loading…</div></div>
+  </div>
+</div>
 <button id="bubble">Grok<br>Bot</button>
 <div id="chat"><div class="ch">Grok Bot <span class="muted" id="ctxline"></span></div><div id="msgs"></div>
   <form id="cform"><input id="cq" placeholder="Ask about this screen…" autocomplete="off"><button>Send</button></form></div>

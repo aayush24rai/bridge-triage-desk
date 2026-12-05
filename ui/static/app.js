@@ -63,7 +63,7 @@ function bridgeFromHash() {
   return byKey[k] ? k : (bridges.find(x => x.bdept === k && (x.contract_needed || (x.findings || []).length)) || bridges.find(x => x.bdept === k) || {}).structure_number || null;
 }
 window.addEventListener('hashchange', () => { const k = bridgeFromHash(); if (k && k !== sel) select(k); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeSheetModal()) { e.preventDefault(); return; } if (sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
 
 /* Which CONTEXT.md section 4 rule fired for a reason text. Group rule numbers: act 1, contract 2, verify 3, plan 4, none 5, noreport 6. */
 const RULE_NO = { act: 1, contract: 2, verify: 3, plan: 4, none: 5, noreport: 6 };
@@ -166,15 +166,73 @@ function renderDetail() {
 }
 async function fillXlsx(b) {
   const a = $('xlsxLink'); if (!a) return;
-  a.className = ''; a.href = '/files/review.xlsx'; a.target = '_blank';
-  a.title = 'Download the review spreadsheet and find this Bridge ID';
+  a.className = ''; a.href = '/files/review.xlsx'; a.removeAttribute('target');
+  a.title = 'Open the review spreadsheet in this page (download is still available in the preview)';
   a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept;
+  let row = null;
   try {
     const r = await j('/api/review-row/' + encodeURIComponent(b.bdept));
     if (a !== $('xlsxLink')) return; // selection changed
-    a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (r.row ? `, row ${r.row}` : ' (not in the sheet: group ' + b.group + ')');
-    if (r.source === 'fallback') a.title = (source === 'sample' ? 'Fallback spreadsheet from sample data (marked SAMPLE). ' : 'Fallback spreadsheet generated because B2 has not built review.xlsx yet. ') + 'Find this Bridge ID in the sheet.';
-  } catch { /* link still works; row number omitted */ }
+    row = r.row || null;
+    a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (row ? `, row ${row}` : ' (not in the sheet: group ' + b.group + ')');
+    if (r.source === 'fallback') a.title = (source === 'sample' ? 'Fallback spreadsheet from sample data (marked SAMPLE). ' : 'Fallback spreadsheet generated because B2 has not built review.xlsx yet. ') + 'Opens a preview; use Download .xlsx in the dialog if you need the file.';
+  } catch { /* preview still works; row number omitted */ }
+  a.onclick = ev => { ev.preventDefault(); openSheetModal(b.bdept, row); };
+}
+let _sheetData = null, _sheetName = null, _sheetHL = null;
+function closeSheetModal() {
+  const m = $('sheet-modal'); if (!m || m.hidden) return false;
+  m.hidden = true; return true;
+}
+function renderSheet(name, highlightRow) {
+  const data = _sheetData; if (!data) return;
+  const sheets = data.sheets || [];
+  const sh = sheets.find(s => s.name === name) || sheets[0];
+  if (!sh) { $('sheet-table-wrap').innerHTML = '<div class="muted empty">This workbook has no sheets.</div>'; return; }
+  _sheetName = sh.name;
+  const tabs = $('sheet-tabs');
+  if (sheets.length > 1) {
+    tabs.hidden = false;
+    tabs.innerHTML = sheets.map(s => `<button type="button" class="${s.name === sh.name ? 'on' : ''}" data-name="${esc(s.name)}">${esc(s.name)}</button>`).join('');
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => renderSheet(b.dataset.name, highlightRow));
+  } else { tabs.hidden = true; tabs.innerHTML = ''; }
+  const fillsFor = (fills, i) => (fills && fills[i]) ? ` style="background:${fills[i]}"` : '';
+  const head = `<tr><th class="rn"></th>${(sh.headers || []).map((h,i) => `<th${fillsFor(sh.header_fills, i)}>${esc(h)}</th>`).join('')}</tr>`;
+  const body = (sh.rows || []).map(r => {
+    const hl = highlightRow && r.n === highlightRow ? ' class="hl"' : '';
+    const id = highlightRow && r.n === highlightRow ? ' id="sheet-hl"' : '';
+    const cells = (r.cells || []).map((c,i) => `<td${fillsFor(r.fills, i)}>${c == null ? '' : esc(String(c))}</td>`).join('');
+    return `<tr${hl}${id}><td class="rn">${r.n}</td>${cells}</tr>`;
+  }).join('');
+  $('sheet-table-wrap').innerHTML = `<table class="sheet-table">${head}${body}</table>`;
+  const hl = $('sheet-hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+}
+async function openSheetModal(bdept, row) {
+  const m = $('sheet-modal'); if (!m) { location.href = '/files/review.xlsx'; return; }
+  m.hidden = false;
+  $('sheet-table-wrap').innerHTML = '<div class="muted empty">Loading…</div>';
+  $('sheet-title').textContent = 'review.xlsx';
+  $('sheet-meta').textContent = bdept ? ('Finding Bridge ID ' + bdept + (row ? ', row ' + row : '')) : '';
+  try {
+    const data = await j('/api/review_sheet');
+    _sheetData = data; _sheetHL = row || null;
+    $('sheet-title').textContent = data.filename || 'review.xlsx';
+    const bits = [];
+    if (data.source === 'fallback') bits.push(data.data_source === 'sample' ? 'SAMPLE fallback spreadsheet' : 'Fallback spreadsheet (B2 has not built review.xlsx yet)');
+    else bits.push('B2 review.xlsx');
+    if (bdept) bits.push('Bridge ID ' + bdept + (row ? ', row ' + row : ' (not in the first sheet)'));
+    $('sheet-meta').textContent = bits.join(' · ');
+    const first = (data.sheets || [])[0];
+    renderSheet(first ? first.name : null, row);
+  } catch (e) {
+    $('sheet-table-wrap').innerHTML = '<div class="muted empty">Could not load the sheet: ' + esc(e.message) + '. Use Download .xlsx instead.</div>';
+  }
+}
+function bindSheetModal() {
+  const m = $('sheet-modal'); if (!m || m.dataset.bound) return;
+  m.dataset.bound = '1';
+  $('sheet-close').onclick = () => closeSheetModal();
+  m.querySelector('.sheet-backdrop').onclick = () => closeSheetModal();
 }
 async function fillReplies(b) {
   const box = $('replies'); if (!box) return;
@@ -397,6 +455,7 @@ async function copyEmail() {
 }
 
 /* ----- boot ----- */
+bindSheetModal();
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
