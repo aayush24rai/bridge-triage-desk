@@ -18,6 +18,7 @@ python3 engine/prediction_models/run.py          # needs pandas, numpy
 | `deterioration.csv` | time at rating, method (own trend vs network), predicted next-drop year + 80% band, P(drop in 2 / 5 yrs) |
 | `risk_now.csv` | condition risk independent of the last NBI rating: newest report, findings, element CS3/CS4, age, storm exposure, work orders |
 | `pricing.csv` | repair / rehab / replace cost ranges per bridge (ASSUMPTIONS) |
+| `rank_comparison.csv`, `criteria_legend.md` | side-by-side engine rank vs model rank for all 200 bridges, with every scoring criterion as a column |
 | `time_at_rating.csv`, `backtest_detail.csv`, `backtest_summary.md`, `pricing_metrics.md`, `metrics.json`, `demo_bridges.md` | model evidence |
 
 ## Method (short)

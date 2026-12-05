@@ -447,3 +447,5 @@ def demo(pri, rh, out):
 
 if __name__ == '__main__':
     main()
+    from compare_ranks import main as compare_main
+    compare_main()
