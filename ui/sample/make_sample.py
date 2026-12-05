@@ -36,6 +36,11 @@ STATUS_NOTE = {"E": "NBI status E: temporary structure in place", "K": "NBI stat
 RANK = {"Immediate": 0, "ASAP": 1, "Prioritize": 2, "Schedule": 3}
 
 
+def nbi_text(s):
+    t = " ".join(str(s or "").split())
+    return t or None
+
+
 def rating(x):
     return R.to_rating(x)
 
@@ -63,8 +68,10 @@ def main():
             report_ratings = dict(deck=rr[0], super=rr[1], sub=rr[2], date=r.date, source=f"simulated report {r.file}")
             src = r.file
             for f in defs[(defs.file == r.file) & (defs.cycle == "current")].itertuples():
+                qty = None if pd.isna(f.qty) else (int(f.qty) if float(f.qty) == int(f.qty) else float(f.qty))
                 findings.append(dict(part=f"{COMP.get(f.comp, f.comp)} / {f.elem}", desc=f.desc, sev=f.sev, urg=f.urg,
                                      contract=R.needs_contractor(f.elem, f.desc),
+                                     qty=qty, unit=(f.unit or None),
                                      _elem=f.elem, _qty=f.qty, _unit=f.unit))
         if sn in ASHFIELD:
             rr, date, pdf = ASHFIELD[sn]
@@ -117,6 +124,8 @@ def main():
             reasons.append("No crew data for District 4")
         out.append(dict(
             structure_number=sn, bdept=bdept, bin=R.bin_from_sn(sn), town=n.TOWN.title(),
+            facility=nbi_text(n.FACILITY_CARRIED_007), feature=nbi_text(n.FEATURES_DESC_006A),
+            district=int(n.HIGHWAY_DISTRICT_002),
             lat=round(R.nbi_lat(n.LAT_016), 5), lon=round(R.nbi_lon(n.LONG_017), 5),
             group=group, reasons=reasons, evidence=evidence, nbi_ratings=nbi_r, report_ratings=report_ratings,
             records_disagree=disagree, contract_needed=contract_needed,

@@ -4,6 +4,9 @@
   "bdept": "B-16-017",
   "bin": "4WY",
   "town": "Boston",
+  "facility": "US 1 NB/LOW DECK",
+  "feature": "HWY CHELSEA LOCAL STRE",
+  "district": 6,
   "lat": 42.39006,
   "lon": -71.04174,
   "group": "noreport",
@@ -32,6 +35,9 @@
   "bdept": "B-16-044",
   "bin": "4TE",
   "town": "Boston",
+  "facility": "HWY ARLINGTON ST",
+  "feature": "COMB I 90 & AMTRAK",
+  "district": 6,
   "lat": 42.34774,
   "lon": -71.06891,
   "group": "contract",
@@ -82,35 +88,45 @@
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 19,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 366,
+    "unit": "SF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 455,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 352,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Replace 4 elastomeric bearings; jack superstructure.",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 4,
+    "unit": "EA"
    }
   ],
   "est_cost": null,
@@ -124,6 +140,9 @@
   "bdept": "B-16-081",
   "bin": "3HP",
   "town": "Boston",
+  "facility": "HWY TRMNT-ARLNGT",
+  "feature": "RR AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.34765,
   "lon": -71.06868,
   "group": "contract",
@@ -174,49 +193,63 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 358,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 425,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 6,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 8,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 390,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 546,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 225,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -230,6 +263,9 @@
   "bdept": "B-16-129",
   "bin": "8RR",
   "town": "Boston",
+  "facility": "HWY DORCHSTR AVE",
+  "feature": "RR MBTA SPUR",
+  "district": 6,
   "lat": 42.32635,
   "lon": -71.05693,
   "group": "noreport",
@@ -258,6 +294,9 @@
   "bdept": "B-16-107",
   "bin": "3HA",
   "town": "Boston",
+  "facility": "HWY CANTERBRY ST",
+  "feature": "RR AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.27882,
   "lon": -71.12001,
   "group": "noreport",
@@ -286,6 +325,9 @@
   "bdept": "B-16-080",
   "bin": "4RQ",
   "town": "Boston",
+  "facility": "HWY SHAWMUT AVE",
+  "feature": "COMB I 90 & AMTRK/ORNG",
+  "district": 6,
   "lat": 42.34735,
   "lon": -71.06577,
   "group": "contract",
@@ -351,49 +393,63 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 217,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 565,
+    "unit": "SF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 218,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 27,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 75,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 160,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 473,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -407,6 +463,9 @@
   "bdept": "B-16-181",
   "bin": "4EN",
   "town": "Boston",
+  "facility": "HWY W ROXBRY PKY",
+  "feature": "RR MBTA",
+  "district": 6,
   "lat": 42.28652,
   "lon": -71.14774,
   "group": "contract",
@@ -457,49 +516,63 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 188,
+    "unit": "LF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 375,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 462,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 35,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 512,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 137,
+    "unit": "SF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 283,
+    "unit": "LF"
    }
   ],
   "est_cost": 166500,
@@ -513,6 +586,9 @@
   "bdept": "B-16-365",
   "bin": "4FD",
   "town": "Boston",
+  "facility": "HWY COMM AV OFRP",
+  "feature": "WATER MUDDY RIVER",
+  "district": 6,
   "lat": 42.34833,
   "lon": -71.09192,
   "group": "contract",
@@ -578,63 +654,81 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 122,
+    "unit": "LF"
    },
    {
     "part": "Deck / Wearing",
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 435,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 120,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 39,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 23,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 492,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 392,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 489,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 558,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -648,6 +742,9 @@
   "bdept": "C-01-008",
   "bin": "4DM",
   "town": "Cambridge",
+  "facility": "HWY FIRST ST",
+  "feature": "WATER BROAD CANAL",
+  "district": 6,
   "lat": 42.3625,
   "lon": -71.07885,
   "group": "noreport",
@@ -676,6 +773,9 @@
   "bdept": "C-01-039",
   "bin": "4DN",
   "town": "Cambridge",
+  "facility": "ST 3 NB/MEMORL DR",
+  "feature": "WATER CHARLES RIVER",
+  "district": 6,
   "lat": 42.36088,
   "lon": -71.07984,
   "group": "plan",
@@ -725,56 +825,72 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 410,
+    "unit": "SF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 563,
+    "unit": "LF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 176,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 21,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 441,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 276,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 464,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 14,
+    "unit": "EA"
    }
   ],
   "est_cost": null,
@@ -788,6 +904,9 @@
   "bdept": "B-16-109",
   "bin": "3H8",
   "town": "Boston",
+  "facility": "HWY RIVER ST",
+  "feature": "RR AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.25567,
   "lon": -71.12526,
   "group": "noreport",
@@ -817,6 +936,9 @@
   "bdept": "S-17-036",
   "bin": "3BK",
   "town": "Somerville",
+  "facility": "I 93 NB OFFRAMP",
+  "feature": "ST 38 NB/MYSTIC AVE",
+  "district": 4,
   "lat": 42.39178,
   "lon": -71.08347,
   "group": "contract",
@@ -868,49 +990,63 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 29,
+    "unit": "LF"
    },
    {
     "part": "Deck / Wearing",
     "desc": "surface Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 248,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 28,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 162,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 37,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 309,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 456,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -924,6 +1060,9 @@
   "bdept": "B-16-052",
   "bin": "4FE",
   "town": "Boston",
+  "facility": "HWY BOWKER INT",
+  "feature": "COMB I 90 & MBTA",
+  "district": 6,
   "lat": 42.34777,
   "lon": -71.09236,
   "group": "contract",
@@ -1004,63 +1143,81 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 166,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 415,
+    "unit": "SF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 405,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 390,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 36,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 25,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 252,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 277,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 406,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -1074,6 +1231,9 @@
   "bdept": "B-16-281",
   "bin": "8R8",
   "town": "Boston",
+  "facility": "I 93 BT SB4-N ABT",
+  "feature": "HWY CONNECTORS D & K",
+  "district": 6,
   "lat": 42.38689,
   "lon": -71.07817,
   "group": "noreport",
@@ -1102,6 +1262,9 @@
   "bdept": "B-16-056",
   "bin": "4RE",
   "town": "Boston",
+  "facility": "HWY CAMBRIDGE ST",
+  "feature": "COMB I 90 & MBTA/CSX",
+  "district": 6,
   "lat": 42.35633,
   "lon": -71.13073,
   "group": "noreport",
@@ -1130,6 +1293,9 @@
   "bdept": "B-16-032",
   "bin": "38A",
   "town": "Boston",
+  "facility": "HWY CONGRESS ST",
+  "feature": "WATER FORT POINT CHANNEL",
+  "district": 6,
   "lat": 42.35195,
   "lon": -71.05133,
   "group": "noreport",
@@ -1158,6 +1324,9 @@
   "bdept": "B-16-129",
   "bin": "4VM",
   "town": "Boston",
+  "facility": "HWY DORCHSTR AVE",
+  "feature": "COMB MBTA & RED LN",
+  "district": 6,
   "lat": 42.32658,
   "lon": -71.05692,
   "group": "act",
@@ -1210,35 +1379,45 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 154,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 11,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 11,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 86,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 195,
+    "unit": "SF"
    }
   ],
   "est_cost": 30000,
@@ -1252,6 +1431,9 @@
   "bdept": "B-16-043",
   "bin": "4TF",
   "town": "Boston",
+  "facility": "HWY TREMONT ST",
+  "feature": "COMB I 90 & AMTRAK",
+  "district": 6,
   "lat": 42.34769,
   "lon": -71.06842,
   "group": "contract",
@@ -1317,56 +1499,72 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 588,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 48,
+    "unit": "SF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 257,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 32,
+    "unit": "EA"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 13,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 254,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 195,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 350,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -1380,6 +1578,9 @@
   "bdept": "B-16-457",
   "bin": "4EE",
   "town": "Boston",
+  "facility": "HWY STORRW DR WB",
+  "feature": "HWY STORROW DR EB",
+  "district": 6,
   "lat": 42.35554,
   "lon": -71.07524,
   "group": "plan",
@@ -1429,49 +1630,63 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 267,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 53,
+    "unit": "SF"
    },
    {
     "part": "Deck / Wearing",
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 127,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 33,
+    "unit": "EA"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 24,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 54,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 307,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -1485,6 +1700,9 @@
   "bdept": "B-16-078",
   "bin": "4RN",
   "town": "Boston",
+  "facility": "HWY HARRISON AVE",
+  "feature": "COMB I 90 & AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.34676,
   "lon": -71.06311,
   "group": "contract",
@@ -1535,35 +1753,45 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 507,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 296,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 216,
+    "unit": "SF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 131,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 169,
+    "unit": "LF"
    }
   ],
   "est_cost": 5300,
@@ -1577,6 +1805,9 @@
   "bdept": "B-16-013",
   "bin": "4ET",
   "town": "Boston",
+  "facility": "ST 28 CHAS R DM RD",
+  "feature": "WATER CHARLES RIVER",
+  "district": 6,
   "lat": 42.36861,
   "lon": -71.07186,
   "group": "noreport",
@@ -1605,6 +1836,9 @@
   "bdept": "B-16-258",
   "bin": "4FN",
   "town": "Boston",
+  "facility": "HWY EMBKT WB ON",
+  "feature": "HWY EMBANKMENT RD EB",
+  "district": 6,
   "lat": 42.36244,
   "lon": -71.07108,
   "group": "noreport",
@@ -1633,6 +1867,9 @@
   "bdept": "B-16-245",
   "bin": "37U",
   "town": "Boston",
+  "facility": "HWY MISHAWUM ST",
+  "feature": "ST 99 SULLIVAN SQ UNDRPS",
+  "district": 6,
   "lat": 42.38303,
   "lon": -71.07299,
   "group": "noreport",
@@ -1661,6 +1898,9 @@
   "bdept": "B-16-050",
   "bin": "4T6",
   "town": "Boston",
+  "facility": "HWY BOYLSTON ST",
+  "feature": "COMB I 90 & MBTA/CSX",
+  "district": 6,
   "lat": 42.34756,
   "lon": -71.08669,
   "group": "noreport",
@@ -1689,6 +1929,9 @@
   "bdept": "S-17-022",
   "bin": "4E2",
   "town": "Somerville",
+  "facility": "ST 28 MCGRATH HWY",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.38438,
   "lon": -71.09139,
   "group": "noreport",
@@ -1717,6 +1960,9 @@
   "bdept": "C-01-031",
   "bin": "4DR",
   "town": "Cambridge",
+  "facility": "US 3 /ST2&16/ALWF",
+  "feature": "TR RED LINE",
+  "district": 6,
   "lat": 42.39622,
   "lon": -71.14072,
   "group": "act",
@@ -1783,56 +2029,72 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 69,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 266,
+    "unit": "SF"
    },
    {
     "part": "Deck / Railing",
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 74,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 23,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 528,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 28,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 471,
+    "unit": "LF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 519,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -1846,6 +2108,9 @@
   "bdept": "B-16-049",
   "bin": "4T8",
   "town": "Boston",
+  "facility": "ST 9 HUNTINGTN AV",
+  "feature": "COMB I 90 & MBTA/CSX",
+  "district": 6,
   "lat": 42.34782,
   "lon": -71.07874,
   "group": "noreport",
@@ -1874,6 +2139,9 @@
   "bdept": "B-16-054",
   "bin": "4T2",
   "town": "Boston",
+  "facility": "HWY BEACON ST",
+  "feature": "COMB I 90 & MBTA/CSX",
+  "district": 6,
   "lat": 42.34788,
   "lon": -71.10056,
   "group": "noreport",
@@ -1902,6 +2170,9 @@
   "bdept": "B-16-575",
   "bin": "8YJ",
   "town": "Boston",
+  "facility": "I 93 RAMP SN",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.37296,
   "lon": -71.06943,
   "group": "noreport",
@@ -1930,6 +2201,9 @@
   "bdept": "B-16-011",
   "bin": "4F2",
   "town": "Boston",
+  "facility": "HWY N HARVARD ST",
+  "feature": "COMB CHARLES RV",
+  "district": 6,
   "lat": 42.36896,
   "lon": -71.12316,
   "group": "noreport",
@@ -1958,6 +2232,9 @@
   "bdept": "B-16-702",
   "bin": "8W4",
   "town": "Boston",
+  "facility": "I 93 NB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.3474,
   "lon": -71.05837,
   "group": "noreport",
@@ -1986,6 +2263,9 @@
   "bdept": "B-16-654",
   "bin": "91E",
   "town": "Boston",
+  "facility": "I 93 SB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34023,
   "lon": -71.06374,
   "group": "noreport",
@@ -2014,6 +2294,9 @@
   "bdept": "B-16-130",
   "bin": "4ER",
   "town": "Boston",
+  "facility": "HWY COLUMBIA RD",
+  "feature": "COMB OLD COLNY&MBTA&RED",
+  "district": 6,
   "lat": 42.32141,
   "lon": -71.05251,
   "group": "noreport",
@@ -2042,6 +2325,9 @@
   "bdept": "B-16-061",
   "bin": "4RM",
   "town": "Boston",
+  "facility": "I 90 WB",
+  "feature": "HWY PARSONS ST",
+  "district": 6,
   "lat": 42.35782,
   "lon": -71.15792,
   "group": "plan",
@@ -2076,28 +2362,36 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 596,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 5,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 27,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 243,
+    "unit": "LF"
    }
   ],
   "est_cost": 9600,
@@ -2111,6 +2405,9 @@
   "bdept": "B-16-236",
   "bin": "39U",
   "town": "Boston",
+  "facility": "ST 1 A",
+  "feature": "HWY M COUGHLIN & RELIE",
+  "district": 6,
   "lat": 42.37854,
   "lon": -71.02611,
   "group": "noreport",
@@ -2139,6 +2436,9 @@
   "bdept": "S-17-009",
   "bin": "3G6",
   "town": "Somerville",
+  "facility": "HWY SYCAMORE ST",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.38975,
   "lon": -71.10053,
   "group": "plan",
@@ -2174,28 +2474,36 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 320,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 43,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 407,
+    "unit": "SF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 453,
+    "unit": "SF"
    }
   ],
   "est_cost": 9100,
@@ -2209,6 +2517,9 @@
   "bdept": "B-16-648",
   "bin": "91H",
   "town": "Boston",
+  "facility": "HWY FRNT RD SB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.33373,
   "lon": -71.06459,
   "group": "noreport",
@@ -2237,6 +2548,9 @@
   "bdept": "B-16-643",
   "bin": "92A",
   "town": "Boston",
+  "facility": "HWY S BOS BPS RD",
+  "feature": "I 93",
+  "district": 6,
   "lat": 42.33384,
   "lon": -71.06421,
   "group": "noreport",
@@ -2265,6 +2579,9 @@
   "bdept": "B-16-236",
   "bin": "39P",
   "town": "Boston",
+  "facility": "ST 1 A/OFF RAMP",
+  "feature": "HWY M CAUGHLIN & RELIE",
+  "district": 6,
   "lat": 42.37907,
   "lon": -71.02534,
   "group": "noreport",
@@ -2293,6 +2610,9 @@
   "bdept": "B-16-562",
   "bin": "9GV",
   "town": "Boston",
+  "facility": "HWY RAMP E-T",
+  "feature": "HWY RAMP S-A",
+  "district": 6,
   "lat": 42.36944,
   "lon": -71.02778,
   "group": "none",
@@ -2325,21 +2645,27 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 344,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 455,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 338,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -2353,6 +2679,9 @@
   "bdept": "B-16-647",
   "bin": "91J",
   "town": "Boston",
+  "facility": "HWY FRNT RD NB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.33393,
   "lon": -71.06378,
   "group": "noreport",
@@ -2381,6 +2710,9 @@
   "bdept": "B-16-360",
   "bin": "4T4",
   "town": "Boston",
+  "facility": "I 90",
+  "feature": "WATER MUDDY RIVER",
+  "district": 6,
   "lat": 42.34785,
   "lon": -71.09189,
   "group": "noreport",
@@ -2409,6 +2741,9 @@
   "bdept": "B-16-574",
   "bin": "8YQ",
   "town": "Boston",
+  "facility": "I 93 RAMP NS",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.37209,
   "lon": -71.06774,
   "group": "noreport",
@@ -2437,6 +2772,9 @@
   "bdept": "B-16-177",
   "bin": "2KY",
   "town": "Boston",
+  "facility": "ST109 SPRING ST",
+  "feature": "WATER CHARLES RIVER",
+  "district": 6,
   "lat": 42.27085,
   "lon": -71.17334,
   "group": "none",
@@ -2469,21 +2807,27 @@
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 90,
+    "unit": "LF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 268,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 38,
+    "unit": "EA"
    }
   ],
   "est_cost": null,
@@ -2497,6 +2841,9 @@
   "bdept": "B-16-659",
   "bin": "8MD",
   "town": "Boston",
+  "facility": "I 93 RAMP XX",
+  "feature": "HWY HOV EB",
+  "district": 6,
   "lat": 42.34392,
   "lon": -71.06133,
   "group": "none",
@@ -2529,21 +2876,27 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 430,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 581,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 122,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -2557,6 +2910,9 @@
   "bdept": "B-16-192",
   "bin": "3F2",
   "town": "Boston",
+  "facility": "HWY LONGWOOD AVE",
+  "feature": "WATER MUDDY RIVER",
+  "district": 6,
   "lat": 42.34042,
   "lon": -71.11066,
   "group": "noreport",
@@ -2585,6 +2941,9 @@
   "bdept": "B-16-620",
   "bin": "630",
   "town": "Boston",
+  "facility": "I 93 RAMP N-S",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.3663,
   "lon": -71.06466,
   "group": "noreport",
@@ -2613,6 +2972,9 @@
   "bdept": "B-16-017",
   "bin": "4WV",
   "town": "Boston",
+  "facility": "US 1 NB/ LO DECK",
+  "feature": "HWY CHRLTWN LOCAL STS",
+  "district": 6,
   "lat": 42.37742,
   "lon": -71.05429,
   "group": "noreport",
@@ -2641,6 +3003,9 @@
   "bdept": "B-16-016",
   "bin": "37R",
   "town": "Boston",
+  "facility": "HWY N WSHNGTN ST",
+  "feature": "HWY WATER ST",
+  "district": 6,
   "lat": 42.37073,
   "lon": -71.06132,
   "group": "none",
@@ -2673,21 +3038,27 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 555,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 9,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 32,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -2701,6 +3072,9 @@
   "bdept": "B-16-236",
   "bin": "39Y",
   "town": "Boston",
+  "facility": "ST 1 A",
+  "feature": "HWY SARATGA ST & U TRN",
+  "district": 6,
   "lat": 42.38155,
   "lon": -71.02323,
   "group": "noreport",
@@ -2729,6 +3103,9 @@
   "bdept": "B-16-197",
   "bin": "4X5",
   "town": "Boston",
+  "facility": "HWY VIADUCT ST",
+  "feature": "HWY NORTHERN AVE",
+  "district": 6,
   "lat": 42.34998,
   "lon": -71.04164,
   "group": "noreport",
@@ -2757,6 +3134,9 @@
   "bdept": "B-16-605",
   "bin": "9U0",
   "town": "Boston",
+  "facility": "I 93 RAMPS SN NS",
+  "feature": "RR BMRR BSG SPUR",
+  "district": 6,
   "lat": 42.37631,
   "lon": -71.07452,
   "group": "noreport",
@@ -2785,6 +3165,9 @@
   "bdept": "B-16-224",
   "bin": "4EW",
   "town": "Boston",
+  "facility": "HWY TRUMAN HWY",
+  "feature": "WATER NEPONSET RIVER",
+  "district": 6,
   "lat": 42.23765,
   "lon": -71.12519,
   "group": "noreport",
@@ -2813,6 +3196,9 @@
   "bdept": "B-16-068",
   "bin": "3GW",
   "town": "Boston",
+  "facility": "HWY MYSTIC AVE",
+  "feature": "COMB ORANGE & MBTA/BMRR",
+  "district": 6,
   "lat": 42.38639,
   "lon": -71.07694,
   "group": "plan",
@@ -2847,42 +3233,54 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 254,
+    "unit": "LF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 171,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 14,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 10,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 563,
+    "unit": "SF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 272,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -2896,6 +3294,9 @@
   "bdept": "B-16-096",
   "bin": "4VD",
   "town": "Boston",
+  "facility": "HWY ATHERTON ST",
+  "feature": "COMB AMTRAK/MBTA & ORNG",
+  "district": 6,
   "lat": 42.31928,
   "lon": -71.10287,
   "group": "noreport",
@@ -2924,6 +3325,9 @@
   "bdept": "B-16-564",
   "bin": "A1Q",
   "town": "Boston",
+  "facility": "HWY RAMP U-D",
+  "feature": "HWY RAMP T-U-A",
+  "district": 6,
   "lat": 42.36944,
   "lon": -71.02778,
   "group": "noreport",
@@ -2952,6 +3356,9 @@
   "bdept": "S-17-012",
   "bin": "AE7",
   "town": "Somerville",
+  "facility": "HWY CEDAR ST",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.39715,
   "lon": -71.10889,
   "group": "plan",
@@ -2987,28 +3394,36 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 260,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 13,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 203,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 445,
+    "unit": "LF"
    }
   ],
   "est_cost": 6500,
@@ -3022,6 +3437,9 @@
   "bdept": "C-01-014",
   "bin": "3FV",
   "town": "Cambridge",
+  "facility": "HWY MT AUBURN ST",
+  "feature": "OTHER GREENWAY M/U PATH",
+  "district": 6,
   "lat": 42.3746,
   "lon": -71.15007,
   "group": "noreport",
@@ -3050,6 +3468,9 @@
   "bdept": "B-16-649",
   "bin": "91G",
   "town": "Boston",
+  "facility": "HWY MASS AV CONN",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.33533,
   "lon": -71.06634,
   "group": "none",
@@ -3082,21 +3503,27 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 34,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 24,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 98,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -3110,6 +3537,9 @@
   "bdept": "B-16-199",
   "bin": "3H6",
   "town": "Boston",
+  "facility": "HWY DORCHSTR AVE",
+  "feature": "COMB HAUL RD & MBTA RED",
+  "district": 6,
   "lat": 42.33906,
   "lon": -71.05708,
   "group": "noreport",
@@ -3138,6 +3568,9 @@
   "bdept": "B-16-117",
   "bin": "3HF",
   "town": "Boston",
+  "facility": "HWY BELLEVUE ST",
+  "feature": "RR MBTA",
+  "district": 6,
   "lat": 42.28355,
   "lon": -71.1564,
   "group": "verify",
@@ -3178,6 +3611,9 @@
   "bdept": "B-16-105",
   "bin": "390",
   "town": "Boston",
+  "facility": "HWY BLAKEMORE ST",
+  "feature": "RR AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.28549,
   "lon": -71.11955,
   "group": "noreport",
@@ -3206,6 +3642,9 @@
   "bdept": "B-16-562",
   "bin": "A87",
   "town": "Boston",
+  "facility": "HWY RAMP E-T",
+  "feature": "HWY RAMP 1A A/D",
+  "district": 6,
   "lat": 42.36944,
   "lon": -71.02778,
   "group": "noreport",
@@ -3234,6 +3673,9 @@
   "bdept": "S-17-019",
   "bin": "3GC",
   "town": "Somerville",
+  "facility": "HWY BEACON ST",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.38676,
   "lon": -71.11624,
   "group": "none",
@@ -3266,21 +3708,27 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 199,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 28,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 549,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -3294,6 +3742,9 @@
   "bdept": "B-16-281",
   "bin": "3EG",
   "town": "Boston",
+  "facility": "I 93 SB B16-SB4",
+  "feature": "COMB CAMBRIGE&MBTA/BMRR",
+  "district": 6,
   "lat": 42.38311,
   "lon": -71.07679,
   "group": "noreport",
@@ -3322,6 +3773,9 @@
   "bdept": "B-16-129",
   "bin": "8MQ",
   "town": "Boston",
+  "facility": "HWY DORCHSTR AVE",
+  "feature": "TR RED LINE (TUNNEL)",
+  "district": 6,
   "lat": 42.32639,
   "lon": -71.05722,
   "group": "noreport",
@@ -3350,6 +3804,9 @@
   "bdept": "B-16-097",
   "bin": "4VE",
   "town": "Boston",
+  "facility": "HWY BOYLSTON ST",
+  "feature": "COMB AMTRAK/MBTA & ORNG",
+  "district": 6,
   "lat": 42.31703,
   "lon": -71.10431,
   "group": "none",
@@ -3382,21 +3839,27 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 35,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 39,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 187,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -3410,6 +3873,9 @@
   "bdept": "B-16-013",
   "bin": "4EM",
   "town": "Boston",
+  "facility": "ST 28 CHAS R DM RD",
+  "feature": "WATER CHARLES RIVER",
+  "district": 6,
   "lat": 42.36715,
   "lon": -71.06911,
   "group": "noreport",
@@ -3438,6 +3904,9 @@
   "bdept": "B-16-645",
   "bin": "7LF",
   "town": "Boston",
+  "facility": "HWY S BOS BYPASS",
+  "feature": "HWY WYDETT CIR ACC RD",
+  "district": 6,
   "lat": 42.33413,
   "lon": -71.06273,
   "group": "none",
@@ -3470,21 +3939,27 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 278,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 242,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 436,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -3498,6 +3973,9 @@
   "bdept": "B-16-657",
   "bin": "91B",
   "town": "Boston",
+  "facility": "HWY FRNT RD NB",
+  "feature": "HWY RAMP K",
+  "district": 6,
   "lat": 42.33486,
   "lon": -71.06458,
   "group": "noreport",
@@ -3526,6 +4004,9 @@
   "bdept": "B-16-017",
   "bin": "4WU",
   "town": "Boston",
+  "facility": "US 1 SB/BS U11-32",
+  "feature": "US 1 NB/BOS LOWR B11-32",
+  "district": 6,
   "lat": 42.37857,
   "lon": -71.05321,
   "group": "noreport",
@@ -3554,6 +4035,9 @@
   "bdept": "B-16-095",
   "bin": "4VC",
   "town": "Boston",
+  "facility": "HWY CENTRE ST",
+  "feature": "COMB AMTRAK/MBTA & ORNG",
+  "district": 6,
   "lat": 42.32279,
   "lon": -71.10003,
   "group": "none",
@@ -3586,21 +4070,27 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 548,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 14,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 511,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -3614,6 +4104,9 @@
   "bdept": "B-16-060",
   "bin": "4RK",
   "town": "Boston",
+  "facility": "I 90 WB",
+  "feature": "US 20 N BEACON ST",
+  "district": 6,
   "lat": 42.35791,
   "lon": -71.15433,
   "group": "noreport",
@@ -3642,6 +4135,9 @@
   "bdept": "B-16-385",
   "bin": "4VW",
   "town": "Boston",
+  "facility": "HWY CEDAR ST",
+  "feature": "COMB AMTRAK/MBTA & ORNG",
+  "district": 6,
   "lat": 42.32836,
   "lon": -71.09751,
   "group": "none",
@@ -3674,21 +4170,27 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 389,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 9,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 169,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -3702,6 +4204,9 @@
   "bdept": "B-16-659",
   "bin": "82N",
   "town": "Boston",
+  "facility": "I 93 RAMP XX",
+  "feature": "HWY W FOURTH ST",
+  "district": 6,
   "lat": 42.34286,
   "lon": -71.06193,
   "group": "noreport",
@@ -3730,6 +4235,9 @@
   "bdept": "B-16-355",
   "bin": "4RP",
   "town": "Boston",
+  "facility": "I 90 WB ON-RAMP E",
+  "feature": "COMB I90 W ONRP A & CSX",
+  "district": 6,
   "lat": 42.35871,
   "lon": -71.12179,
   "group": "noreport",
@@ -3758,6 +4266,9 @@
   "bdept": "B-16-644",
   "bin": "91U",
   "town": "Boston",
+  "facility": "HWY S BOS BPS RD",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.33408,
   "lon": -71.06298,
   "group": "noreport",
@@ -3786,6 +4297,9 @@
   "bdept": "B-16-236",
   "bin": "39W",
   "town": "Boston",
+  "facility": "ST 1 A",
+  "feature": "HWY BNINGTN & NEPTUNE",
+  "district": 6,
   "lat": 42.38003,
   "lon": -71.02476,
   "group": "noreport",
@@ -3814,6 +4328,9 @@
   "bdept": "B-16-270",
   "bin": "3D4",
   "town": "Boston",
+  "facility": "I 93 /US1/ST3",
+  "feature": "HWY THEATRE ACCESS RD",
+  "district": 6,
   "lat": 42.28444,
   "lon": -71.04343,
   "group": "noreport",
@@ -3842,6 +4359,9 @@
   "bdept": "B-16-058",
   "bin": "4RD",
   "town": "Boston",
+  "facility": "HWY EVERETT ST",
+  "feature": "COMB I90&CSX/MBTA&LNCLN",
+  "district": 6,
   "lat": 42.35726,
   "lon": -71.13814,
   "group": "noreport",
@@ -3870,6 +4390,9 @@
   "bdept": "B-16-451",
   "bin": "38Y",
   "town": "Boston",
+  "facility": "HWY CIRCUIT DR",
+  "feature": "WATER SCARBOROUGH POND",
+  "district": 6,
   "lat": 42.2971,
   "lon": -71.09871,
   "group": "noreport",
@@ -3898,6 +4421,9 @@
   "bdept": "B-16-301",
   "bin": "B8H",
   "town": "Boston",
+  "facility": "I 90 RAMP D",
+  "feature": "OTHER MBTA & RAMP B",
+  "district": 6,
   "lat": 42.34742,
   "lon": -71.07863,
   "group": "noreport",
@@ -3926,6 +4452,9 @@
   "bdept": "B-16-298",
   "bin": "B85",
   "town": "Boston",
+  "facility": "I 90 RAMP B & D",
+  "feature": "HWY SERVICE ROAD",
+  "district": 6,
   "lat": 42.34666,
   "lon": -71.07856,
   "group": "noreport",
@@ -3954,6 +4483,9 @@
   "bdept": "B-16-509",
   "bin": "9RP",
   "town": "Boston",
+  "facility": "I 93 SB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34717,
   "lon": -71.06053,
   "group": "noreport",
@@ -3982,6 +4514,9 @@
   "bdept": "B-16-017",
   "bin": "4WX",
   "town": "Boston",
+  "facility": "US 1 SB/L MYSTC U",
+  "feature": "US 1 NB/LIT MYSTIC LOWR",
+  "district": 6,
   "lat": 42.38018,
   "lon": -71.05172,
   "group": "noreport",
@@ -4010,6 +4545,9 @@
   "bdept": "B-16-099",
   "bin": "4VG",
   "town": "Boston",
+  "facility": "HWY WILLIAMS ST",
+  "feature": "COMB AMTRAK/MBTA & ORNG",
+  "district": 6,
   "lat": 42.30757,
   "lon": -71.10938,
   "group": "noreport",
@@ -4038,6 +4576,9 @@
   "bdept": "B-16-126",
   "bin": "3FH",
   "town": "Boston",
+  "facility": "HWY W FOURTH ST",
+  "feature": "COMB FNDRY ST&MBTA&AMTK",
+  "district": 6,
   "lat": 42.34236,
   "lon": -71.06001,
   "group": "plan",
@@ -4072,28 +4613,36 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 140,
+    "unit": "SF"
    },
    {
     "part": "Deck / Railing",
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 348,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 39,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 62,
+    "unit": "SF"
    }
   ],
   "est_cost": 9000,
@@ -4107,6 +4656,9 @@
   "bdept": "B-16-214",
   "bin": "4VT",
   "town": "Boston",
+  "facility": "HWY SARATOGA ST",
+  "feature": "TR BLUE LINE",
+  "district": 6,
   "lat": 42.38645,
   "lon": -71.00605,
   "group": "noreport",
@@ -4135,6 +4687,9 @@
   "bdept": "B-16-017",
   "bin": "4X2",
   "town": "Boston",
+  "facility": "US 1 SB/TOLL UPPR",
+  "feature": "US 1 NB/TOLL PLAZA LOWR",
+  "district": 6,
   "lat": 42.3819,
   "lon": -71.05016,
   "group": "plan",
@@ -4169,35 +4724,45 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 559,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 39,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 141,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 242,
+    "unit": "SF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 494,
+    "unit": "LF"
    }
   ],
   "est_cost": 55000,
@@ -4211,6 +4776,9 @@
   "bdept": "B-16-603",
   "bin": "9PF",
   "town": "Boston",
+  "facility": "I 93 RAMP SA-CN",
+  "feature": "I 93 RAMPS",
+  "district": 6,
   "lat": 42.37022,
   "lon": -71.06444,
   "group": "noreport",
@@ -4239,6 +4807,9 @@
   "bdept": "B-16-661",
   "bin": "8R0",
   "town": "Boston",
+  "facility": "I 93 NB",
+  "feature": "HWY W FOURTH ST",
+  "district": 6,
   "lat": 42.34284,
   "lon": -71.06179,
   "group": "noreport",
@@ -4267,6 +4838,9 @@
   "bdept": "B-16-662",
   "bin": "9Q3",
   "town": "Boston",
+  "facility": "I 93 RAMP K",
+  "feature": "I 90 & I 93 RAMP KK",
+  "district": 6,
   "lat": 42.34674,
   "lon": -71.06001,
   "group": "noreport",
@@ -4295,6 +4869,9 @@
   "bdept": "B-16-066",
   "bin": "38D",
   "town": "Boston",
+  "facility": "HWY CAMBRIDGE ST",
+  "feature": "COMB ORANGE & MBTA/BMRR",
+  "district": 6,
   "lat": 42.38303,
   "lon": -71.07711,
   "group": "noreport",
@@ -4323,6 +4900,9 @@
   "bdept": "S-17-029",
   "bin": "3BN",
   "town": "Somerville",
+  "facility": "I 93",
+  "feature": "HWY SHORE DR",
+  "district": 4,
   "lat": 42.39742,
   "lon": -71.09106,
   "group": "noreport",
@@ -4351,6 +4931,9 @@
   "bdept": "S-17-033",
   "bin": "3BL",
   "town": "Somerville",
+  "facility": "I 93 NB ON RAMP",
+  "feature": "COMB MYSTIC AV & PEDEST",
+  "district": 4,
   "lat": 42.39256,
   "lon": -71.0842,
   "group": "noreport",
@@ -4379,6 +4962,9 @@
   "bdept": "B-16-494",
   "bin": "AAG",
   "town": "Boston",
+  "facility": "HWY CEDAR GROVE",
+  "feature": "TR RED HSL",
+  "district": 6,
   "lat": 42.27694,
   "lon": -71.05917,
   "group": "noreport",
@@ -4407,6 +4993,9 @@
   "bdept": "B-16-558",
   "bin": "A8U",
   "town": "Boston",
+  "facility": "HWY RAMP T-A/D",
+  "feature": "HWY RELIEF",
+  "district": 6,
   "lat": 42.36944,
   "lon": -71.02778,
   "group": "none",
@@ -4439,21 +5028,27 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 360,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 20,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 112,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -4467,6 +5062,9 @@
   "bdept": "B-16-611",
   "bin": "8Y3",
   "town": "Boston",
+  "facility": "US 1 RAMP S-TB",
+  "feature": "COMB RMP NS CT TL&MBTA",
+  "district": 6,
   "lat": 42.37228,
   "lon": -71.06866,
   "group": "none",
@@ -4499,21 +5097,27 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 62,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 17,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 429,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -4527,6 +5131,9 @@
   "bdept": "B-16-656",
   "bin": "9Q6",
   "town": "Boston",
+  "facility": "I 93 SB",
+  "feature": "COMB I90 & AMTRAK",
+  "district": 6,
   "lat": 42.34624,
   "lon": -71.06091,
   "group": "noreport",
@@ -4555,6 +5162,9 @@
   "bdept": "S-17-039",
   "bin": "4E6",
   "town": "Somerville",
+  "facility": "ST 28 SB/MCGRATH",
+  "feature": "HWY MEDFORD ST",
+  "district": 4,
   "lat": 42.37738,
   "lon": -71.08879,
   "group": "plan",
@@ -4590,35 +5200,45 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 580,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 18,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 236,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 27,
+    "unit": "SF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 260,
+    "unit": "SF"
    }
   ],
   "est_cost": 79300,
@@ -4632,6 +5252,9 @@
   "bdept": "B-16-353",
   "bin": "4RG",
   "town": "Boston",
+  "facility": "I 90",
+  "feature": "HWY SERVICE RD",
+  "district": 6,
   "lat": 42.35672,
   "lon": -71.12773,
   "group": "noreport",
@@ -4660,6 +5283,9 @@
   "bdept": "B-16-384",
   "bin": "2CQ",
   "town": "Boston",
+  "facility": "HWY CHELSEA ST",
+  "feature": "WATER LITTLE MYSTIC CHAN",
+  "district": 6,
   "lat": 42.38017,
   "lon": -71.05181,
   "group": "noreport",
@@ -4688,6 +5314,9 @@
   "bdept": "B-16-034",
   "bin": "38B",
   "town": "Boston",
+  "facility": "HWY SUMMER ST",
+  "feature": "WATER RESERVE CHANNEL",
+  "district": 6,
   "lat": 42.34248,
   "lon": -71.03629,
   "group": "plan",
@@ -4722,35 +5351,45 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 520,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 37,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 425,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 348,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 10,
+    "unit": "EA"
    }
   ],
   "est_cost": 8100,
@@ -4764,6 +5403,9 @@
   "bdept": "B-16-060",
   "bin": "4RJ",
   "town": "Boston",
+  "facility": "I 90 EB",
+  "feature": "US 20 N BEACON ST",
+  "district": 6,
   "lat": 42.35773,
   "lon": -71.15407,
   "group": "noreport",
@@ -4792,6 +5434,9 @@
   "bdept": "B-16-250",
   "bin": "3D1",
   "town": "Boston",
+  "facility": "I 93 /US1/ST3",
+  "feature": "WATER NEPONSET RIVER",
+  "district": 6,
   "lat": 42.27778,
   "lon": -71.0484,
   "group": "noreport",
@@ -4820,6 +5465,9 @@
   "bdept": "B-16-602",
   "bin": "9E7",
   "town": "Boston",
+  "facility": "I 93 NB RAMP CL",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.37966,
   "lon": -71.07628,
   "group": "noreport",
@@ -4848,6 +5496,9 @@
   "bdept": "B-16-281",
   "bin": "3DY",
   "town": "Boston",
+  "facility": "I 93 NB B5-B10",
+  "feature": "COMB MBTA & I 93 SB",
+  "district": 6,
   "lat": 42.38125,
   "lon": -71.07666,
   "group": "noreport",
@@ -4876,6 +5527,9 @@
   "bdept": "S-17-018",
   "bin": "3GD",
   "town": "Somerville",
+  "facility": "HWY DANE ST",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.38094,
   "lon": -71.10432,
   "group": "noreport",
@@ -4904,6 +5558,9 @@
   "bdept": "B-16-301",
   "bin": "B8F",
   "town": "Boston",
+  "facility": "I 90 RAMP D",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34691,
   "lon": -71.07872,
   "group": "noreport",
@@ -4932,6 +5589,9 @@
   "bdept": "S-17-011",
   "bin": "AW2",
   "town": "Somerville",
+  "facility": "HWY LOWELL ST",
+  "feature": "RR MBTA/BMRR",
+  "district": 4,
   "lat": 42.39319,
   "lon": -71.10584,
   "group": "none",
@@ -4964,21 +5624,27 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 365,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 39,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 64,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -4992,6 +5658,9 @@
   "bdept": "B-16-703",
   "bin": "8M6",
   "town": "Boston",
+  "facility": "I 93 HOV RAMP EB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34559,
   "lon": -71.05994,
   "group": "noreport",
@@ -5020,6 +5689,9 @@
   "bdept": "B-16-669",
   "bin": "82J",
   "town": "Boston",
+  "facility": "I 93 HOV RAMP EB",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.3448,
   "lon": -71.06088,
   "group": "noreport",
@@ -5048,6 +5720,9 @@
   "bdept": "B-16-677",
   "bin": "BQ7",
   "town": "Boston",
+  "facility": "HWY SO STA CONN",
+  "feature": "COMB MBTA & RELIEF",
+  "district": 6,
   "lat": 42.34882,
   "lon": -71.05687,
   "group": "noreport",
@@ -5076,6 +5751,9 @@
   "bdept": "B-16-590",
   "bin": "57V",
   "town": "Boston",
+  "facility": "ST 1 A/RP E-1ASB",
+  "feature": "I 90 WB & SR-14",
+  "district": 6,
   "lat": 42.37371,
   "lon": -71.02987,
   "group": "none",
@@ -5108,21 +5786,27 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 573,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 19,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 491,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -5136,6 +5820,9 @@
   "bdept": "B-16-607",
   "bin": "8YP",
   "town": "Boston",
+  "facility": "I 93 RAMP SN",
+  "feature": "US 1 RAMP TC & LC",
+  "district": 6,
   "lat": 42.37067,
   "lon": -71.06618,
   "group": "noreport",
@@ -5164,6 +5851,9 @@
   "bdept": "B-16-691",
   "bin": "68V",
   "town": "Boston",
+  "facility": "I 93 RAMP LC-N",
+  "feature": "HWY NASHUA ST",
+  "district": 6,
   "lat": 42.36596,
   "lon": -71.06435,
   "group": "noreport",
@@ -5192,6 +5882,9 @@
   "bdept": "B-16-583",
   "bin": "5VU",
   "town": "Boston",
+  "facility": "HWY SUMMER ST",
+  "feature": "HWY W SERVICE RD EXT",
+  "district": 6,
   "lat": 42.34909,
   "lon": -71.04758,
   "group": "noreport",
@@ -5220,6 +5913,9 @@
   "bdept": "B-16-658",
   "bin": "9RM",
   "town": "Boston",
+  "facility": "I 93 RAMP X",
+  "feature": "HWY BROADWAY",
+  "district": 6,
   "lat": 42.34381,
   "lon": -71.06158,
   "group": "noreport",
@@ -5248,6 +5944,9 @@
   "bdept": "B-16-159",
   "bin": "3HC",
   "town": "Boston",
+  "facility": "HWY HARVARD ST",
+  "feature": "RR MBTA",
+  "district": 6,
   "lat": 42.29673,
   "lon": -71.07886,
   "group": "noreport",
@@ -5276,6 +5975,9 @@
   "bdept": "B-16-681",
   "bin": "82P",
   "town": "Boston",
+  "facility": "HWY FRONTAGE RD",
+  "feature": "COMB I90 RPS&HOV&AMTK",
+  "district": 6,
   "lat": 42.34635,
   "lon": -71.05866,
   "group": "noreport",
@@ -5304,6 +6006,9 @@
   "bdept": "B-16-496",
   "bin": "AAJ",
   "town": "Boston",
+  "facility": "HWY W NEWTON ST",
+  "feature": "TR ORANGE LINE",
+  "district": 6,
   "lat": 42.34414,
   "lon": -71.08001,
   "group": "noreport",
@@ -5332,6 +6037,9 @@
   "bdept": "B-16-392",
   "bin": "8QG",
   "town": "Boston",
+  "facility": "US 1 RAMP TC",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.37083,
   "lon": -71.06928,
   "group": "noreport",
@@ -5360,6 +6068,9 @@
   "bdept": "B-16-607",
   "bin": "8YK",
   "town": "Boston",
+  "facility": "I 93 RAMP SN",
+  "feature": "US 1 RAMP CT",
+  "district": 6,
   "lat": 42.37257,
   "lon": -71.06876,
   "group": "noreport",
@@ -5388,6 +6099,9 @@
   "bdept": "B-16-167",
   "bin": "AQF",
   "town": "Boston",
+  "facility": "HWY RIVER ST",
+  "feature": "RR MBTA",
+  "district": 6,
   "lat": 42.26361,
   "lon": -71.10461,
   "group": "noreport",
@@ -5416,6 +6130,9 @@
   "bdept": "B-16-576",
   "bin": "9EK",
   "town": "Boston",
+  "facility": "I 93 RAMPS NS SN",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.37372,
   "lon": -71.07111,
   "group": "noreport",
@@ -5444,6 +6161,9 @@
   "bdept": "B-16-662",
   "bin": "9UT",
   "town": "Boston",
+  "facility": "I 93 RAMP K",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34846,
   "lon": -71.05952,
   "group": "noreport",
@@ -5472,6 +6192,9 @@
   "bdept": "B-16-606",
   "bin": "633",
   "town": "Boston",
+  "facility": "I 93 RAMP N-S",
+  "feature": "COMB MGH PKNG & MBTA",
+  "district": 6,
   "lat": 42.36745,
   "lon": -71.06311,
   "group": "noreport",
@@ -5500,6 +6223,9 @@
   "bdept": "B-16-667",
   "bin": "9QP",
   "town": "Boston",
+  "facility": "I 93 RMPS X XE",
+  "feature": "RR AMTRAK/MBTA",
+  "district": 6,
   "lat": 42.34603,
   "lon": -71.06051,
   "group": "none",
@@ -5532,21 +6258,27 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 537,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 22,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 344,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -5560,6 +6292,9 @@
   "bdept": "B-16-690",
   "bin": "9AR",
   "town": "Boston",
+  "facility": "HWY SO STA CONN",
+  "feature": "HWY INFIELD ACCESS",
+  "district": 6,
   "lat": 42.34879,
   "lon": -71.05975,
   "group": "noreport",
@@ -5588,6 +6323,9 @@
   "bdept": "B-16-392",
   "bin": "91R",
   "town": "Boston",
+  "facility": "US 1 RAMP TC",
+  "feature": "COMB US1NB & MILLERS RI",
+  "district": 6,
   "lat": 42.37045,
   "lon": -71.06433,
   "group": "noreport",
@@ -5616,6 +6354,9 @@
   "bdept": "B-16-004",
   "bin": "B5J",
   "town": "Boston",
+  "facility": "ST145 SARATOGA ST",
+  "feature": "WATER BELLE ISLE INLET",
+  "district": 6,
   "lat": 42.38263,
   "lon": -70.99426,
   "group": "noreport",
@@ -5644,6 +6385,9 @@
   "bdept": "B-16-508",
   "bin": "9RQ",
   "town": "Boston",
+  "facility": "I 93 RAMP AS",
+  "feature": "OTHER RELIEF",
+  "district": 6,
   "lat": 42.34436,
   "lon": -71.06178,
   "group": "noreport",
@@ -5672,6 +6416,9 @@
   "bdept": "B-16-596",
   "bin": "5VR",
   "town": "Boston",
+  "facility": "HWY D ST",
+  "feature": "COMB HAUL RD & CSX",
+  "district": 6,
   "lat": 42.34686,
   "lon": -71.04144,
   "group": "none",
@@ -5704,21 +6451,27 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 397,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 33,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 584,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -5732,6 +6485,9 @@
   "bdept": "B-16-675",
   "bin": "9QM",
   "town": "Boston",
+  "facility": "HWY ALBANY EXT",
+  "feature": "I 90 RAMP H",
+  "district": 6,
   "lat": 42.34804,
   "lon": -71.06058,
   "group": "noreport",
@@ -5760,6 +6516,9 @@
   "bdept": "B-16-187",
   "bin": "4EJ",
   "town": "Boston",
+  "facility": "HWY RIVER ST",
+  "feature": "WATER MOTHER BROOK",
+  "district": 6,
   "lat": 42.24561,
   "lon": -71.13637,
   "group": "noreport",
@@ -5788,6 +6547,9 @@
   "bdept": "B-16-671",
   "bin": "8TL",
   "town": "Boston",
+  "facility": "I 93 RAMP MW",
+  "feature": "COMB HOV EB & MBTA WYE",
+  "district": 6,
   "lat": 42.34477,
   "lon": -71.06064,
   "group": "none",
@@ -5820,21 +6582,27 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 233,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 28,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 394,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -5848,6 +6616,9 @@
   "bdept": "B-16-166",
   "bin": "3H4",
   "town": "Boston",
+  "facility": "HWY CUMMINS HWY",
+  "feature": "RR MBTA",
+  "district": 6,
   "lat": 42.27007,
   "lon": -71.09788,
   "group": "noreport",
@@ -5876,6 +6647,9 @@
   "bdept": "B-16-196",
   "bin": "4F5",
   "town": "Boston",
+  "facility": "HWY MORRSSEY BLV",
+  "feature": "HWY MT VERNON ST",
+  "district": 6,
   "lat": 42.32091,
   "lon": -71.05094,
   "group": "noreport",
@@ -5904,6 +6678,9 @@
   "bdept": "B-16-586",
   "bin": "58K",
   "town": "Boston",
+  "facility": "I 90 EB & RP1ANB",
+  "feature": "HWY SR-14",
+  "district": 6,
   "lat": 42.37418,
   "lon": -71.0295,
   "group": "act",
@@ -5945,28 +6722,36 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 258,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 26,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 43,
+    "unit": "LF"
    },
    {
     "part": "Deck / Signs",
     "desc": "Graffiti on east parapet; object marker sign faded.",
     "sev": "Minor",
     "urg": "Immediate",
-    "contract": false
+    "contract": false,
+    "qty": 2,
+    "unit": "EA"
    }
   ],
   "est_cost": null,
@@ -5980,6 +6765,9 @@
   "bdept": "B-16-584",
   "bin": "911",
   "town": "Boston",
+  "facility": "HWY SUMMER ST",
+  "feature": "COMB I90 RPS& HAUL &CSX",
+  "district": 6,
   "lat": 42.34831,
   "lon": -71.046,
   "group": "noreport",
@@ -6008,6 +6796,9 @@
   "bdept": "A-13-001",
   "bin": "0KB",
   "town": "Ashfield",
+  "facility": "ST112 ASHFIELD MT",
+  "feature": "WATER CLESSON BROOK",
+  "district": 1,
   "lat": 42.55958,
   "lon": -72.80399,
   "group": "verify",
@@ -6042,28 +6833,36 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 183,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 18,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 143,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 365,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -6077,6 +6876,9 @@
   "bdept": "A-13-004",
   "bin": "B1Q",
   "town": "Ashfield",
+  "facility": "ST116 CONWAY RD",
+  "feature": "WATER SOUTH RIVER",
+  "district": 1,
   "lat": 42.50923,
   "lon": -72.77176,
   "group": "noreport",
@@ -6105,6 +6907,9 @@
   "bdept": "A-13-010",
   "bin": "90E",
   "town": "Ashfield",
+  "facility": "ST116",
+  "feature": "WATER SWIFT RIVER",
+  "district": 1,
   "lat": 42.50249,
   "lon": -72.85032,
   "group": "noreport",
@@ -6133,6 +6938,9 @@
   "bdept": "A-13-012",
   "bin": "B1R",
   "town": "Ashfield",
+  "facility": "ST116 CONWAY RD",
+  "feature": "WATER SOUTH RIVER",
+  "district": 1,
   "lat": 42.51207,
   "lon": -72.77523,
   "group": "noreport",
@@ -6161,6 +6969,9 @@
   "bdept": "A-13-014",
   "bin": "0FN",
   "town": "Ashfield",
+  "facility": "HWY APPLE VALLEY",
+  "feature": "WATER UPPR BR CLESSON BK",
+  "district": 1,
   "lat": 42.55475,
   "lon": -72.80761,
   "group": "plan",
@@ -6195,42 +7006,54 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 554,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 19,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 31,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 217,
+    "unit": "SF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 279,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 294,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -6244,6 +7067,9 @@
   "bdept": "A-13-015",
   "bin": "0FK",
   "town": "Ashfield",
+  "facility": "HWY BELDNGVIL RD",
+  "feature": "WATER BEAR RIVER",
+  "district": 1,
   "lat": 42.53929,
   "lon": -72.77059,
   "group": "verify",
@@ -6284,6 +7110,9 @@
   "bdept": "A-13-020",
   "bin": "0FM",
   "town": "Ashfield",
+  "facility": "HWY APPLE VALLEY",
+  "feature": "WATER U BR CLESSON BK",
+  "district": 1,
   "lat": 42.56105,
   "lon": -72.81838,
   "group": "verify",
@@ -6318,6 +7147,9 @@
   "bdept": "A-13-023",
   "bin": "0FL",
   "town": "Ashfield",
+  "facility": "HWY BULLITT RD",
+  "feature": "WATER SOUTH RIVER",
+  "district": 1,
   "lat": 42.50894,
   "lon": -72.76396,
   "group": "verify",
@@ -6358,6 +7190,9 @@
   "bdept": "A-13-024",
   "bin": "0EF",
   "town": "Ashfield",
+  "facility": "HWY WILLIAMSBURG",
+  "feature": "WATER CREAMERY BROOK",
+  "district": 1,
   "lat": 42.5084,
   "lon": -72.77599,
   "group": "verify",
@@ -6398,6 +7233,9 @@
   "bdept": "A-13-025",
   "bin": "0FJ",
   "town": "Ashfield",
+  "facility": "HWY BURTON HLL R",
+  "feature": "WATER SOUTH RIVER",
+  "district": 1,
   "lat": 42.51049,
   "lon": -72.77385,
   "group": "none",
@@ -6436,6 +7274,9 @@
   "bdept": "A-13-027",
   "bin": "0FP",
   "town": "Ashfield",
+  "facility": "HWY BELDINGVILLE",
+  "feature": "WATER BEAR RIVER",
+  "district": 1,
   "lat": 42.53647,
   "lon": -72.7564,
   "group": "plan",
@@ -6470,42 +7311,54 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 318,
+    "unit": "SF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 23,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 8,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 540,
+    "unit": "LF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 372,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 29,
+    "unit": "EA"
    }
   ],
   "est_cost": null,
@@ -6519,6 +7372,9 @@
   "bdept": "A-13-028",
   "bin": "C6V",
   "town": "Ashfield",
+  "facility": "HWY WATSON RD",
+  "feature": "WATER SWIFT RIVER",
+  "district": 1,
   "lat": 42.53713,
   "lon": -72.86606,
   "group": "none",
@@ -6557,6 +7413,9 @@
   "bdept": "A-13-039",
   "bin": "C2T",
   "town": "Ashfield",
+  "facility": "HWY APPLE VLY RD",
+  "feature": "WATER UP BRNCH CLSSN BK",
+  "district": 1,
   "lat": 42.55957,
   "lon": -72.82779,
   "group": "noreport",
@@ -6585,6 +7444,9 @@
   "bdept": "P-10-023",
   "bin": "01R",
   "town": "Pittsfield",
+  "facility": "HWY POMEROY AVE",
+  "feature": "WATER E BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.43656,
   "lon": -73.24783,
   "group": "noreport",
@@ -6613,6 +7475,9 @@
   "bdept": "C-10-003",
   "bin": "03H",
   "town": "Cheshire",
+  "facility": "HWY SAND MILL RD",
+  "feature": "WATER DRY BROOK",
+  "district": 1,
   "lat": 42.58297,
   "lon": -73.10728,
   "group": "contract",
@@ -6678,70 +7543,90 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 578,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 559,
+    "unit": "SF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 63,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 18,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 299,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 83,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 70,
+    "unit": "SF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 480,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 28,
+    "unit": "EA"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 360,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -6755,6 +7640,9 @@
   "bdept": "C-20-004",
   "bin": "0F1",
   "town": "Conway",
+  "facility": "HWY N POLAND RD",
+  "feature": "WATER POLAND BROOK",
+  "district": 1,
   "lat": 42.51186,
   "lon": -72.74356,
   "group": "act",
@@ -6825,63 +7713,81 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 241,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": true
+    "contract": true,
+    "qty": 5,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": true
+    "contract": true,
+    "qty": 37,
+    "unit": "EA"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": true
+    "contract": true,
+    "qty": 25,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 65,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 485,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 370,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 21,
+    "unit": "EA"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 547,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -6895,6 +7801,9 @@
   "bdept": "G-11-006",
   "bin": "04H",
   "town": "Great Barrington",
+  "facility": "HWY COTTAGE ST",
+  "feature": "WATER HOUSATONIC RIVER",
+  "district": 1,
   "lat": 42.19819,
   "lon": -73.36057,
   "group": "noreport",
@@ -6924,6 +7833,9 @@
   "bdept": "B-03-052",
   "bin": "0DA",
   "town": "Becket",
+  "facility": "HWY HIGH ST",
+  "feature": "COMB CSX/WESTFLD/PLSNT",
+  "district": 1,
   "lat": 42.33334,
   "lon": -73.08315,
   "group": "contract",
@@ -6974,49 +7886,63 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 26,
+    "unit": "LF"
    },
    {
     "part": "Deck / Joints",
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 421,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 4,
+    "unit": "EA"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 3,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 28,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 281,
+    "unit": "SF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 316,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -7030,6 +7956,9 @@
   "bdept": "W-37-005",
   "bin": "0AB",
   "town": "Williamstown",
+  "facility": "US 7 /ST2/CLD SPR",
+  "feature": "WATER HEMLOCK BROOK",
+  "district": 1,
   "lat": 42.71199,
   "lon": -73.21564,
   "group": "noreport",
@@ -7058,6 +7987,9 @@
   "bdept": "B-28-004",
   "bin": "0KH",
   "town": "Buckland",
+  "facility": "ST112 ASHFIELD RD",
+  "feature": "WATER CLESSON BROOK",
+  "district": 1,
   "lat": 42.61319,
   "lon": -72.76896,
   "group": "plan",
@@ -7107,56 +8039,72 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 234,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 437,
+    "unit": "SF"
    },
    {
     "part": "Deck / Railing",
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 108,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 20,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 416,
+    "unit": "LF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 25,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 18,
+    "unit": "EA"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 216,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -7170,6 +8118,9 @@
   "bdept": "C-15-003",
   "bin": "042",
   "town": "Clarksburg",
+  "facility": "HWY CROSS RD",
+  "feature": "WATER HUDSON BROOK",
+  "district": 1,
   "lat": 42.71958,
   "lon": -73.09471,
   "group": "contract",
@@ -7235,63 +8186,81 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 577,
+    "unit": "SF"
    },
    {
     "part": "Deck / Wearing",
     "desc": "surface Potholes and delaminated patches",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 474,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 214,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 304,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 35,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 576,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 409,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 318,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 558,
+    "unit": "LF"
    }
   ],
   "est_cost": 122700,
@@ -7305,6 +8274,9 @@
   "bdept": "N-08-005",
   "bin": "06B",
   "town": "New Marlborough",
+  "facility": "HWY CAMPBEL FALL",
+  "feature": "WATER WHITING RIVER",
+  "district": 1,
   "lat": 42.05276,
   "lon": -73.24101,
   "group": "contract",
@@ -7355,56 +8327,72 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 348,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 219,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": false
+    "contract": false,
+    "qty": 324,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 24,
+    "unit": "EA"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Severe",
     "urg": "ASAP",
-    "contract": true
+    "contract": true,
+    "qty": 24,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 255,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Debris accumulation at upstream face",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 25,
+    "unit": "EA"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 202,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -7418,6 +8406,9 @@
   "bdept": "G-11-008",
   "bin": "04K",
   "town": "Great Barrington",
+  "facility": "HWY BROOKSIDE RD",
+  "feature": "WATER HOUSATONIC RIVER",
+  "district": 1,
   "lat": 42.17611,
   "lon": -73.3591,
   "group": "noreport",
@@ -7447,6 +8438,9 @@
   "bdept": "N-14-007",
   "bin": "01G",
   "town": "North Adams",
+  "facility": "HWY BROWN ST",
+  "feature": "WATER HOOSIC RIVER",
+  "district": 1,
   "lat": 42.70326,
   "lon": -73.12046,
   "group": "act",
@@ -7502,35 +8496,45 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 478,
+    "unit": "LF"
    },
    {
     "part": "Super / Bearings",
     "desc": "Bearings frozen and tipped; masonry plate corroded",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": true
+    "contract": true,
+    "qty": 17,
+    "unit": "EA"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": true
+    "contract": true,
+    "qty": 31,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Critical",
     "urg": "Immediate",
-    "contract": false
+    "contract": false,
+    "qty": 518,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 460,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -7544,6 +8548,9 @@
   "bdept": "H-05-010",
   "bin": "010",
   "town": "Hancock",
+  "facility": "ST 43 MAIN RD",
+  "feature": "WATER KINDERHOOK CREEK",
+  "district": 1,
   "lat": 42.5387,
   "lon": -73.33339,
   "group": "none",
@@ -7576,28 +8583,36 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 163,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 25,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 74,
+    "unit": "LF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 484,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -7611,6 +8626,9 @@
   "bdept": "P-10-073",
   "bin": "ABT",
   "town": "Pittsfield",
+  "facility": "HWY EAST ST",
+  "feature": "WATER E BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.45285,
   "lon": -73.20613,
   "group": "noreport",
@@ -7639,6 +8657,9 @@
   "bdept": "C-05-007",
   "bin": "0EN",
   "town": "Charlemont",
+  "facility": "HWY N RIVER RD",
+  "feature": "WATER NORTH RIVER",
+  "district": 1,
   "lat": 42.62761,
   "lon": -72.73701,
   "group": "noreport",
@@ -7667,6 +8688,9 @@
   "bdept": "S-26-013",
   "bin": "4H6",
   "town": "Stockbridge",
+  "facility": "I 90 EB",
+  "feature": "ST183 INTERLAKEN RD",
+  "district": 1,
   "lat": 42.30425,
   "lon": -73.33385,
   "group": "noreport",
@@ -7695,6 +8719,9 @@
   "bdept": "P-10-054",
   "bin": "021",
   "town": "Pittsfield",
+  "facility": "HWY NEWELL ST",
+  "feature": "WATER E BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.45113,
   "lon": -73.22701,
   "group": "noreport",
@@ -7723,6 +8750,9 @@
   "bdept": "A-04-033",
   "bin": "00D",
   "town": "Adams",
+  "facility": "HWY E HOOSAC ST",
+  "feature": "WATER MILLER BROOK",
+  "district": 1,
   "lat": 42.62455,
   "lon": -73.10564,
   "group": "noreport",
@@ -7751,6 +8781,9 @@
   "bdept": "W-22-023",
   "bin": "4HG",
   "town": "West Stockbridge",
+  "facility": "HWY BAKER ST",
+  "feature": "I 90 EB",
+  "district": 1,
   "lat": 42.33982,
   "lon": -73.39047,
   "group": "noreport",
@@ -7779,6 +8812,9 @@
   "bdept": "P-10-065",
   "bin": "0B3",
   "town": "Pittsfield",
+  "facility": "US 20 W HOUSATONIC",
+  "feature": "WATER SW BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.43844,
   "lon": -73.30225,
   "group": "plan",
@@ -7813,42 +8849,54 @@
     "desc": "Railing posts loose; section collision-damaged",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 216,
+    "unit": "LF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 20,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 370,
+    "unit": "LF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Vertical cracks with efflorescence at abutment stem",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 562,
+    "unit": "LF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 311,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 172,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -7862,6 +8910,9 @@
   "bdept": "C-10-002",
   "bin": "03G",
   "town": "Cheshire",
+  "facility": "HWY SAND MILL RD",
+  "feature": "WATER DRY BROOK",
+  "district": 1,
   "lat": 42.58589,
   "lon": -73.11009,
   "group": "noreport",
@@ -7891,6 +8942,9 @@
   "bdept": "C-20-006",
   "bin": "0KA",
   "town": "Conway",
+  "facility": "ST116 ASHFIELD RD",
+  "feature": "WATER SOUTH RIVER",
+  "district": 1,
   "lat": 42.51758,
   "lon": -72.73186,
   "group": "noreport",
@@ -7919,6 +8973,9 @@
   "bdept": "N-05-009",
   "bin": "0A1",
   "town": "New Ashford",
+  "facility": "US 7 NEW ASHFORD",
+  "feature": "WATER GREEN RIVER",
+  "district": 1,
   "lat": 42.61183,
   "lon": -73.23209,
   "group": "plan",
@@ -7953,42 +9010,54 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 496,
+    "unit": "SF"
    },
    {
     "part": "Deck / Deck",
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 434,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 336,
+    "unit": "LF"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 298,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 424,
+    "unit": "SF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 301,
+    "unit": "LF"
    }
   ],
   "est_cost": 12400,
@@ -8002,6 +9071,9 @@
   "bdept": "C-18-017",
   "bin": "AU4",
   "town": "Colrain",
+  "facility": "HWY ARCHAMBO RD",
+  "feature": "WATER W BR NORTH RIVER",
+  "district": 1,
   "lat": 42.68282,
   "lon": -72.75102,
   "group": "noreport",
@@ -8030,6 +9102,9 @@
   "bdept": "N-14-011",
   "bin": "0EC",
   "town": "North Adams",
+  "facility": "HWY MAIN ST",
+  "feature": "WATER HOOSIC RIVER",
+  "district": 1,
   "lat": 42.6997,
   "lon": -73.11464,
   "group": "noreport",
@@ -8058,6 +9133,9 @@
   "bdept": "H-14-014",
   "bin": "0HW",
   "town": "Heath",
+  "facility": "HWY TAYLOR BK RD",
+  "feature": "WATER DAVENPORT BROOK",
+  "district": 1,
   "lat": 42.67719,
   "lon": -72.78138,
   "group": "noreport",
@@ -8086,6 +9164,9 @@
   "bdept": "S-10-005",
   "bin": "09R",
   "town": "Sheffield",
+  "facility": "US 7 N MAIN ST",
+  "feature": "WATER HUBBARD BROOK",
+  "district": 1,
   "lat": 42.11412,
   "lon": -73.35107,
   "group": "noreport",
@@ -8114,6 +9195,9 @@
   "bdept": "N-05-013",
   "bin": "066",
   "town": "New Ashford",
+  "facility": "HWY ROYS RD",
+  "feature": "WATER GREEN RIVER",
+  "district": 1,
   "lat": 42.62844,
   "lon": -73.22553,
   "group": "noreport",
@@ -8142,6 +9226,9 @@
   "bdept": "S-10-018",
   "bin": "02G",
   "town": "Sheffield",
+  "facility": "HWY S EGRMNT RD",
+  "feature": "WATER HUBBARD BROOK",
+  "district": 1,
   "lat": 42.14967,
   "lon": -73.39107,
   "group": "noreport",
@@ -8170,6 +9257,9 @@
   "bdept": "S-26-015",
   "bin": "4H2",
   "town": "Stockbridge",
+  "facility": "I 90 WB",
+  "feature": "US 7 EAST ST",
+  "district": 1,
   "lat": 42.29772,
   "lon": -73.29404,
   "group": "plan",
@@ -8204,28 +9294,36 @@
     "desc": "surface Potholes and delaminated patches",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 263,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 17,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 7,
+    "unit": "EA"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 440,
+    "unit": "SF"
    }
   ],
   "est_cost": 3500,
@@ -8239,6 +9337,9 @@
   "bdept": "P-10-060",
   "bin": "079",
   "town": "Pittsfield",
+  "facility": "HWY HUNGERFORD",
+  "feature": "WATER SW BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.43468,
   "lon": -73.30512,
   "group": "none",
@@ -8271,7 +9372,9 @@
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 252,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -8285,6 +9388,9 @@
   "bdept": "C-18-036",
   "bin": "0GE",
   "town": "Colrain",
+  "facility": "HWY HEATH RD",
+  "feature": "WATER TAYLOR BROOK",
+  "district": 1,
   "lat": 42.67611,
   "lon": -72.77639,
   "group": "plan",
@@ -8319,35 +9425,45 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 314,
+    "unit": "SF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 5,
+    "unit": "EA"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 180,
+    "unit": "SF"
    },
    {
     "part": "Channel / Scour",
     "desc": "Undermining at abutment footing",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 153,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 518,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -8361,6 +9477,9 @@
   "bdept": "N-05-006",
   "bin": "0A3",
   "town": "New Ashford",
+  "facility": "US 7 NEW ASHFORD",
+  "feature": "WATER THOMPSON BROOK",
+  "district": 1,
   "lat": 42.6253,
   "lon": -73.23061,
   "group": "noreport",
@@ -8389,6 +9508,9 @@
   "bdept": "S-03-002",
   "bin": "02B",
   "town": "Sandisfield",
+  "facility": "ST 57 SANDISFLD RD",
+  "feature": "WATER CLAM RIVER",
+  "district": 1,
   "lat": 42.09463,
   "lon": -73.08651,
   "group": "plan",
@@ -8423,35 +9545,45 @@
     "desc": "Joint seal torn; debris-filled; leaking onto bearings",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 104,
+    "unit": "LF"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 24,
+    "unit": "EA"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Paint system failed; active corrosion at fascia beams",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": false
+    "contract": false,
+    "qty": 368,
+    "unit": "LF"
    },
    {
     "part": "Sub / Piers",
     "desc": "Pier cap spalling with exposed rebar",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 481,
+    "unit": "SF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 531,
+    "unit": "LF"
    }
   ],
   "est_cost": 112300,
@@ -8465,6 +9597,9 @@
   "bdept": "S-10-034",
   "bin": "09Q",
   "town": "Sheffield",
+  "facility": "US 7 S MAIN ST",
+  "feature": "WATER HOUSATONIC RIVER",
+  "district": 1,
   "lat": 42.07466,
   "lon": -73.33335,
   "group": "plan",
@@ -8499,35 +9634,45 @@
     "desc": "Map cracking and efflorescence on underside",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 458,
+    "unit": "SF"
    },
    {
     "part": "Super / Beams/girders",
     "desc": "Section loss on bottom flanges near bearings",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 32,
+    "unit": "EA"
    },
    {
     "part": "Super / Diaphragms",
     "desc": "Diaphragm connections with rusted-through bolts",
     "sev": "Moderate",
     "urg": "Prioritize",
-    "contract": true
+    "contract": true,
+    "qty": 7,
+    "unit": "EA"
    },
    {
     "part": "Sub / Wingwalls",
     "desc": "Wingwall rotation and open joint",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 485,
+    "unit": "LF"
    },
    {
     "part": "Channel / Channel",
     "desc": "Bank erosion near abutment",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 261,
+    "unit": "LF"
    }
   ],
   "est_cost": 10200,
@@ -8541,6 +9686,9 @@
   "bdept": "S-03-021",
   "bin": "07M",
   "town": "Sandisfield",
+  "facility": "HWY ELK RD",
+  "feature": "WATER S BR SILVER BROOK",
+  "district": 1,
   "lat": 42.08918,
   "lon": -73.10823,
   "group": "noreport",
@@ -8569,6 +9717,9 @@
   "bdept": "N-08-016",
   "bin": "01C",
   "town": "New Marlborough",
+  "facility": "ST 57 WHITNEY RD",
+  "feature": "WATER KONKAPOT RIVER",
+  "district": 1,
   "lat": 42.16098,
   "lon": -73.25866,
   "group": "noreport",
@@ -8597,6 +9748,9 @@
   "bdept": "C-05-025",
   "bin": "BGC",
   "town": "Charlemont",
+  "facility": "ST 2 @ STA 380",
+  "feature": "WATER HARTWELL BROOK",
+  "district": 1,
   "lat": 42.61742,
   "lon": -72.83617,
   "group": "noreport",
@@ -8625,6 +9779,9 @@
   "bdept": "W-41-025",
   "bin": "001",
   "town": "Windsor",
+  "facility": "HWY LOWER RD EXT",
+  "feature": "WATER WESTFIELD RIVER",
+  "district": 1,
   "lat": 42.52322,
   "lon": -73.0062,
   "group": "noreport",
@@ -8653,6 +9810,9 @@
   "bdept": "S-26-008",
   "bin": "C57",
   "town": "Stockbridge",
+  "facility": "ST183 INTERLAKN RD",
+  "feature": "WATER LARRYWAUG BROOK",
+  "district": 1,
   "lat": 42.30154,
   "lon": -73.33409,
   "group": "noreport",
@@ -8681,6 +9841,9 @@
   "bdept": "S-03-005",
   "bin": "BL5",
   "town": "Sandisfield",
+  "facility": "HWY CLARK RD EXT",
+  "feature": "WATER W BR FARMINGTON R",
+  "district": 1,
   "lat": 42.07889,
   "lon": -73.07306,
   "group": "noreport",
@@ -8709,6 +9872,9 @@
   "bdept": "W-22-007",
   "bin": "AUH",
   "town": "West Stockbridge",
+  "facility": "ST 41 /ST102/ALBNY",
+  "feature": "WATER WILLIAMS RIVER",
+  "district": 1,
   "lat": 42.33482,
   "lon": -73.36804,
   "group": "none",
@@ -8741,14 +9907,18 @@
     "desc": "Spalls with exposed rebar in wheel paths",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 339,
+    "unit": "SF"
    },
    {
     "part": "Sub / Abutments",
     "desc": "Spalled bridge seat; bearing area reduced",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 90,
+    "unit": "SF"
    }
   ],
   "est_cost": null,
@@ -8762,6 +9932,9 @@
   "bdept": "W-41-006",
   "bin": "093",
   "town": "Windsor",
+  "facility": "HWY MAIN DALTON",
+  "feature": "WATER WINDSOR BROOK",
+  "district": 1,
   "lat": 42.49072,
   "lon": -73.08972,
   "group": "noreport",
@@ -8790,6 +9963,9 @@
   "bdept": "B-28-017",
   "bin": "C69",
   "town": "Buckland",
+  "facility": "HWY NILMAN RD",
+  "feature": "WATER CLARK BROOK",
+  "district": 1,
   "lat": 42.59092,
   "lon": -72.76524,
   "group": "noreport",
@@ -8818,6 +9994,9 @@
   "bdept": "W-37-015",
   "bin": "C4R",
   "town": "Williamstown",
+  "facility": "ST 2 MAIN ST",
+  "feature": "WATER GREEN RIVER",
+  "district": 1,
   "lat": 42.70977,
   "lon": -73.19495,
   "group": "noreport",
@@ -8846,6 +10025,9 @@
   "bdept": "W-09-009",
   "bin": "BU0",
   "town": "Washington",
+  "facility": "HWY FROST RD",
+  "feature": "WATER DEPOT BROOK",
+  "district": 1,
   "lat": 42.36573,
   "lon": -73.11842,
   "group": "none",
@@ -8878,14 +10060,18 @@
     "desc": "Undermining at abutment footing",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": true
+    "contract": true,
+    "qty": 362,
+    "unit": "LF"
    },
    {
     "part": "Culvert / Culvert",
     "desc": "barrel Invert section loss and perforations",
     "sev": "Minor",
     "urg": "Schedule",
-    "contract": false
+    "contract": false,
+    "qty": 444,
+    "unit": "LF"
    }
   ],
   "est_cost": null,
@@ -8899,6 +10085,9 @@
   "bdept": "B-03-053",
   "bin": "BU3",
   "town": "Becket",
+  "facility": "HWY BONIE RIG HL",
+  "feature": "WATER W BR WALKER BK",
+  "district": 1,
   "lat": 42.26253,
   "lon": -73.04995,
   "group": "noreport",
@@ -8927,6 +10116,9 @@
   "bdept": "D-01-004",
   "bin": "00V",
   "town": "Dalton",
+  "facility": "HWY ORCHARD RD",
+  "feature": "WATER E BR HOUSATONIC R",
+  "district": 1,
   "lat": 42.47722,
   "lon": -73.145,
   "group": "noreport",
