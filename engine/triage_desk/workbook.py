@@ -1,5 +1,6 @@
 """Excel workbook for engineers: one row per action, Approve/Edit/Reject dropdown, notes, summary. Deterministic content."""
 from datetime import datetime
+import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill, Font, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -7,7 +8,7 @@ from openpyxl.utils import get_column_letter
 
 COLORS = {"Act now": "F8696B", "Records disagree, please check": "FFC000", "Needs a contractor": "F4B183", "Plan": "9DC3E6", "No action": "C6E0B4"}
 ACOLS = ["action_id", "bridge", "town", "group", "reason", "finding", "urgency", "severity", "needs_contractor", "contractor_basis", "evidence",
-         "price_item", "low_bid_unit_price", "price_unit", "price_contract", "est_cost", "price_note", "procurement_path",
+         "price_item", "low_bid_unit_price", "price_unit", "price_contract", "est_cost", "est_cost_low", "est_cost_high", "price_note", "procurement_path",
          "assigned_crew", "earliest_start", "schedule_reason", "who_acts", "in_hand_wo"]
 EDIT = ["Decision (Approve/Edit/Reject)", "Engineer name", "Engineer notes", "Group override (if Edit)", "Start date override (if Edit)"]
 
@@ -49,7 +50,7 @@ def build(bg, ac, path, assumptions, jack=None):
     urg = ac[ac.urgency.isin(["Immediate", "ASAP"])]
     sm.append([]); sm.append(["Urgent findings (Immediate/ASAP)", len(urg)]); sm.append(["...needing a contractor", int((urg.needs_contractor == "Y").sum())])
     f = ac[ac.level == "finding"]
-    sm.append(["Findings with a bid price item", int((f.price_item.fillna("") != "no price match").sum())]); sm.append(["...with a computed total", int(f.est_cost.notna().sum())])
+    sm.append(["Findings with a bid price item", int((f.price_item.fillna("") != "no price match").sum())]); sm.append(["...with a computed total", int(f.est_cost.notna().sum())]); sm.append(["...of which are converted estimates (low < high)", int((pd.to_numeric(f.est_cost_low, errors="coerce") < pd.to_numeric(f.est_cost_high, errors="coerce")).sum()) if "est_cost_low" in f.columns else 0])
     sm.append(["Findings with no price match", int((f.price_item == "no price match").sum())])
     sm.append([]); sm.append(["Jack's answers (data doc Section B, read 2026-12-05 11:37 ET)"]); sm.cell(sm.max_row, 1).font = Font(bold=True)
     for k, v in (jack or {}).items(): sm.append([k, v])

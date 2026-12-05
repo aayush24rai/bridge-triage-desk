@@ -24,11 +24,12 @@ engineer, who approves, edits or rejects. Nothing is sent or changed without a p
 
 | Group | Bridges |
 |---|---|
-| Act now (engineer review today) | 5 |
+| Act now (engineer review today) | 8 |
 | Needs a contractor | 15 |
-| Records disagree, please check | 8 |
+| Records disagree, please check | 5 |
 | Plan | 35 |
-| No action / no report on file | 137 |
+| No action | 22 |
+| No report on file (database record only) | 115 |
 
 "Act now" means an engineer reviews it today. Closing a bridge or changing a rating is always an
 engineer's decision.
@@ -75,25 +76,23 @@ python3 ui/server/app.py                                  # http://localhost:878
 
 **Working**
 - Engine on all 200 bridges; determinism test and 4 test bridges pass (A-13-024, C-20-004, N-14-007, B-16-586)
-- Our civil engineer's rules: "database pending update" for out-of-date records, coding checks
-  (e.g. graffiti marked Immediate but rated Minor), recommended 12-month interval, posting sign and re-rating checks
+- Our civil engineer's rules: fair in the database but poor in the newest report = Act now until an engineer
+  confirms; coding checks (e.g. graffiti marked Immediate but rated Minor); recommended 12-month interval,
+  posting sign and re-rating checks; open work orders shown as in progress
 - Plain-language reasons for every bridge; one shared, append-only decision log
 - Page live (hosted and local), with approvals written to the decision log; Excel export
-- Inspector read 5 real reports, including a 2025 Ashfield report not in the event dataset (A-13-014);
-  bot reports flow into the engine and are treated like real public reports
-- Risk Engineer and Clerk working; Clerk drafts for A-13-024 and C-20-004 appear in the page
-- Bot-to-bot handoffs (Inspector -> Risk Engineer -> Clerk)
+- **Bot automation:** give the Inspector a report link and it downloads the PDF, extracts it, and posts the
+  JSON to the server's bot inbox (`/api/inbox/inspector`, secret-key protected); the engine rebuilds
+  automatically. It hands off to the Risk Engineer and Clerk, and the Clerk's draft comes back through the
+  Inspector to `/api/inbox/clerk/<structure_number>`, appearing in the page for approval
+- The Inspector refuses to extract when a link isn't a real report (it flagged a placeholder page instead of guessing)
+- Inspector read real reports, including a 2025 Ashfield report not in the event dataset (A-13-014)
+- Accuracy: the Inspector's condition ratings matched our civil engineer's own reading on all 4 real Ashfield
+  reports (12 of 12 deck, superstructure and substructure values). Findings and groups are being checked next.
 
-**In progress**
-- Accuracy: the Inspector's condition ratings matched our civil engineer's own reading on all 4 real Ashfield reports
-  (12 of 12 deck, superstructure and substructure values). Findings and groups are being checked next.
-- Cost estimates: most repairs show "no price yet" (no matching bid pay item; prices are never invented)
-
-**Not built yet**
-- Automatic bot triggers. On our current Grok Bot plan the bots have no cloud computer, so a person saves
-  bot output into the repo (that save is also the review step). Production design: the backend triggers a
-  Grok Bot routine on each new report, and the bot posts results back to the API.
-- PDF upload in the page (placeholder)
+**Limits**
+- Cost estimates exist only where a repair matches a MassDOT bid pay item; otherwise "no price yet" (prices are never invented)
+- The page's upload button doesn't trigger the bot yet; reports are started by sending the Inspector a link
 
 ## Data
 

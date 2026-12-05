@@ -32,10 +32,13 @@ which the UI shows in the review panel.
 ## Handoffs
 Inspector -> Risk Engineer -> Clerk, by bot-to-bot messages ("Messaged Risk Engineer" in the Inspector chat).
 
-## How bot output reaches the system today
-On our current Grok Bot plan the bots have no cloud computer, so they cannot write files or call our server.
-A person saves the bot's JSON into the repo (`data/parsed/` or `engine/output/clerk_drafts/`); the engine
-re-runs and the page updates. That save is also the human review step.
+## How bot output reaches the system
+The Inspector posts each extraction to the server's bot inbox (`POST /api/inbox/inspector`, header `X-Bot-Key`,
+key stored as a Grok Bot secret and in the git-ignored `ui/config.json`). The server saves it to
+`data/parsed/inspector/` and runs `bots/ingest_inspector.py --run`, so the engine rebuilds and the page updates.
+The Clerk's bot can only read web pages on our plan, so it hands finished drafts to the Inspector, which posts
+them to `POST /api/inbox/clerk/<structure_number>`. Drafts still wait for engineer approval in the page.
+Status of every delivery: `GET /api/inbox/status`.
 
 ## Production design
 The backend triggers a Grok Bot routine when a new report arrives; bots with a cloud computer post results

@@ -151,7 +151,9 @@ def main(argv):
     for a in added:
         print(f"ingested {a[0]} ({a[1]}): ratings {a[2]}/{a[3]}/{a[4]}, {a[5]} findings")
     if run:
-        subprocess.run(["bash", str(REPO / "engine" / "triage_desk" / "run_all.sh")], check=True)
+        import os
+        env = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ.get('PATH', '')}"}
+        subprocess.run(["bash", str(REPO / "engine" / "triage_desk" / "run_all.sh")], check=True, env=env)
     return 0
 
 

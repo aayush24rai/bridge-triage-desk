@@ -1,3 +1,21 @@
+## Follow-up: Fair-to-Poor default is Act now (Jack's written B5), plus a B7 audit
+
+Anne asked the team to follow Jack's written B5 in the data doc: A-13-024 (Fair in the database, Poor in the 2025 report) is **Act now**. `FAIR_TO_POOR_WITH_NEWER_REPORT` now defaults to `"act_now"`. The later relayed answer (`"records_disagree_db_pending"`) is still one config switch.
+
+On Act now the reason still says the newest report is Poor and the database still says Fair and should be updated. The records-disagree flag, 30-day sign check, re-rating, possible-critical and 12-month recommendation stay on.
+
+Every B7 bullet in Jack's data doc was audited against the engine. Already in place: precedence; Prioritize contractor items → Plan flagged contractor; only deck/super/sub/culvert ratings; closed (K) stays out of the Act now group so N-14-007 can be Records disagree, with the wording "confirm the closure is secure and move the repair forward"; temporary/replaced structures such as C-20-004 have their own label so old ratings do not drive the group; storm+scour trigger; posted 30-day sign check, re-rating, and the 2-point-drop trend from `DERIVED_rating_history.csv`; owner 01 = work order, 03/04 = letter to the town plus tracking. Tightened in this pass: an open work order in `SIMULATED_work_orders.csv` is labeled "in progress, not a new action" and no longer drives the group (proposed work orders were already skipped). No groups moved from that tightening.
+
+Group changes from the default switch (vs the previous `records_disagree_db_pending` run): A-13-014, A-13-024 and B-16-117 move from Records disagree to Act now. No other group changes.
+
+Group counts, 200 bridges: Act now 8, Records disagree 5, Needs a contractor 15, Plan 35, No action 137.
+
+Test bridges: A-13-024 Act now, C-20-004 Act now, N-14-007 Records disagree, B-16-586 No action: all PASS. Determinism: two runs, sha256 `58f4d6c160ca2fa367ec208976c00a77afe17658da98ea6058bb35a208ec1923`, IDENTICAL=True.
+
+## Follow-up: bid-price unit conversion (placeholder: engineer (Jack) to confirm)
+
+Adds concrete (SF→CY, 3 in mid, range 2–4 in) and steel (EA→LB at 100 lb/location, range 50–150; LF→LB at 20 lb/ft, range 10–30) conversions to cheapest-fix costing. Converted totals are labeled estimates; same-unit matches stay "priced from bid". Procurement path uses the high end of the range. The old "TBD - cost not computed (quantity unit differs from bid unit)" message is split into "No bid item fits this repair", "Units differ and no conversion is set", and "No quantity in report". `est_cost_low` / `est_cost_high` are added to `bridges.json` and the review workbook; work-order CSV columns are unchanged.
+
 ## Follow-up: treat Inspector bot reports as real inspection reports
 
 PR #4 is still open (not merged) with the earlier engine follow-up. This change sits on top of that work.

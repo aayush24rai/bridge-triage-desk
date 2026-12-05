@@ -9,8 +9,8 @@ from rules import FAIR_TO_POOR_WITH_NEWER_REPORT
 
 TEST = ["A-13-024", "C-20-004", "N-14-007", "B-16-586"]
 # Expected groups follow the config switch FAIR_TO_POOR_WITH_NEWER_REPORT (rules.py):
-#   "records_disagree_db_pending" (default, Jack's latest answer): A-13-024 = Records disagree (sub-label: database pending update)
-#   "act_now" (Jack's earlier answer in the data doc, B5):            A-13-024 = Act now
+#   "act_now" (default, Jack's written B5 in the data doc): A-13-024 = Act now
+#   "records_disagree_db_pending" (later relayed answer):  A-13-024 = Records disagree (sub-label: database pending update)
 EXPECT = {"A-13-024": "Records disagree, please check" if FAIR_TO_POOR_WITH_NEWER_REPORT == "records_disagree_db_pending" else "Act now",
           "C-20-004": "Act now", "N-14-007": "Records disagree, please check", "B-16-586": "No action"}
 def digest(d):

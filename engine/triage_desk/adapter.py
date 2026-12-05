@@ -28,6 +28,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.utils import get_column_letter
 from paths import context_out_dir
+from rules import procurement_path, pick_unpriced_path, NO_BID_ITEM, NO_QUANTITY, UNITS_DIFFER
 from triage import nbi_deg, S
 
 GROUP_MAP = {
@@ -78,12 +79,20 @@ def write_context_outputs(bg, ac, wo):
         sn = b.structure_number_008
         fa = ac[(ac.structure_number_008 == sn) & (ac.level == "finding")]
         costs = pd.to_numeric(fa.est_cost, errors="coerce").dropna()
+        lows = pd.to_numeric(fa.est_cost_low, errors="coerce").dropna() if "est_cost_low" in fa.columns else costs
+        highs = pd.to_numeric(fa.est_cost_high, errors="coerce").dropna() if "est_cost_high" in fa.columns else costs
         est = float(costs.sum()) if len(costs) else None
+        est_low = float(lows.sum()) if len(lows) else None
+        est_high = float(highs.sum()) if len(highs) else None
         buy, start, crew = "unknown", None, None
         contr = fa[fa.needs_contractor == "Y"]
         if len(contr):
             row = contr.sort_values("action_id").iloc[0]
-            buy = S(row.procurement_path) or "unknown"
+            ch = pd.to_numeric(contr.est_cost_high, errors="coerce").dropna() if "est_cost_high" in contr.columns else pd.to_numeric(contr.est_cost, errors="coerce").dropna()
+            if len(ch):
+                buy = procurement_path(float(ch.sum()))
+            else:
+                buy = pick_unpriced_path([S(x) for x in contr.procurement_path])
             start = S(row.earliest_start) or None
             crew = S(row.assigned_crew) or None
         elif len(fa):
@@ -123,10 +132,12 @@ def write_context_outputs(bg, ac, wo):
             "evidence": ev,
             "nbi_ratings": {**pack(db), "date": None},
             "report_ratings": ({**pack(used), "date": S(b.report_date) or None, "source": S(b.newest_report) or None} if not S(b.source).startswith("DB fallback") else None),
-            "records_disagree": S(b.group) == "Records disagree, please check" or "disagree" in S(b.other_flags) or bool(sub),
+            "records_disagree": S(b.group) == "Records disagree, please check" or "disagree" in S(b.other_flags) or "disagree" in S(b.labels if "labels" in b.index else "") or bool(sub),
             "contract_needed": int(b.n_urgent_contractor or 0) > 0 or S(b.group) == "Needs a contractor",
             "findings": findings,
             "est_cost": est,
+            "est_cost_low": est_low,
+            "est_cost_high": est_high,
             "buying_path": buy,
             "earliest_start": start,
             "crew": crew,
@@ -142,7 +153,7 @@ def write_context_outputs(bg, ac, wo):
     wb.properties.creator = "triage-engine-adapter"
     ws = wb.active
     ws.title = "Review"
-    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Buying path", "Earliest start", "Decision", "Engineer's note", "Flags", "Sub-label"]
+    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Estimated cost (low)", "Estimated cost (high)", "Buying path", "Earliest start", "Decision", "Engineer's note", "Flags", "Sub-label"]
     ws.append(cols)
     for c in ws[1]:
         c.font = Font(bold=True); c.alignment = Alignment(wrap_text=True)
@@ -155,14 +166,14 @@ def write_context_outputs(bg, ac, wo):
             x["reasons"][0] if x["reasons"] else "",
             "; ".join(e["text"] for e in x["evidence"]),
             x.get("who_acts") or ("contractor request" if x["contract_needed"] else "crew work order"),
-            x["est_cost"], x["buying_path"], x["earliest_start"], "", "", " | ".join(x["flags"]), x["sub_label"] or ""
+            x["est_cost"], x.get("est_cost_low"), x.get("est_cost_high"), x["buying_path"], x["earliest_start"], "", "", " | ".join(x["flags"]), x["sub_label"] or ""
         ])
         ws.cell(ws.max_row, 3).fill = PatternFill("solid", fgColor=COLORS.get(x["group"], "FFFFFF"))
     dv = DataValidation(type="list", formula1='"Approve,Edit,Reject"', allow_blank=True)
     ws.add_data_validation(dv)
     if ws.max_row >= 2:
-        dv.add(f"J2:J{ws.max_row}")
-    for i, w in enumerate([14, 16, 12, 70, 40, 28, 14, 36, 14, 14, 30, 70, 34], 1):
+        dv.add(f"L2:L{ws.max_row}")
+    for i, w in enumerate([14, 16, 12, 70, 40, 28, 14, 14, 14, 36, 14, 14, 30, 70, 34], 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "C2"
     wb.save(out / "review.xlsx")
