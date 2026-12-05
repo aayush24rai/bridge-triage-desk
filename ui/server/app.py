@@ -28,6 +28,7 @@ import decision_log as dl  # noqa: E402
 import email_draft as drafts  # noqa: E402
 import review_xlsx as xlsx  # noqa: E402
 import sources  # noqa: E402
+import nbi_enrich  # noqa: E402
 
 SAMPLE = UI / "sample" / "bridges.sample.json"
 GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
@@ -74,9 +75,13 @@ def load_bridges() -> dict:
     if _cache["key"] != key:
         raw = json.loads(path.read_text())
         by_sn = {}
+        bridges = []
         for b in raw:
             b = {k: v for k, v in b.items() if k != "_sample"}
             b.setdefault("suggested_action", dl.suggested_action(b))
+            bridges.append(b)
+        nbi_enrich.enrich_bridges(bridges)
+        for b in bridges:
             by_sn[b["structure_number"]] = b
         _cache.update(key=key, data={"source": source, "path": str(path.relative_to(REPO)), "by_sn": by_sn})
     return _cache["data"]

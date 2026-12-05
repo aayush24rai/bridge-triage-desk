@@ -466,7 +466,9 @@ def template_draft(bridge: dict, selected: list[dict] | None = None, today: date
                    contractors: list[dict] | None = None) -> dict:
     contractors = contractors if contractors is not None else load_contractors()
     if selected is None:
-        selected = default_selected(bridge, contractors)
+        # Nothing is pre-selected. The engineer checks prequalified firms and
+        # uses Fill from profile; To and Bcc stay blank until then.
+        selected = []
     kind = _kind(bridge)
     due = deadline_on(today, bridge)
     return {
@@ -494,18 +496,17 @@ def draft_for(bridge: dict, selected: list[dict] | None = None, today: date | No
     hook = clerk_path(bridge)
     if hook and selected is None:
         data = json.loads(hook.read_text(encoding="utf-8"))
-        chosen = default_selected(bridge, contractors)
         return {
             "show": True,
             "source": "clerk",
             "kind": _kind(bridge),
-            "to": data.get("to") or "",
-            "cc": data.get("cc") or "",
-            "bcc": data.get("bcc") or "",
+            "to": "",
+            "cc": "",
+            "bcc": "",
             "to_placeholder": TO_PLACEHOLDER,
             "subject": data.get("subject") or "",
             "body": data.get("body") or "",
-            "selected": data.get("selected") or [c["name"] for c in chosen],
+            "selected": [],
             "deadline": deadline_on(today, bridge).isoformat(),
             "signoff": signoff(bridge),
             "clerk_path": str(hook.relative_to(REPO)) if hook.is_relative_to(REPO) else str(hook),
