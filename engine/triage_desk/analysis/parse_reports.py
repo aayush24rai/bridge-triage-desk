@@ -232,6 +232,22 @@ def parse_scanned(pdf):
     if not any(rec[k] for k in ["deck_058", "super_059", "sub_060"]): rec["parse_status"] = "partial: OCR ratings not found"
     return rec, defs
 
+def _keep_inspector():
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+    import pandas as pd
+    from inspector import merge_inspector_rows
+    from paths import parsed_dir
+    parsed = parsed_dir()
+    if not (parsed / "reports_full.csv").exists():
+        return
+    rep = pd.read_csv(parsed / "reports_full.csv", dtype=str).fillna("")
+    dfs = pd.read_csv(parsed / "defs_full.csv", dtype=str).fillna("")
+    rep, dfs = merge_inspector_rows(rep, dfs, parsed)
+    rep.to_csv(parsed / "reports_full.csv", index=False)
+    dfs.to_csv(parsed / "defs_full.csv", index=False)
+
 def main():
     reports, defs = [], []
     jobs = [(p, "SIMULATED_inspection_reports", parse_simulated) for p in sorted((DOCS / "SIMULATED_inspection_reports").glob("*.pdf"))]
@@ -275,6 +291,10 @@ def main():
     with open(OUT / "defs_full.csv", "w", newline="") as f:
         w = csv.DictWriter(f, dcols, extrasaction="ignore"); w.writeheader(); w.writerows(defs)
     print(f"reports={len(reports)} defs={len(defs)}")
+    _keep_inspector()
 
 if __name__ == "__main__":
     main()
+
+
+# Keep Inspector bot rows when this script is re-run (it only parses PDFs).

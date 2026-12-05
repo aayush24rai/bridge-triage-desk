@@ -62,16 +62,53 @@ python3 engine/triage_desk/analysis/alerts.py
 
 Act now > Records disagree, please check > Needs a contractor > Plan > No action.
 
-Latest run on the 200 bridges (2026-12-05): Act now 7, Records disagree 5, Needs a contractor 15, Plan 36, No action 137.
+Latest run on the 200 bridges (2026-12-05): Act now 5, Records disagree 8, Needs a contractor 15, Plan 35, No action 137 (A-13-014 moved from Plan to Records disagree after its 2025 Inspector report was loaded). With the config switch set to `act_now`: Act now 7, Records disagree 5 (the same other groups).
 
-## Test bridges vs Jack's B5 (data doc, re-read 2026-12-05 11:37 ET)
+## A-13-024: one config switch, two answers from Jack
 
-| Bridge | Expected (Jack B5) | Engine |
+Jack's answers conflict. His B5 answer in the data doc puts A-13-024 in **Act now** (Fair in the database, Poor in the newest report). His later answer puts it in the sub-label **"Records disagree: database pending update"**, because the database is outdated rather than wrong. The data doc still shows the B5 answer and Jack has not said which one wins, so this is one named switch in `rules.py`:
+
+```python
+FAIR_TO_POOR_WITH_NEWER_REPORT = "records_disagree_db_pending"   # default (Jack's latest answer)
+# or "act_now"                                                   # Jack's B5 answer in the data doc
+```
+
+Switching it moves exactly two bridges: A-13-024 and B-16-117 (both Fair in the database, Poor in the newest report). The adapter maps the sub-label to `verify` and writes it as `sub_label` / `group_label` in `bridges.json`.
+
+## Test bridges
+
+| Bridge | Expected | Engine |
 |---|---|---|
-| A-13-024 | Act now | Act now (PASS) |
+| A-13-024 | Records disagree: database pending update (or Act now with the `act_now` switch) | Records disagree (PASS) |
 | C-20-004 | Act now | Act now (PASS) |
 | N-14-007 | Records disagree, please check | Records disagree (PASS) |
 | B-16-586 | No action (Jack marked this provisional) | No action (PASS) |
+
+## Flags (Jack's later rules)
+
+- **Possible critical.** The inspector's deficiency code is never changed. If narrative text suggests a beam lost support ("loss of bearing", "lost support", "undermined bearing", "section loss at bearing", "beam end not supported"), the bridge gets "Engineer review: possible critical". `analysis/narrative_scan.py` scans the newest report PDFs and writes `data/parsed/narrative_flags_full.csv` (photo captions are included only where they are text in the PDF). Today one bridge hits: A-13-024.
+- **12-month interval.** Required only when the deck, superstructure, substructure, culvert or scour (Item 113) rating is 3 or lower. Otherwise Poor, posted bridges with Severe findings get "Recommend 12-month interval: District Bridge Engineer to decide."
+- **Posted bridges** get a 30-day sign check, plus a re-rating flag when the condition dropped after the last load rating (the data has no load-rating date, so the database ratings stand in for it).
+
+## Inspector bot reports
+
+The engine treats `parse_method=grok-inspector` rows as real inspection reports, with the same trust as public MassDOT reports (newest-report-first, conflict checks, Fair-to-Poor sub-label, flags, evidence). It loads them on every run from the repo path, so a new Inspector file is picked up without a separate ingest step:
+
+- `data/parsed/inspector/*.json`
+- existing `grok-inspector` rows in `data/parsed/reports_full.csv` and `defs_full.csv`
+- `data/parsed/reports.csv` / `defs.csv` only if those files later carry a `parse_method` column
+
+`bots/ingest_inspector.py` (on main) can also upsert into the `*_full` files; the engine does not depend on that step. When both an Inspector row and our own parse cover the same report (same structure number and date), the Inspector row is kept. Evidence uses the source field `Inspector`.
+
+A-13-014's 2025 Inspector report (superstructure 4 vs database 5; overall Poor vs Fair) is the first of these: with the default config switch it is **Records disagree: database pending update**, the same Fair-to-Poor treatment as A-13-024.
+
+## One decision log
+
+`apply_decisions.py` now goes through `engine/decision_log.py` and writes to `engine/output/decision_log.csv` (the file the UI uses); `engine/triage_desk/decision_log.csv` is removed. It accepts `review.xlsx` (one decision per bridge) or the detailed workbook (one decision per action, with the action id kept in the `original` JSON). `triage.py` reads the same log.
+
+## Plain-language reasons
+
+Every reason in `bridges.json`, `review.xlsx` and the native outputs is a plain sentence. Evidence (report file + page, database field) is in separate fields. Assumption IDs appear only on the workbook Summary sheet and in `JACK_B_ANSWERS.md`.
 
 `test_determinism.py` runs those four bridges twice and asserts the SHA-256 of the CSVs plus workbook cell values is identical.
 
@@ -79,7 +116,7 @@ Latest run on the 200 bridges (2026-12-05): Act now 7, Records disagree 5, Needs
 
 Please read these before merging. This engine follows Jack's later answers in the data doc (Section B, 11:37 ET); several of those differ from the draft in CONTEXT.md.
 
-1. **Test-table expectations (CONTEXT section 7 vs Jack B5).** CONTEXT still says A-13-024 = `verify`, N-14-007 = `act`, B-16-586 = `act` (and C-20-004 = `act`). Jack's B5, which this engine implements, is A-13-024 = Act now, N-14-007 = Records disagree, B-16-586 = No action, C-20-004 = Act now. The adapter maps our labels onto CONTEXT's keys (`act`, `contract`, `verify`, `plan`, `none`, `noreport`), so A-13-024 becomes `act` (not `verify`) and N-14-007 becomes `verify` (not `act`).
+1. **Test-table expectations (CONTEXT section 7 vs Jack B5).** CONTEXT still says A-13-024 = `verify`, N-14-007 = `act`, B-16-586 = `act` (and C-20-004 = `act`). Jack's B5 is A-13-024 = Act now (his later answer, the default here, is Records disagree: database pending update), N-14-007 = Records disagree, B-16-586 = No action, C-20-004 = Act now. The adapter maps our labels onto CONTEXT's keys (`act`, `contract`, `verify`, `plan`, `none`, `noreport`), so A-13-024 becomes `verify` by default (it is `act` with the `act_now` switch) and N-14-007 becomes `verify` (not `act`).
 2. **Group keys and `noreport`.** CONTEXT's draft order is `act`, `contract`, `verify`, `plan`, `none`, `noreport`. We use the five named groups above, with Jack's precedence (Records disagree ranks above Needs a contractor). `noreport` is only used in the adapter, and only when there is no report and the engine group is No action. A no-report bridge that is Poor or worse still comes out as `plan` or `act` (P10 / B3).
 3. **File names and existing parsed tables.** CONTEXT tells the engine to read `data/parsed/reports.csv` and `defs.csv`. Those files already exist on `main` with a different, narrower schema (`file`, `cycle`, `bdept`, `sn`, `r58`–`r62`, …) covering the simulated reports. This PR **does not overwrite them**. The engine reads `reports_full.csv`, `defs_full.csv` and `conflicts_full.csv` instead (see `data/parsed/README.md`).
 4. **Output paths.** CONTEXT asks B1/B2 for `engine/output/bridges.json`, `review.xlsx` and `work_orders_draft.csv`. A thin adapter writes those from our native outputs, which still live under `engine/triage_desk/out/` (including a more detailed workbook and per-finding actions). Proposed work-order STATUS in the native file is `Open` / `Deferred - winter` / `Scheduled`; the adapter file uses `Draft - awaiting approval` as CONTEXT specifies.
@@ -87,4 +124,4 @@ Please read these before merging. This engine follows Jack's later answers in th
 
 ## Still provisional (Jack left blanks, or an implementation detail)
 
-B1 and B8 are still blank. Remaining engine assumptions (P1, P3–P11, P13–P18) are listed on the workbook Summary sheet and in `JACK_B_ANSWERS.md`. P12 (spot paint is crew work) is confirmed by Jack's B2 and was removed from the provisional list.
+B1 and B8 are still blank. Remaining engine assumptions (P1, P3–P11, P13–P21) are listed on the workbook Summary sheet and in `JACK_B_ANSWERS.md`. P12 (spot paint is crew work) is confirmed by Jack's B2 and was removed from the provisional list.

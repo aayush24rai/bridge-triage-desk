@@ -69,4 +69,6 @@ def context_out_dir() -> Path:
     return repo_root() / "engine" / "output"
 
 def decision_log_path() -> Path:
-    return Path(__file__).resolve().parent / "decision_log.csv"
+    """The ONE shared decision log (same file engine/decision_log.py and the UI use)."""
+    env = os.environ.get("DECISION_LOG_PATH")
+    return Path(env).resolve() if env else repo_root() / "engine" / "output" / "decision_log.csv"

@@ -10,31 +10,32 @@ WO-B-003051,B160444TEDOTNBI,B-16-044,Boston,2027-04-01,Reseal deck joint,Prevent
 WO-B-003052,B160524FEDOTNBI,B-16-052,Boston,2027-04-01,Seal deck cracks,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-052-4FE-02
 WO-B-003053,B160524FEDOTNBI,B-16-052,Boston,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-052-4FE-03
 WO-B-003054,B160524FEDOTNBI,B-16-052,Boston,2027-01-16,Spot-paint corroded steel,Repair,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-052-4FE-04
-WO-B-003055,B160683GWDOT634,B-16-068,Boston,2027-01-16,Remove debris at piers / upstream face,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-068-3GW-01
-WO-B-003056,B160683GWDOT634,B-16-068,Boston,2027-04-01,Seal deck cracks,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-068-3GW-02
-WO-B-003057,B160804RQDOTNBI,B-16-080,Boston,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-080-4RQ-01
-WO-B-003058,B160804RQDOTNBI,B-16-080,Boston,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-080-4RQ-03
-WO-B-003059,B160813HPDOT634,B-16-081,Boston,2027-04-01,Patch potholes on bridge deck,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-081-3HP-01
-WO-B-003060,B160813HPDOT634,B-16-081,Boston,2027-04-01,Patch potholes on bridge deck,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-081-3HP-02
-WO-B-003061,B161263FHDOTNBI,B-16-126,Boston,2027-01-16,Repair guardrail / bridge railing after collision,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-126-3FH-02
-WO-B-003062,B161814ENDOTNBI,B-16-181,Boston,2027-01-16,Repair guardrail / bridge railing after collision,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-01
-WO-B-003063,B161814ENDOTNBI,B-16-181,Boston,2027-04-01,Seal deck cracks,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-02
-WO-B-003064,B161814ENDOTNBI,B-16-181,Boston,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-03
-WO-B-003065,B163654FDDOTNBI,B-16-365,Boston,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-01
-WO-B-003066,B163654FDDOTNBI,B-16-365,Boston,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-02
-WO-B-003067,B163654FDDOTNBI,B-16-365,Boston,2027-04-01,Seal deck cracks,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-03
-WO-B-003068,B280040KHDOTNBI,B-28-004,Buckland,2027-04-01,Patch potholes on bridge deck,Repair,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-01
-WO-B-003069,B280040KHDOTNBI,B-28-004,Buckland,2027-04-01,Patch potholes on bridge deck,Repair,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-02
-WO-B-003070,B280040KHDOTNBI,B-28-004,Buckland,2026-12-21,Spot-paint corroded steel,Preventive,D1-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-05
-WO-B-003071,B280040KHDOTNBI,B-28-004,Buckland,2026-12-21,Remove debris at piers / upstream face,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-06
-WO-B-003072,C010314DRDOTNBI,C-01-031,Cambridge,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-031-4DR-01
-WO-B-003073,C010314DRDOTNBI,C-01-031,Cambridge,2027-01-16,Repair guardrail / bridge railing after collision,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-031-4DR-03
-WO-B-003074,C010394DNDOTNBI,C-01-039,Cambridge,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-01
-WO-B-003075,C010394DNDOTNBI,C-01-039,Cambridge,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-02
-WO-B-003076,C010394DNDOTNBI,C-01-039,Cambridge,2027-04-01,Seal deck cracks,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-03
-WO-B-003077,C010394DNDOTNBI,C-01-039,Cambridge,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-05
-WO-B-003078,N050090A1DOTNBI,N-05-009,New Ashford,2027-04-01,Patch potholes on bridge deck,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-N-05-009-0A1-01
-WO-B-003079,N050090A1DOTNBI,N-05-009,New Ashford,2027-04-01,Patch potholes on bridge deck,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-N-05-009-0A1-02
-WO-B-003080,S170363BKDOTNBI,S-17-036,Somerville,2027-01-16,Remove debris at piers / upstream face,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-036-3BK-01
-WO-B-003081,S170363BKDOTNBI,S-17-036,Somerville,2027-01-16,Spot-paint corroded steel,Repair,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-036-3BK-04
-WO-B-003082,S170394E6DOTNBI,S-17-039,Somerville,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-039-4E6-02
+WO-B-003055,B160614RMDOTNBI,B-16-061,Boston,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-061-4RM-02
+WO-B-003056,B160683GWDOT634,B-16-068,Boston,2027-01-16,Remove debris at piers / upstream face,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-068-3GW-01
+WO-B-003057,B160683GWDOT634,B-16-068,Boston,2027-04-01,Seal deck cracks,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-068-3GW-02
+WO-B-003058,B160804RQDOTNBI,B-16-080,Boston,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-080-4RQ-01
+WO-B-003059,B160804RQDOTNBI,B-16-080,Boston,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-080-4RQ-03
+WO-B-003060,B160813HPDOT634,B-16-081,Boston,2027-04-01,Patch potholes on bridge deck,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-081-3HP-01
+WO-B-003061,B160813HPDOT634,B-16-081,Boston,2027-04-01,Patch potholes on bridge deck,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-081-3HP-02
+WO-B-003062,B161263FHDOTNBI,B-16-126,Boston,2027-01-16,Repair guardrail / bridge railing after collision,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-126-3FH-02
+WO-B-003063,B161814ENDOTNBI,B-16-181,Boston,2027-01-16,Repair guardrail / bridge railing after collision,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-01
+WO-B-003064,B161814ENDOTNBI,B-16-181,Boston,2027-04-01,Seal deck cracks,Preventive,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-02
+WO-B-003065,B161814ENDOTNBI,B-16-181,Boston,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-181-4EN-03
+WO-B-003066,B163654FDDOTNBI,B-16-365,Boston,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-01
+WO-B-003067,B163654FDDOTNBI,B-16-365,Boston,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-02
+WO-B-003068,B163654FDDOTNBI,B-16-365,Boston,2027-04-01,Seal deck cracks,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-16-365-4FD-03
+WO-B-003069,B280040KHDOTNBI,B-28-004,Buckland,2027-04-01,Patch potholes on bridge deck,Repair,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-01
+WO-B-003070,B280040KHDOTNBI,B-28-004,Buckland,2027-04-01,Patch potholes on bridge deck,Repair,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-02
+WO-B-003071,B280040KHDOTNBI,B-28-004,Buckland,2026-12-21,Spot-paint corroded steel,Preventive,D1-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-05
+WO-B-003072,B280040KHDOTNBI,B-28-004,Buckland,2026-12-21,Remove debris at piers / upstream face,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-B-28-004-0KH-06
+WO-B-003073,C010314DRDOTNBI,C-01-031,Cambridge,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-031-4DR-01
+WO-B-003074,C010314DRDOTNBI,C-01-031,Cambridge,2027-01-16,Repair guardrail / bridge railing after collision,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-031-4DR-03
+WO-B-003075,C010394DNDOTNBI,C-01-039,Cambridge,2027-04-01,Patch potholes on bridge deck,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-01
+WO-B-003076,C010394DNDOTNBI,C-01-039,Cambridge,2027-01-16,Remove debris at piers / upstream face,Repair,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-02
+WO-B-003077,C010394DNDOTNBI,C-01-039,Cambridge,2027-04-01,Seal deck cracks,Repair,D6-BRG1,12,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-03
+WO-B-003078,C010394DNDOTNBI,C-01-039,Cambridge,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-C-01-039-4DN-05
+WO-B-003079,N050090A1DOTNBI,N-05-009,New Ashford,2027-04-01,Patch potholes on bridge deck,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-N-05-009-0A1-01
+WO-B-003080,N050090A1DOTNBI,N-05-009,New Ashford,2027-04-01,Patch potholes on bridge deck,Preventive,D1-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-N-05-009-0A1-02
+WO-B-003081,S170363BKDOTNBI,S-17-036,Somerville,2027-01-16,Remove debris at piers / upstream face,Preventive,D6-BRG1,8,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-036-3BK-01
+WO-B-003082,S170363BKDOTNBI,S-17-036,Somerville,2027-01-16,Spot-paint corroded steel,Repair,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-036-3BK-04
+WO-B-003083,S170394E6DOTNBI,S-17-039,Somerville,2027-01-16,Spot-paint corroded steel,Preventive,D6-BRG1,24,Draft - awaiting approval,,,TRIAGE-ENGINE ACT-S-17-039-4E6-02

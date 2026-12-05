@@ -11,3 +11,13 @@ Person B adds three new files, parsed from the inspection-report PDFs themselves
 | `conflicts_full.csv` | Newest-report vs NBI differences, used by the engine for the Records-disagree group. Produced by `engine/triage_desk/analysis/analyze.py`. |
 
 Do not overwrite `reports.csv` / `defs.csv`. Rebuild the `*_full` files with `python3 engine/triage_desk/analysis/parse_reports.py` (needs the PDFs under `data/raw/.../docs/`).
+
+- `narrative_flags_full.csv`: report pages whose narrative text suggests a beam lost support (written by `engine/triage_desk/analysis/narrative_scan.py`; used for the "Engineer review: possible critical" flag).
+
+The engine also reads Inspector bot reports on every run (same trust as public MassDOT reports):
+
+- `inspector/*.json`: Inspector bot output (schema in `bots/prompts.md`). `engine/triage_desk/inspector.py` maps these to the `*_full` columns and tags them `parse_method=grok-inspector`.
+- Rows already in `reports_full.csv` / `defs_full.csv` with `parse_method=grok-inspector` (written by `bots/ingest_inspector.py`).
+- `reports.csv` / `defs.csv` only if they later include a `parse_method=grok-inspector` column (they do not today).
+
+When an Inspector row and our own parse describe the same report (same structure number and date), the Inspector row is kept. Evidence for those rows uses the source field `Inspector`.
