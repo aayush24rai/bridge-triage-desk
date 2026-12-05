@@ -65,6 +65,39 @@ the file is not part of this PR, and the page only creates it on the first decis
 (usage in the module docstring). Don't write a second CSV writer.
 
 
+
+## Panel order (one screen, no wizard)
+
+1. **Summary card:** bridge ID/town, group badge (with the CONTEXT rule number), one-line why, est cost, buying path, earliest start, `records disagree` chip, Copy link, Open in Excel sheet.
+2. **Contractor email draft** (only when contractor work is needed).
+3. **Contractor replies** (same condition).
+4. **Decision** and history.
+5. Collapsed `<details>` with counts: Reasons and rules, Evidence, NBI vs report ratings, Findings, Plan details. Bridges with no contractor work go straight from the summary to the decision and the collapsed details.
+
+**Decision buttons.** Prompt: "Do you agree with this recommendation?" Buttons: **Approve and prepare email** (or **Approve plan** when there is no email draft) = `Approve`; **Change something first** opens the editable fields = `Edit`; **Not right, dismiss** needs a short reason = `Reject`. The log values stay `Approve` / `Edit` / `Reject`, so the decision log and Excel are unchanged. After a click the panel shows a plain line, e.g. "Approved by Priya at 11:40 AM ET, email ready to send".
+
+**Map.** Selecting a bridge (list, pin, search or link) flies the map to zoom 15 (0.8 s), opens the pin popup and enlarges the pin. Clear selection (x or Esc) or changing the group filter zooms back out to fit the visible pins. This is part of the `map.js` interface (`select(sn)`, `select(null)`, `fitVisible()`), so keep it when swapping in `map/bridge-map.html`.
+
+## Links
+
+- Deep link: `#bridge=<structure_number>` (the page opens to it and keeps the hash in sync; `?select=<bdept>` still works).
+- **Open in Excel sheet:** `/files/review.xlsx` serves `engine/output/review.xlsx` when it exists (label includes the Bridge ID and the row when found); otherwise the link is disabled with the tooltip "review.xlsx not built yet (B2)".
+- Each reason shows the CONTEXT.md rule that fired (e.g. "Rule 3: verify"; cost and schedule notes point to section 5).
+
+## Contractor replies (placeholder list)
+
+If `engine/output/replies/<bdept>.json` exists the panel lists it, otherwise "No replies yet". Format: a list (or `{"replies": [...]}`) of
+
+```json
+{"firm": "MIG Corporation", "received": "2026-12-07", "amount": 31200, "note": "free text", "responsible": true}
+```
+
+`firm`, `received`, `amount` (number, dollars) and `note` are shown; `responsible: false` (optional) drops a quote from the highlight. The lowest remaining `amount` gets a "lowest quote" highlight. The engineer still confirms the firm is responsible and eligible before award.
+
+## Contractor profiles (partial: first round)
+
+Each shortlist firm has a **Profile** expander (`ui/data/contractor_profiles.json`, built by `ui/data/build_profiles.py`): website (checked with curl), MassDOT history from the 3 real bid tabs (contract, rank, amount, low bidder / recommended award, source URL), bridge experience quoted from the firm's own site with the URL, a link to MassDOT prequalification info, and a tag. **Established** = bid on 2+ of the 3 bid tabs; otherwise **Limited history in our data**. Anything no public source states is `not found`. Not done yet: repair-type experience (bearings, diaphragms, scour) and a fuller history beyond these 3 bid tabs.
+
 ## Contractor email draft
 
 Shown in the detail panel, between Plan and Decision history, for any bridge with `contract_needed`
@@ -133,6 +166,7 @@ ui/server/app.py          FastAPI: /api/bridges, /api/decision, /api/draft/email
 ui/server/bot_hook.py     mock bot + the webhook stub
 ui/server/email_draft.py  deterministic Clerk email / IFB template + Clerk-file hook
 ui/data/contractors.csv   shortlist (public names only; see SOURCES.md)
+ui/data/contractor_profiles.json  per-firm profile with a source URL per field
 ui/static/                index.html, app.js, style.css, map.js
 ui/sample/                bridges.sample.json (SAMPLE), make_sample.py
 ui/design/                wireframe.png, screenshots

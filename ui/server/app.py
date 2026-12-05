@@ -61,10 +61,60 @@ def api_bridges():
             "latest_decisions": dl.latest_decisions()}
 
 
+REVIEW_XLSX = dl.OUTPUT_DIR / "review.xlsx"
+REPLIES_DIR = dl.OUTPUT_DIR / "replies"
+PROFILES = UI / "data" / "contractor_profiles.json"
+
+
+@app.get("/files/review.xlsx")
+def file_review_xlsx():
+    if not REVIEW_XLSX.exists():
+        raise HTTPException(404, "review.xlsx not built yet (B2)")
+    return FileResponse(REVIEW_XLSX, filename="review.xlsx")
+
+
+@app.get("/api/review-row/{bdept}")
+def api_review_row(bdept: str):
+    """Row number of this Bridge ID in review.xlsx (1 = header), or null when absent / no openpyxl."""
+    out = {"exists": REVIEW_XLSX.exists(), "row": None}
+    if not out["exists"]:
+        return out
+    try:
+        from openpyxl import load_workbook
+        ws = load_workbook(REVIEW_XLSX, read_only=True, data_only=True).worksheets[0]
+        rows = ws.iter_rows(values_only=True)
+        head = [str(h).strip().lower() if h else "" for h in next(rows)]
+        i = head.index("bridge id")
+        for n, r in enumerate(rows, start=2):
+            if r[i] and str(r[i]).strip() == bdept:
+                out["row"] = n
+                break
+    except Exception:
+        pass
+    return out
+
+
+@app.get("/api/replies/{bdept}")
+def api_replies(bdept: str):
+    """Contractor replies from engine/output/replies/<bdept>.json: [{firm, received, amount, note}]
+    (a {"replies": [...]} wrapper is accepted). Optional "responsible": false drops a quote from the
+    lowest-quote highlight. Missing file = no replies yet."""
+    p = REPLIES_DIR / f"{bdept}.json"
+    if not p.exists():
+        return {"replies": [], "source": None}
+    data = json.loads(p.read_text(encoding="utf-8"))
+    data = data.get("replies", []) if isinstance(data, dict) else data
+    ok = [r for r in data if isinstance(r.get("amount"), (int, float)) and r.get("responsible", True) is not False]
+    low = min((r["amount"] for r in ok), default=None)
+    for r in data:
+        r["lowest"] = low is not None and r in ok and r["amount"] == low
+    return {"replies": data, "source": str(p.relative_to(REPO))}
+
+
 @app.get("/api/config")
 def api_config():
     c = config()
-    return {"mode": c["mode"], "webhook_configured": bool(c["webhook_url"]), "source": load_bridges()["source"],
+    return {"review_xlsx": REVIEW_XLSX.exists(), "mode": c["mode"], "webhook_configured": bool(c["webhook_url"]), "source": load_bridges()["source"],
             "decision_log": str(dl.log_path().relative_to(REPO)) if dl.log_path().is_relative_to(REPO) else str(dl.log_path())}
 
 
@@ -135,7 +185,11 @@ def api_ask(a: AskIn):
 @app.get("/api/contractors")
 def api_contractors():
     """Public shortlist (names and addresses only; emails only if the CSV has real ones)."""
-    return {"contractors": drafts.load_contractors(), "to_placeholder": drafts.TO_PLACEHOLDER,
+    prof = json.loads(PROFILES.read_text(encoding="utf-8")) if PROFILES.exists() else {}
+    cons = drafts.load_contractors()
+    for c in cons:
+        c["profile"] = prof.get(c["name"])
+    return {"contractors": cons, "to_placeholder": drafts.TO_PLACEHOLDER,
             "source": "ui/data/contractors.csv"}
 
 
