@@ -1,8 +1,13 @@
 :root{--bg:#f3f5f8;--card:#fff;--ink:#17212b;--mute:#6b7785;--line:#dde3ea;--brand:#0b3d6e;--act:#d92d20;--ok:#16a34a}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
+*{box-sizing:border-box}html,body{height:100%;height:100dvh;margin:0}
 body{font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
 header{background:var(--brand);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:12px;flex:0 0 auto;flex-wrap:wrap}
+header{position:relative}
 header h1{font-size:17px;margin:0;font-weight:650}header .sub{opacity:.75;font-size:12px}header .sp{flex:1}
+header .title-short{display:none}
+#mMenu{display:none}
+#header-menu{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#header-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{background:rgba(255,255,255,.15);border-radius:99px;padding:2px 10px;font-size:12px;color:#fff;border:0}
 .btn{cursor:pointer}.btn:hover{background:rgba(255,255,255,.3)}
 .refs{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;align-items:center}
@@ -34,8 +39,14 @@ body.col-resizing #map{pointer-events:none}
 .badge.good{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}.badge.rec{background:#ede9fe;color:#5b21b6}
 #drop{border-top:1px dashed #b9c4d0;padding:9px;text-align:center;color:var(--mute);font-size:12px;background:#fafbfd}
 #mapwrap{position:relative;flex:1;min-height:0}#map{position:absolute;inset:0}
-.legend{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.legend-box{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.legend-box>summary{display:none}
 .legend div{display:flex;gap:7px;align-items:center}
+#map-sheet{display:none}
+.bridge-popup .leaflet-popup-content{margin:8px 12px;min-width:200px}
+.bridge-popup .pop-id{white-space:nowrap;font-weight:700}
+.bridge-popup .pop-g{margin-top:2px;white-space:nowrap}
+body.sheet-open{overflow:hidden}
 h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:14px 0 5px}
 .bt{font-size:17px;font-weight:650}.bs{color:var(--mute);font-size:12.5px}
 .flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -154,12 +165,20 @@ button.sec:hover{background:#f3f5f8}
 
 @media (max-width: 800px){
   .col-resizer{display:none}
-  header{padding:6px 10px;gap:6px}
-  header h1{font-size:15px}
-  header .sub{display:none}
-  header .refs{display:none}
-  .pill{padding:6px 10px;min-height:44px}
-  #who{min-height:44px}
+  header{padding:6px 10px;padding-top:max(6px, env(safe-area-inset-top, 0px));gap:8px;flex-wrap:nowrap;align-items:center}
+  header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  header .title-full{display:none}
+  header .title-short{display:inline}
+  header .sub,header .sp{display:none}
+  #mMenu{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+  #header-menu{display:none;position:absolute;top:100%;right:8px;left:auto;z-index:950;flex-direction:column;align-items:stretch;gap:10px;min-width:220px;max-width:calc(100vw - 16px);padding:12px;background:var(--brand);border:1px solid rgba(255,255,255,.2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  header.menu-open #header-menu{display:flex}
+  header.menu-open #mMenu{background:rgba(255,255,255,.28)}
+  #header-menu .refs{display:flex;flex-direction:column;gap:0}
+  #header-menu .refs a{display:flex;align-items:center;min-height:44px;padding:0 8px;color:#fff;text-decoration:none;border-radius:8px}
+  #header-menu .refs a:hover{background:rgba(255,255,255,.15)}
+  #header-tools{flex-direction:column;align-items:stretch;gap:8px}
+  .pill,#who{padding:8px 12px;min-height:44px;font-size:13px;width:100%;text-align:left}
   #sample-banner{padding:5px 10px;font-size:12px}
   #sample-banner .banner-long{display:none}
   #sample-banner .banner-short{display:inline}
@@ -173,22 +192,53 @@ button.sec:hover{background:#f3f5f8}
   #mobile-tabs button[aria-current="page"]{background:#e7f0fb;color:var(--brand)}
   #mBack{display:inline-flex;align-items:center;margin-right:8px;padding:6px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:650;cursor:pointer;color:var(--brand)}
   #right h2{align-items:center}
+  #mid>h2{display:none}
   .row{min-height:44px;padding:10px 12px}
-  .chip{min-height:44px;padding:8px 12px}
-  #search{min-height:44px}
+  .chip{min-height:44px;padding:8px 12px;font-size:12px}
+  #search{min-height:44px;font-size:16px}
+  input,select,textarea,#cform input,#email-draft input:not([type=checkbox]),#email-draft textarea,#email-draft select,#editbox input,#editbox select,#editbox textarea,.rfp-add input,.rfp-add select{font-size:16px !important}
   .btns{flex-direction:column}
   .btns button{flex:1 1 auto;width:100%;min-height:44px;min-width:0}
   .ebtns button,.btnlink,#editbox .cancel{min-height:44px}
+  .firmrow{min-height:44px;align-items:center}
+  details.sec>summary{min-height:44px;display:flex;align-items:center}
+  .badge,.cite,.tag,.firm-bids,h3,label.f2,.rfp-add label,.rfp-sample,.rfp-meta{font-size:12px}
   #mapwrap{min-height:0;flex:1}
   #mid{border-bottom:0}
   #detail{padding:12px 14px 16px}
-  #bubble{right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:48px;height:48px}
-  #chat{right:10px;bottom:calc(120px + env(safe-area-inset-bottom,0px));max-height:55vh}
+  .legend-box{top:10px;bottom:auto;left:auto;right:10px;padding:0;max-width:min(240px, calc(100vw - 20px))}
+  .legend-box>summary{display:flex;align-items:center;min-height:44px;padding:0 12px;cursor:pointer;font-weight:650;list-style:none}
+  .legend-box>summary::-webkit-details-marker{display:none}
+  .legend-box>summary::marker{content:''}
+  .legend-box>summary::after{content:'▸';margin-left:8px;color:var(--mute)}
+  .legend-box[open]>summary::after{content:'▾'}
+  .legend-box[open] .legend{padding:0 12px 10px}
+  .leaflet-control-zoom a{width:44px !important;height:44px !important;line-height:44px !important;font-size:18px !important}
+  #map-sheet{display:block;position:absolute;left:0;right:0;bottom:0;z-index:700;padding:0;pointer-events:none}
+  #map-sheet[hidden]{display:none !important}
+  .map-sheet-card{pointer-events:auto;background:#fff;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:12px 14px calc(12px + env(safe-area-inset-bottom, 0px));min-width:0}
+  .ms-id{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms-badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .ms-status{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 10px}
+  .ms-actions{display:flex;flex-direction:column;gap:8px}
+  .ms-actions button{min-height:44px;border-radius:8px;border:1px solid #c5cdd6;background:#fff;font:inherit;font-weight:650;cursor:pointer}
+  .ms-actions .ms-review{background:var(--brand);color:#fff;border-color:var(--brand)}
+  #mapwrap.sheet-open .leaflet-bottom{bottom:var(--sheet-h, 170px)}
+  #bubble{right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:44px;height:44px;font-size:9px}
+  #chat{right:10px;bottom:calc(116px + env(safe-area-inset-bottom,0px));max-height:55dvh;width:min(360px, calc(100vw - 20px))}
   body.mobile-tab-right #bubble,
-  body.mobile-tab-right #chat{display:none !important}
+  body.mobile-tab-right #chat,
+  body.mobile-tab-mid #bubble,
+  body.mobile-tab-mid #chat{display:none !important}
   #sheet-modal{padding:0}
   .sheet-dialog{width:100%;height:100%;max-height:none;border-radius:0}
   .sheet-table th,.sheet-table td{white-space:nowrap;max-width:none}
+  .sheet-toggle,.sheet-actions .btnlink,#sheet-close{min-height:44px}
+}
+@media (max-width: 800px) and (max-height: 500px){
+  .ms-actions{flex-direction:row}
+  .ms-actions button{flex:1}
+  .map-sheet-card{padding:8px 12px}
 }
 
 /* RFP replies panel */

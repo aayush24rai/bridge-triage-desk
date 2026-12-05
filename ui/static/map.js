@@ -59,8 +59,8 @@ window.BridgeMap = (() => {
   function popupHtml(b) {
     const g = GROUP_META[b.group] || {};
     const safety = b._safety || (window.isSafetyAlert && window.isSafetyAlert(b));
-    const alert = safety ? '<div style="color:#d92d20;font-weight:600;margin-top:2px">Safety alert</div>' : '';
-    return `<b>${b.bdept}</b> · ${b.town}<br><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}${alert}`;
+    const alert = safety ? '<div class="pop-g" style="color:#d92d20">Safety alert</div>' : '';
+    return `<div class="pop-id">${b.bdept} · ${b.town}</div><div class="pop-g"><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}</div>${alert}`;
   }
   function isSafety(b) {
     return !!(b._safety || (window.isSafetyAlert && window.isSafetyAlert(b)));
@@ -108,7 +108,7 @@ window.BridgeMap = (() => {
         L.marker([b.lat, b.lon], { icon, interactive: false, keyboard: false, zIndexOffset: -200 }).addTo(layer);
       }
       const m = L.circleMarker([b.lat, b.lon], style(b)).addTo(layer);
-      m.bindPopup(popupHtml(b), { autoPan: false, closeButton: false, offset: [0, -8] });
+      m.bindPopup(popupHtml(b), { autoPan: false, closeButton: false, offset: [0, -8], minWidth: 200, maxWidth: 280, className: 'bridge-popup' });
       if (b.structure_number !== selected) m.bindTooltip(`${b.bdept} · ${b.town}`);
       m.on('click', () => onSelect && onSelect(b.structure_number));
       markers[b.structure_number] = m;

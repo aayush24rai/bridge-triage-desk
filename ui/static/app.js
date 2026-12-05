@@ -144,6 +144,11 @@ function setMobileTab(tab) {
   });
   const back = $('mBack');
   if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  syncLegendMode();
+  if (isMobile() && mobileTab === 'mid' && sel && byKey[sel]) showMapSheet(byKey[sel]);
+  else hideMapSheet();
+  document.querySelector('header') && document.querySelector('header').classList.remove('menu-open');
+  const menuBtn = $('mMenu'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
   if (mobileTab === 'mid' && window.BridgeMap) {
     requestAnimationFrame(() => BridgeMap.invalidate());
     setTimeout(() => BridgeMap.invalidate(), 80);
@@ -163,7 +168,62 @@ function bindMobile() {
     back.dataset.bound = '1';
     back.onclick = () => setMobileTab(mobilePrev || 'left');
   }
+  const menuBtn = $('mMenu');
+  if (menuBtn && !menuBtn.dataset.bound) {
+    menuBtn.dataset.bound = '1';
+    menuBtn.onclick = ev => {
+      ev.stopPropagation();
+      const hdr = menuBtn.closest('header');
+      const open = !hdr.classList.contains('menu-open');
+      hdr.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    document.addEventListener('click', ev => {
+      const hdr = document.querySelector('header');
+      if (!hdr || !hdr.classList.contains('menu-open')) return;
+      if (hdr.contains(ev.target)) return;
+      hdr.classList.remove('menu-open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
   if (isMobile()) setMobileTab(mobileTab);
+  else syncLegendMode();
+}
+function syncLegendMode() {
+  const el = $('legend-wrap');
+  if (!el) return;
+  el.open = !isMobile();
+}
+function showMapSheet(b) {
+  const box = $('map-sheet'); if (!box || !b) return;
+  const gm = GROUP_META[b.group] || {};
+  const safety = isSafetyAlert(b) ? '<span class="badge rate">Safety alert</span>' : '';
+  box.hidden = false;
+  box.innerHTML = `<div class="map-sheet-card">
+    <div class="ms-id">${esc(b.bdept)} · ${esc(b.town)}</div>
+    <div class="ms-badges">${statusBadges(b)}${safety}<span class="badge" style="background:${gm.color};color:#fff">${esc(gm.label || b.group)}</span></div>
+    <div class="ms-status" title="${esc((b.reasons || []).join(' · '))}">${esc(listSubtitle(b))}</div>
+    <div class="ms-actions">
+      <button type="button" class="ms-review" id="msReview">Review this bridge →</button>
+      <button type="button" id="msBackList">Back to list</button>
+    </div>
+  </div>`;
+  const review = $('msReview'); if (review) review.onclick = () => { mobilePrev = 'mid'; hideMapSheet(); setMobileTab('right'); };
+  const back = $('msBackList'); if (back) back.onclick = () => { hideMapSheet(); setMobileTab('left'); };
+  box.hidden = false;
+  requestAnimationFrame(() => {
+    const card = box.querySelector('.map-sheet-card');
+    const h = card ? Math.ceil(card.getBoundingClientRect().height) : 170;
+    $('mapwrap') && $('mapwrap').style.setProperty('--sheet-h', h + 'px');
+    $('mapwrap') && $('mapwrap').classList.add('sheet-open');
+    if (window.BridgeMap) BridgeMap.invalidate();
+  });
+}
+function hideMapSheet() {
+  const box = $('map-sheet');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  const wrap = $('mapwrap');
+  if (wrap) { wrap.classList.remove('sheet-open'); wrap.style.removeProperty('--sheet-h'); }
 }
 function select(sn, fromMap) {
   const b = byKey[sn];
@@ -171,8 +231,15 @@ function select(sn, fromMap) {
   sel = sn || null;
   renderList(); renderDetail(); updateCtx();
   if (isMobile() && sel) {
-    if (mobileTab !== 'right') mobilePrev = fromMap ? 'mid' : mobileTab;
-    setMobileTab('right');
+    if (mobileTab === 'right' && !fromMap) {
+      // already on Review (e.g. switching bridges from a deep link while reading)
+      setMobileTab('right');
+    } else {
+      mobilePrev = fromMap ? (mobileTab === 'mid' ? 'left' : mobileTab) : 'left';
+      setMobileTab('mid');
+    }
+  } else {
+    hideMapSheet();
   }
   BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup; after the tab switch on mobile
   if (sel) { if (location.hash !== '#bridge=' + sel) history.replaceState(null, '', '#bridge=' + encodeURIComponent(sel)); }
@@ -309,7 +376,9 @@ async function fillXlsx(b) {
 let _sheetData = null, _sheetName = null, _sheetHL = null, _sheetBdept = null, _sheetAll = false;
 function closeSheetModal() {
   const m = $('sheet-modal'); if (!m || m.hidden) return false;
-  m.hidden = true; return true;
+  m.hidden = true;
+  document.body.classList.remove('sheet-open');
+  return true;
 }
 function sheetRowsForBridge(sh, highlightRow, bdept) {
   const headers = sh.headers || [];
@@ -364,6 +433,7 @@ function renderSheet(name, highlightRow) {
 async function openSheetModal(bdept, row) {
   const m = $('sheet-modal'); if (!m) { location.href = '/files/review.xlsx'; return; }
   m.hidden = false;
+  document.body.classList.add('sheet-open');
   $('sheet-table-wrap').innerHTML = '<div class="muted empty">Loading…</div>';
   $('sheet-title').textContent = 'review.xlsx';
   $('sheet-meta').textContent = bdept ? ('Finding Bridge ID ' + bdept + (row ? ', row ' + row : '')) : '';
@@ -818,6 +888,8 @@ MOBILE_MQ.addEventListener('change', () => {
     const back = $('mBack'); if (back) back.hidden = true;
     const saved = Number(localStorage.getItem(RIGHT_KEY));
     applyRightWidth(saved || RIGHT_DEFAULT, false);
+    syncLegendMode();
+    hideMapSheet();
   } else {
     document.documentElement.style.removeProperty('--right-w');
     setMobileTab(mobileTab || 'left');
