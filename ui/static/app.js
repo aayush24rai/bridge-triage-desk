@@ -1045,13 +1045,26 @@ function context() {
 }
 function updateCtx() { const b = byKey[sel]; $('ctxline').textContent = `Context: ${b ? b.bdept + ' selected' : 'no bridge selected'} · ${filtered().length} in list · ${source} data`; }
 $('bubble').onclick = () => { $('chat').classList.toggle('open'); updateCtx(); $('cq').focus(); };
-const addMsg = (t, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; };
-$('cform').onsubmit = async ev => {
-  ev.preventDefault(); const t = $('cq').value.trim(); if (!t) return; $('cq').value = ''; addMsg(t, 'u');
+const addMsg = (t, c) => {
+  const hints = $('chat-hints'); if (hints) hints.hidden = true;
+  const d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d;
+};
+const sendChat = async (t) => {
+  addMsg(t, 'u');
   const th = addMsg('Grok Bot is thinking (up to 2 minutes)…', 'b');
+  th.classList.add('thinking');
+  const dots = document.createElement('span'); dots.className = 'chat-dots'; dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = '<i></i><i></i><i></i>'; th.insertBefore(dots, th.firstChild);
   try { th.textContent = (await j('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: t, context: context() }) })).answer; }
   catch (e) { th.textContent = 'Bot unavailable: ' + e.message; }
 };
+$('cform').onsubmit = async ev => {
+  ev.preventDefault(); const t = $('cq').value.trim(); if (!t) return; $('cq').value = '';
+  await sendChat(t);
+};
+document.querySelectorAll('#chat-hints .chat-chip').forEach(btn => {
+  btn.onclick = () => { $('cq').value = btn.getAttribute('data-q') || btn.textContent; $('cform').requestSubmit(); };
+});
 
 
 /* ----- Contractor email draft (deterministic Clerk template; hook in ui/server/email_draft.py) ----- */

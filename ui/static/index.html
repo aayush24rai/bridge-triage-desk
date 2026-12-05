@@ -32,30 +32,24 @@
 <div id="howto">
   <div class="howto-steps">
     <div class="howto-step">
-      <span class="howto-icon" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 5h13M3.5 10h13M3.5 15h8"/><circle cx="15.5" cy="15" r="2.2"/></svg>
-      </span>
+      <span class="howto-icon" aria-hidden="true">1</span>
       <div>
-        <b>Triage</b>
-        <span>Every bridge is sorted into Act now, Needs a contractor, Records disagree, Plan or No action.</span>
+        <b>Start at the top of the list</b>
+        <span>Bridges on the left are ranked by urgency. Act now (red) means a safety hazard, so begin there. The other groups are Needs a contractor, Records disagree, Plan, No action, and No report on file.</span>
       </div>
     </div>
     <div class="howto-step">
-      <span class="howto-icon" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/><path d="M9 6.8v4.4M6.8 9h4.4"/></svg>
-      </span>
+      <span class="howto-icon" aria-hidden="true">2</span>
       <div>
-        <b>Review</b>
-        <span>Click a bridge to see why, with every fact linked to its source.</span>
+        <b>Click a bridge to see why</b>
+        <span>The Review &amp; decision panel on the right shows why it ranked here, plus inspection ratings and evidence. Click a source link to open the inspection PDF. The Bridge map in the middle jumps to its pin.</span>
       </div>
     </div>
     <div class="howto-step">
-      <span class="howto-icon" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m6.5 10.2 2.4 2.4 4.6-5"/></svg>
-      </span>
+      <span class="howto-icon" aria-hidden="true">3</span>
       <div>
-        <b>Decide</b>
-        <span>Approve, edit or reject the drafted action. Every decision is logged.</span>
+        <b>Approve the next step</b>
+        <span>On the right is a drafted action, such as a contractor email. Use Change something first if you need to edit it, then Approve plan or Approve and prepare email. Or choose Not right, dismiss. Every decision is saved to the Decision log.</span>
       </div>
     </div>
   </div>
@@ -115,9 +109,31 @@
     <div class="sheet-table-wrap" id="sheet-table-wrap"><div class="muted empty">Loading…</div></div>
   </div>
 </div>
-<button id="bubble">Grok<br>Bot</button>
-<div id="chat"><div class="ch">Grok Bot <span class="muted" id="ctxline"></span></div><div id="msgs"></div>
-  <form id="cform"><input id="cq" placeholder="Ask about this screen…" autocomplete="off"><button>Send</button></form></div>
+<button id="bubble" type="button" aria-label="Grok Bot" title="Grok Bot">Grok<br>Bot</button>
+<div id="chat">
+  <div class="ch">
+    <div class="ch-row">
+      <span class="ch-avatar" aria-hidden="true">G</span>
+      <span class="ch-title">Grok Bot</span>
+      <span class="ch-live" title="live" aria-hidden="true"></span>
+    </div>
+    <span class="muted" id="ctxline"></span>
+  </div>
+  <div id="msgs">
+    <div class="chat-hints" id="chat-hints">
+      <div class="chat-hint-label">Try asking</div>
+      <div class="chat-chips">
+        <button type="button" class="chat-chip" data-q="What should I do first today?">What should I do first today?</button>
+        <button type="button" class="chat-chip" data-q="Why is this bridge ranked here?">Why is this bridge ranked here?</button>
+        <button type="button" class="chat-chip" data-q="Summarize the selected bridge">Summarize the selected bridge</button>
+      </div>
+    </div>
+  </div>
+  <form id="cform">
+    <input id="cq" placeholder="Ask about this screen…" autocomplete="off">
+    <button type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l.1 7.2L15 12 3.5 13.4z"/></svg></button>
+  </form>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/static/map.js"></script>
 <script src="/static/app.js"></script>
