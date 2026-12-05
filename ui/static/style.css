@@ -341,7 +341,7 @@ button.sec:hover{background:#f3f5f8}
 
 .info-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;min-width:15px;min-height:15px;margin:0 0 0 3px;padding:0;border:0;border-radius:50%;background:transparent;font:inherit;font-weight:700;font-size:11px;line-height:1;color:var(--mute);cursor:pointer;vertical-align:-1px}
 .info-q{pointer-events:none}
-.info-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:40;width:min(280px, calc(100vw - 48px));padding:8px 10px;background:#17212b;color:#fff;font-size:12.5px;font-weight:400;border-radius:8px;text-align:left;line-height:1.35;white-space:normal;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.info-pop{display:none;position:fixed;left:8px;top:8px;z-index:40;width:min(280px, calc(100vw - 48px));padding:8px 10px;background:#17212b;color:#fff;font-size:12.5px;font-weight:400;border-radius:8px;text-align:left;line-height:1.35;white-space:normal;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .info-tip:hover .info-pop,.info-tip.open .info-pop,.info-tip:focus .info-pop{display:block}
 .tip-tail{white-space:nowrap}
 .kv>span:nth-child(odd){min-width:0}

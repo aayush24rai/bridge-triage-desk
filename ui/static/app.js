@@ -470,6 +470,29 @@ function bindInfoTips(root) {
     };
   });
 }
+// Tooltips use position:fixed and are placed next to their (?) inside the viewport,
+// so a panel edge or overflow never clips them.
+function placeInfoPop(btn) {
+  const pop = btn && btn.querySelector('.info-pop');
+  if (!pop) return;
+  const r = btn.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight, m = 8;
+  pop.style.visibility = 'hidden'; pop.style.display = 'block';
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.display = ''; pop.style.visibility = '';
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(m, Math.min(left, vw - pw - m));
+  let top = r.top - ph - 6;
+  if (top < m) top = Math.min(r.bottom + 6, vh - ph - m);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(Math.max(m, top)) + 'px';
+}
+['mouseover', 'focusin', 'click'].forEach(t => document.addEventListener(t, ev => {
+  const btn = ev.target.closest && ev.target.closest('.info-tip');
+  if (btn) placeInfoPop(btn);
+}, true));
+window.addEventListener('scroll', () => document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open')), true);
+
 function costTip(b) {
   const rs = (b.reasons || []).filter(r => /price|cost|pay item|placeholder rate/i.test(r));
   if (b.est_cost == null) {
