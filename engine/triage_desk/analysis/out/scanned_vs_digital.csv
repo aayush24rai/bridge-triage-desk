@@ -1,0 +1,11 @@
+scanned_report,digital_twin,twin_folder,ocr_ratings,twin_ratings,ocr_defs,twin_defs,ocr_status
+A-13-014_0FN_Ashfield_routine_2023-07-25_SCANNED,A-13-014_0FN_Ashfield_routine_2023-07-25,SIMULATED_inspection_reports,//,6/5/7,2,6,partial: OCR ratings not found
+B-16-061_4RM_Boston_routine_2024-03-20_SCANNED,B-16-061_4RM_Boston_routine_2024-03-20,SIMULATED_inspection_reports,//,6/5/6,0,5,partial: OCR ratings not found
+B-16-095_4VC_Boston_routine_2022-03-24_SCANNED,B-16-095_4VC_Boston_routine_2022-03-24,SIMULATED_inspection_reports,//,6/6/7,0,3,partial: OCR ratings not found
+B-16-129_4VM_Boston_routine_2020-04-18_SCANNED,B-16-129_4VM_Boston_routine_2020-04-18,SIMULATED_inspection_reports,//,6/3/6,2,5,partial: OCR ratings not found
+B-16-385_4VW_Boston_routine_2022-09-20_SCANNED,B-16-385_4VW_Boston_routine_2022-09-20,SIMULATED_inspection_reports,//,6/6/7,0,3,partial: OCR ratings not found
+B-16-586_58K_Boston_routine_2023-03-13_SCANNED,B-16-586_58K_Boston_routine_2023-03-13,SIMULATED_inspection_reports,//,7/7/7,1,4,partial: OCR ratings not found
+B-16-649_91G_Boston_routine_2024-12-14_SCANNED,B-16-649_91G_Boston_routine_2024-12-14,SIMULATED_inspection_reports,//,6/6/7,0,3,partial: OCR ratings not found
+P-10-060_079_Pittsfield_routine_2025-01-18_SCANNED,P-10-060_079_Pittsfield_routine_2025-01-18,SIMULATED_inspection_reports,//,8/8/6,0,1,partial: OCR ratings not found
+S-17-009_3G6_Somerville_routine_2022-11-12_SCANNED,S-17-009_3G6_Somerville_routine_2022-11-12,SIMULATED_inspection_reports,//,7/7/5,0,4,partial: OCR ratings not found
+W-22-007_AUH_West_Stockbridge_routine_2024-06-15_SCANNED,W-22-007_AUH_West_Stockbridge_routine_2024-06-15,SIMULATED_inspection_reports,//,7/8/7,0,2,partial: OCR ratings not found

@@ -1,0 +1,16 @@
+component,both_present,missing_both,missing_in_dataset,missing_in_report,no_report_and_missing_in_dataset,no_report_dataset_only
+channel_rating_061,61,0,0,6,0,133
+culvert_rating_062,60,0,0,7,0,133
+deck_rating_058,67,0,0,0,0,133
+deficiency_urgency,0,1,66,0,133,0
+element_condition,0,39,0,28,57,76
+fracture_critical_092A,6,0,0,61,0,133
+inspection_date_090,67,0,0,0,0,133
+inspection_freq_091,60,0,0,7,0,133
+load_rating_064_066,4,2,0,61,3,130
+scour_113,60,0,0,7,0,133
+status_posting_041,66,0,0,1,0,133
+sub_rating_060,67,0,0,0,0,133
+super_rating_059,67,0,0,0,0,133
+temp_structure_103,0,0,0,67,0,133
+work_order_history,0,0,0,0,1,199

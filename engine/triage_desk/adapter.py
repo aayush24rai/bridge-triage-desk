@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Thin adapter: map this engine's outputs onto CONTEXT.md's file names and group keys.
+
+Writes (does not touch existing clerk_drafts/):
+  engine/output/bridges.json
+  engine/output/review.xlsx
+  engine/output/work_orders_draft.csv   (STATUS = "Draft - awaiting approval")
+
+Group map (our label -> CONTEXT key):
+  Act now -> act
+  Needs a contractor -> contract
+  Records disagree, please check -> verify
+  Plan -> plan
+  No action -> none
+  no report on file and No action -> noreport
+
+Jack's B5 answers (newer than CONTEXT.md section 7) are the ones this engine follows.
+CONTEXT still expects A-13-024=verify, N-14-007=act, B-16-586=act. See README.md.
+"""
+from __future__ import annotations
+import csv, json, re
+from datetime import datetime
+from pathlib import Path
+import pandas as pd
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.utils import get_column_letter
+from paths import context_out_dir
+from triage import nbi_deg, S
+
+GROUP_MAP = {
+    "Act now": "act",
+    "Needs a contractor": "contract",
+    "Records disagree, please check": "verify",
+    "Plan": "plan",
+    "No action": "none",
+}
+COLORS = {"act": "F8696B", "contract": "F4B183", "verify": "FFC000", "plan": "9DC3E6", "none": "C6E0B4", "noreport": "D9D9D9"}
+
+def _ev(text):
+    m = re.search(r"([^/\s]+\.pdf)\s+p\.(\d+)", text or "", re.I)
+    if m:
+        return {"source": m.group(1), "page": int(m.group(2)), "text": text}
+    return {"source": "DERIVED_bridges.csv" if "DERIVED" in (text or "") else (text or ""), "page": None, "text": text or ""}
+
+def _num(v):
+    v = S(v)
+    if v.isdigit():
+        return int(v)
+    return v or None
+
+def context_group(row):
+    g = GROUP_MAP.get(row.group, "none")
+    if S(row.source).startswith("DB fallback") and g == "none":
+        return "noreport"
+    return g
+
+def write_context_outputs(bg, ac, wo):
+    out = context_out_dir()
+    out.mkdir(parents=True, exist_ok=True)
+    bridges = []
+    for _, b in bg.sort_values("structure_number_008").iterrows():
+        sn = b.structure_number_008
+        fa = ac[(ac.structure_number_008 == sn) & (ac.level == "finding")]
+        costs = pd.to_numeric(fa.est_cost, errors="coerce").dropna()
+        est = float(costs.sum()) if len(costs) else None
+        buy, start, crew = "unknown", None, None
+        contr = fa[fa.needs_contractor == "Y"]
+        if len(contr):
+            row = contr.sort_values("action_id").iloc[0]
+            buy = S(row.procurement_path) or "unknown"
+            start = S(row.earliest_start) or None
+            crew = S(row.assigned_crew) or None
+        elif len(fa):
+            row = fa.sort_values("earliest_start").iloc[0] if fa.earliest_start.fillna("").ne("").any() else fa.iloc[0]
+            buy = S(row.procurement_path) or "unknown"
+            start = S(row.earliest_start) or None
+            crew = S(row.assigned_crew) or None
+        ev = [_ev(b.evidence)]
+        findings = []
+        for _, a in fa.sort_values("action_id").iterrows():
+            part, _, desc = (a.finding or "").partition(": ")
+            findings.append({"part": part.strip(), "desc": desc.strip(), "sev": S(a.severity), "urg": S(a.urgency), "contract": a.needs_contractor == "Y"})
+        used = S(b.ratings_used).split("/")
+        db = S(b.db_ratings).split("/")
+        def pack(vals):
+            keys = ("deck", "super", "sub", "channel", "culvert")
+            return {k: _num(vals[i]) if i < len(vals) else None for i, k in enumerate(keys)}
+        g = context_group(b)
+        reasons = [S(b.reason)]
+        if S(b.other_flags):
+            reasons += [x.strip() for x in S(b.other_flags).split(" | ") if x.strip()]
+        if S(b.get("labels") if hasattr(b, "get") else ""):
+            reasons += [x.strip() for x in S(b.labels).split(" | ") if x.strip()]
+        elif "labels" in b.index and S(b.labels):
+            reasons += [x.strip() for x in S(b.labels).split(" | ") if x.strip()]
+        bridges.append({
+            "structure_number": sn,
+            "bdept": b.bridge.split("/")[0],
+            "bin": sn[6:9],
+            "town": S(b.town),
+            "lat": nbi_deg(S(b.lat)),
+            "lon": -nbi_deg(S(b.lon)),
+            "group": g,
+            "group_label": S(b.group),
+            "reasons": reasons,
+            "evidence": ev,
+            "nbi_ratings": {**pack(db), "date": None},
+            "report_ratings": ({**pack(used), "date": S(b.report_date) or None, "source": S(b.newest_report) or None} if not S(b.source).startswith("DB fallback") else None),
+            "records_disagree": S(b.group) == "Records disagree, please check" or "Records disagree" in S(b.other_flags),
+            "contract_needed": int(b.n_urgent_contractor or 0) > 0 or S(b.group) == "Needs a contractor",
+            "findings": findings,
+            "est_cost": est,
+            "buying_path": buy,
+            "earliest_start": start,
+            "crew": crew,
+            "who_acts": S(b.who_acts) if "who_acts" in b.index else "",
+            "has_report": not S(b.source).startswith("DB fallback"),
+        })
+    (out / "bridges.json").write_text(json.dumps(bridges, indent=2, default=str) + "\n")
+
+    # review.xlsx — one row per bridge that isn't none/noreport
+    wb = Workbook()
+    wb.properties.created = datetime(2026, 12, 5)
+    wb.properties.modified = datetime(2026, 12, 5)
+    wb.properties.creator = "triage-engine-adapter"
+    ws = wb.active
+    ws.title = "Review"
+    cols = ["Bridge ID", "Town", "Group", "Why", "Evidence", "Suggested action", "Estimated cost", "Buying path", "Earliest start", "Decision", "Engineer's note"]
+    ws.append(cols)
+    for c in ws[1]:
+        c.font = Font(bold=True); c.alignment = Alignment(wrap_text=True)
+    shown = [x for x in bridges if x["group"] not in ("none", "noreport")]
+    order = {"act": 0, "verify": 1, "contract": 2, "plan": 3}
+    shown.sort(key=lambda x: (order.get(x["group"], 9), x["bdept"]))
+    for x in shown:
+        ws.append([
+            x["bdept"], x["town"], x["group"],
+            x["reasons"][0] if x["reasons"] else "",
+            x["evidence"][0]["text"] if x["evidence"] else "",
+            x.get("who_acts") or ("contractor request" if x["contract_needed"] else "crew work order"),
+            x["est_cost"], x["buying_path"], x["earliest_start"], "", ""
+        ])
+        ws.cell(ws.max_row, 3).fill = PatternFill("solid", fgColor=COLORS.get(x["group"], "FFFFFF"))
+    dv = DataValidation(type="list", formula1='"Approve,Edit,Reject"', allow_blank=True)
+    ws.add_data_validation(dv)
+    if ws.max_row >= 2:
+        dv.add(f"J2:J{ws.max_row}")
+    for i, w in enumerate([14, 16, 12, 60, 40, 28, 14, 36, 14, 14, 30], 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws.freeze_panes = "C2"
+    wb.save(out / "review.xlsx")
+
+    # work_orders_draft.csv — same columns as SIMULATED_work_orders.csv
+    # Prefer the engine's proposed_work_orders (MassDOT-owned crew jobs not already in hand).
+    # STATUS is "Draft - awaiting approval" as specified in CONTEXT.md section 8.
+    from paths import out_dir
+    src = out_dir() / "proposed_work_orders.csv"
+    cols = list(wo.columns)
+    rows = []
+    if src.exists():
+        prop = pd.read_csv(src, dtype=str).fillna("")
+        for _, r in prop.iterrows():
+            rec = {c: S(r[c]) if c in r.index else "" for c in cols}
+            rec["STATUS"] = "Draft - awaiting approval"
+            rows.append(rec)
+    pd.DataFrame(rows, columns=cols).to_csv(out / "work_orders_draft.csv", index=False, quoting=csv.QUOTE_MINIMAL)
+    print(f"adapter: {len(bridges)} bridges -> {out / 'bridges.json'}; review.xlsx {len(shown)} rows; {len(rows)} draft work orders")

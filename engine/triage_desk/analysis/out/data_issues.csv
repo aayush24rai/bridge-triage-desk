@@ -1,0 +1,5 @@
+issue,key,detail
+crew_not_in_calendar,D1-BRG3,"127 work orders reference crew D1-BRG3, absent from SIMULATED_crews_calendar.csv"
+bridge_without_work_orders,N05013066MUNNBI,bridge has zero work orders
+contractor_rows_in_maintenance_wo,,726 work orders assigned to *-CONTRACTOR although WO file is described as maintenance only
+element_data_coverage,,element condition for 104 of 200 bridges

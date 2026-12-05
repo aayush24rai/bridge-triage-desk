@@ -1,0 +1,43 @@
+{
+  "as_of": "2026-12-05",
+  "bridges": 200,
+  "report_pdfs_total": 109,
+  "report_pdfs_digital_parsed_ok": 98,
+  "report_pdfs_ocr": 10,
+  "report_pdfs_not_in_200_set": 2,
+  "bridges_with_digital_report": 67,
+  "bridges_with_only_scanned_report": 0,
+  "bridges_with_no_report": 133,
+  "deficiencies_parsed": 433,
+  "immediate": 8,
+  "asap": 96,
+  "A_component_cells": 3000,
+  "A_by_class": {
+    "no_report_dataset_only": 1868,
+    "both_present": 585,
+    "missing_in_report": 245,
+    "no_report_and_missing_in_dataset": 194,
+    "missing_in_dataset": 66,
+    "missing_both": 42
+  },
+  "A_bridges_with_any_report_gap": 67,
+  "B_conflicts_total": 82,
+  "B_bridges_with_conflict": 43,
+  "B_by_type": {
+    "report_internal_severity_understated": 36,
+    "urgent_deficiency_no_work_order": 18,
+    "rating_differs": 12,
+    "inspection_date_differs": 8,
+    "overall_condition_differs": 4,
+    "prior_to_current_drop_2plus": 2,
+    "posting_required_not_in_dataset": 1,
+    "report_internal_severity_urgency_mismatch": 1
+  },
+  "B_safety_relevant": 67,
+  "B_downgrade_to_poor_not_in_dataset": 4,
+  "B_newer_source": {
+    "same_month": 50,
+    "report": 32
+  },
+  "overdue_inspections": 182
+}

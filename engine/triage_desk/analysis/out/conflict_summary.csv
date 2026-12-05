@@ -1,0 +1,15 @@
+conflict_type,newer_source,safety_relevant,n,bridges
+inspection_date_differs,report,N,8,8
+overall_condition_differs,report,Y,3,3
+overall_condition_differs,same_month,Y,1,1
+posting_required_not_in_dataset,same_month,Y,1,1
+prior_to_current_drop_2plus,report,Y,1,1
+prior_to_current_drop_2plus,same_month,Y,1,1
+rating_differs,report,N,6,3
+rating_differs,report,Y,5,4
+rating_differs,same_month,Y,1,1
+report_internal_severity_understated,report,Y,2,1
+report_internal_severity_understated,same_month,Y,34,28
+report_internal_severity_urgency_mismatch,same_month,N,1,1
+urgent_deficiency_no_work_order,report,Y,7,4
+urgent_deficiency_no_work_order,same_month,Y,11,7
