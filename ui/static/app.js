@@ -1065,10 +1065,10 @@ function renderEmailForm(d) {
     return `<div class="firmrow"><label class="firm" title="${esc(c.name)}"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}></label>${profileHtml(c, { includeName: true, place })}</div>`;
   }).join('');
   const note = d.source === 'clerk'
-    ? 'Text supplied by the Clerk bot. You can still edit it before approving.'
+    ? 'Drafted by Clerk (Grok Bot) from this bridge\'s findings. Edit anything before approving. Nothing is emailed from this page.'
     : d.source === 'decision_log'
       ? 'Showing the last saved draft. Use “Reset to template” to regenerate from the current shortlist.'
-      : 'Deterministic Clerk template (no LLM). The real Clerk / Grok Bot can replace this text later. Nothing is sent until you approve; this page does not send email.';
+      : 'Standard RFP template, filled in from this bridge\'s findings. Edit anything before approving. Nothing is emailed from this page.';
   const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
