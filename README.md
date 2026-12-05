@@ -4,6 +4,8 @@
 
 Live: **https://bridges.sunandbean.com**
 
+<img width="3024" height="1790" alt="CleanShot 2026-12-05 at 2 37 03 PM@2x" src="https://github.com/user-attachments/assets/1274a4ac-9e77-4d68-afca-b5652f54cd68" />
+
 Inspection reports pile up faster than MassDOT engineers can act on them. The Triage Desk reads every
 report, sorts every bridge by what it needs next, drafts the paperwork, and puts it in front of an
 engineer, who approves, edits or rejects. Nothing is sent or changed without a person signing off.
