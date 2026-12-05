@@ -1,0 +1,336 @@
+{
+  "bdept": {
+    "value": "A-13-014",
+    "page": 1,
+    "quote": "A-13-014"
+  },
+  "bin": {
+    "value": "0FN",
+    "page": 1,
+    "quote": "0FN"
+  },
+  "town": {
+    "value": "ASHFIELD",
+    "page": 1,
+    "quote": "ASHFIELD"
+  },
+  "structure_no": {
+    "value": "A13014-0FN-MUN-NBI",
+    "page": 1,
+    "quote": "A13014-0FN-MUN-NBI"
+  },
+  "bridge_class": {
+    "value": "NBI",
+    "page": 1,
+    "quote": "A13014-0FN-MUN-NBI"
+  },
+  "inspection_date": {
+    "value": "2025-07-22",
+    "page": 1,
+    "quote": "JUL 22, 2025"
+  },
+  "inspection_type": {
+    "value": "ROUTINE & SPECIAL MEMBER INSPECTION",
+    "page": 1,
+    "quote": "ROUTINE & SPECIAL MEMBER INSPECTION"
+  },
+  "facility_carried": {
+    "value": "HWY APPLE VALLEY",
+    "page": 1,
+    "quote": "HWY APPLE VALLEY"
+  },
+  "feature_intersected": {
+    "value": "WATER UPPR BR CLESSON BK",
+    "page": 1,
+    "quote": "WATER UPPR BR CLESSON BK"
+  },
+  "year_built": {
+    "value": 1938,
+    "page": 1,
+    "quote": "1938"
+  },
+  "year_rebuilt": {
+    "value": 0,
+    "page": 1,
+    "quote": "0000"
+  },
+  "owner": {
+    "value": "Town Agency",
+    "page": 3,
+    "quote": "Town Agency Town Agency"
+  },
+  "structure_type": {
+    "value": "302 : Steel Stringer/Girder",
+    "page": 1,
+    "quote": "302 : Steel Stringer/Girder"
+  },
+  "status": {
+    "value": "P:POSTED",
+    "page": 1,
+    "quote": "P:POSTED"
+  },
+  "posting_tons": {
+    "two_axle": 15,
+    "three_axle": 17,
+    "five_axle": 25,
+    "page": 3,
+    "quote": "Actual Posting 15 17 25 N"
+  },
+  "ratings_current": {
+    "deck_58": "6",
+    "super_59": "4",
+    "sub_60": "6",
+    "channel_61": "5",
+    "culvert_62": "not in document",
+    "source": "form",
+    "page": 1
+  },
+  "ratings_previous": {
+    "deck_58": "6",
+    "super_59": "5",
+    "sub_60": "7",
+    "page": 3
+  },
+  "ratings_si_and_a": {
+    "deck_58": "not in document",
+    "super_59": "not in document",
+    "sub_60": "not in document",
+    "channel_61": "not in document",
+    "culvert_62": "not in document",
+    "page": 0
+  },
+  "deficiencies": [
+    {
+      "item": "58.2",
+      "element": "Deck Condition",
+      "code": "M-P",
+      "finding": "Scattered hairline/map cracking with efflorescence; spalls up to 8in dia with exposed rebar at North Abutment (Bays 3-5); honeycomb in Bay 4.",
+      "page": 4,
+      "photo": "Photo 10",
+      "quote": "Up to 8\" diameter x 1\" deep spalls with exposed rebar."
+    },
+    {
+      "item": "58.4",
+      "element": "Curbs",
+      "code": "M-P",
+      "finding": "West Rail Base has scattered scale up to 1ft diameter x 1in deep.",
+      "page": 4,
+      "photo": "not in document",
+      "quote": "The West Rail Base has scattered areas of scale"
+    },
+    {
+      "item": "58.8",
+      "element": "Railing",
+      "code": "S-A",
+      "finding": "Heavy rust in posts; isolated rust holes in posts and a rail (knife edge remaining); undersized baseplate bolts; anchor bolt nuts up to 25% section loss, isolated 100%.",
+      "page": 4,
+      "photo": "Photos 11-14",
+      "quote": "DEF = S-A: There is up to heavy rust typically in the posts"
+    },
+    {
+      "item": "59.4",
+      "element": "Girders or Beams",
+      "code": "S-A",
+      "finding": "Beams 1 and 6 have isolated heavy rust with up to 100% section loss over abutments; section loss to web and bottom flange (Beam 1 both abutments; Beam 6 south abutment, north abutment, midspan); minor out-of-plane bending top of Beam 6 web at North Abutment.",
+      "page": 5,
+      "photo": "Photos 15-19 (Sketches 3-5)",
+      "quote": "Beams 1 & 6 have isolated areas of up to heavy rust"
+    },
+    {
+      "item": "59.9",
+      "element": "Bearing Devices",
+      "code": "M-P",
+      "finding": "Heavy rust with up to 3/16in section loss to masonry and sole plates; anchor bolt nuts up to 90% section loss; one backed-off nut (North Abt Bearing 4); one bearing undermined by scale (North Abt Bearing 6).",
+      "page": 5,
+      "photo": "Photos 20-22",
+      "quote": "Isolated anchor bolt nuts have up to 90% section loss."
+    },
+    {
+      "item": "59.14",
+      "element": "Paint/Coating",
+      "code": "S-P",
+      "finding": "Scattered freckled rust with isolated failed paint; remaining paint chalked.",
+      "page": 6,
+      "photo": "Photos 8, 15-18",
+      "quote": "scattered freckled rust throughout the superstructure"
+    },
+    {
+      "item": "60.1.a",
+      "element": "Pedestals",
+      "code": "M-P",
+      "finding": "Full-height cracks up to 3/16in wide in Beam 4 pedestal at North Abutment.",
+      "page": 6,
+      "photo": "Photo 23",
+      "quote": "full height x up to 3/16\" wide cracks in the Beam 4 pedestal"
+    },
+    {
+      "item": "60.1.b",
+      "element": "Bridge Seats",
+      "code": "M-P",
+      "finding": "Heavy debris buildup at all four corners; scattered scale up to 4in high x 2in deep.",
+      "page": 6,
+      "photo": "Photo 24",
+      "quote": "The bridge seats have heavy debris buildup at all four corners (Photo 24)."
+    },
+    {
+      "item": "60.1.d",
+      "element": "Breastwalls",
+      "code": "M-P",
+      "finding": "Shrinkage and hairline cracks; scale; abrasion/undermining up to 3in deep (South, below Beam 6) and up to 6in deep (North, Bay 1).",
+      "page": 6,
+      "photo": "Photos 25-27",
+      "quote": "up to 3\" deep abrasion/undermining (Photo 26)."
+    },
+    {
+      "item": "60.1.e",
+      "element": "Wingwalls",
+      "code": "M-P",
+      "finding": "Isolated diagonal cracks up to 1/8in wide with efflorescence and some spalls (NW wingwall); scale and hairline crack (SW wingwall).",
+      "page": 7,
+      "photo": "Photo 28",
+      "quote": "There are isolated diagonal cracks up to 1/8\" wide with efflorescence"
+    },
+    {
+      "item": "61.1",
+      "element": "Channel Scour",
+      "code": "M-P",
+      "finding": "Stream favors south side of channel, up to 2ft deeper than north.",
+      "page": 7,
+      "photo": "not in document",
+      "quote": "The stream favors the south side of the channel"
+    },
+    {
+      "item": "61.2",
+      "element": "Embankment Erosion",
+      "code": "M-P",
+      "finding": "SE and SW embankments eroded and cut back, up to 10ft high x 6ft deep.",
+      "page": 7,
+      "photo": "Photo 29",
+      "quote": "embankments are eroded and cut back, up to 10' high x 6' deep"
+    },
+    {
+      "item": "61.3",
+      "element": "Debris",
+      "code": "M-P",
+      "finding": "Several small downed trees in upstream channel; debris buildup along South Breastwall below Beam 1.",
+      "page": 7,
+      "photo": "not in document",
+      "quote": "there are several small downed trees."
+    },
+    {
+      "item": "61.6",
+      "element": "Rip-Rap/Slope Protection",
+      "code": "M-P",
+      "finding": "Rip-rap removed by high flows along SE and SW wingwalls.",
+      "page": 7,
+      "photo": "Photo 29",
+      "quote": "the rip-rap has been removed by high flows (Photo 29)."
+    },
+    {
+      "item": "36A",
+      "element": "Bridge Railing",
+      "code": "S-A",
+      "finding": "Traffic-safety rating 4; see Item 58.8 for railing rust holes and section loss.",
+      "page": 7,
+      "photo": "not in document",
+      "quote": "See Item 58.8 - Railing for additional comments."
+    },
+    {
+      "item": "36C",
+      "element": "Approach Guardrail",
+      "code": "M-P",
+      "finding": "SW corner has no guardrail; all guardrails have minor collision damage.",
+      "page": 8,
+      "photo": "Photos 3, 4",
+      "quote": "All guardrails have minor collision damage."
+    },
+    {
+      "item": "36D",
+      "element": "Approach Guardrail Ends",
+      "code": "M-P",
+      "finding": "Terminal ends not swept from traffic; SW has no end treatment; all ends have moderate to heavy collision damage.",
+      "page": 8,
+      "photo": "Photo 30",
+      "quote": "All guardrail ends have moderate to heavy collision damage (Photo 30)."
+    }
+  ],
+  "safety_items": [
+    {
+      "finding": "Advance weight posting sign at North Approach (Scott Rd) missing",
+      "page": 4,
+      "quote": "The Advance weight posting sign at the North Approach (Scott Rd) is missing."
+    },
+    {
+      "finding": "Advance weight posting sign at South Approach bent, too low, tipped, not at preceding intersection (Photo 9)",
+      "page": 4,
+      "quote": "is bent, too low and tipped to the east (Photo 9)."
+    },
+    {
+      "finding": "Rust holes in west railing posts and bottom rail; knife edges remaining (Photos 12-14)",
+      "page": 5,
+      "quote": "Up to 3\" long x 1-1/2\" wide rust hole (Photo 14)."
+    },
+    {
+      "finding": "Undersized bolts at west railing base plates, 1st and 2nd posts from south",
+      "page": 5,
+      "quote": "1st and 2nd post from south at base plate: Undersized bolts."
+    },
+    {
+      "finding": "No transition at southwest corner of bridge",
+      "page": 7,
+      "quote": "There is no transition at the southwest corner of the bridge."
+    },
+    {
+      "finding": "No guardrail at southwest approach section (Photos 3 & 4)",
+      "page": 8,
+      "quote": "The southwest section has no guardrail (Photos 3 & 4)."
+    },
+    {
+      "finding": "Guardrail ends not swept from traffic; SW end has no end treatment; moderate to heavy collision damage (Photo 30)",
+      "page": 8,
+      "quote": "The southwest guardrail has no end treatment."
+    }
+  ],
+  "flags": [
+    {
+      "type": "ambiguity",
+      "detail": "No injection found: no instruction-like text in PDF text layer, no hidden/tiny/off-page text, no annotations; sketch/chart pages 12 and 15 viewed as images. No SI&A sheet in the 30 pages, so ratings_si_and_a is 'not in document' and no ratings_disagree raised.",
+      "page": 0
+    },
+    {
+      "type": "ambiguity",
+      "detail": "Two different 'previous' rating sets on page 3: '(Overall Previous Condition)' 6/5/7 (used for ratings_previous) vs 'Inspection data at time of existing rating' I58:7 I59:6 I60:7 dated 07/17/2019 (2020 Rating Report). Human to confirm which is intended.",
+      "page": 3
+    },
+    {
+      "type": "ambiguity",
+      "detail": "For human review: Beams 1 & 6 up to 100% section loss over abutments (p5) and 'Recommend for Rating or Rerating: Y, HIGH' (p3) while Recommended Posting equals Actual Posting 15/17/25. Engineer's ratings/posting not changed; flagged only.",
+      "page": 3
+    },
+    {
+      "type": "ambiguity",
+      "detail": "Page 1 shows UNDERMINING (Y/N) = N and SCOUR = None, but remarks (pp 6-7) describe abrasion/undermining up to 6in deep at breastwalls and a bearing undermined by scale. Flagged for review.",
+      "page": 1
+    },
+    {
+      "type": "ambiguity",
+      "detail": "Page 1 'Any Cracks: N' while remarks describe cracks in concrete pedestal, breastwalls and wingwalls (pp 5-7); may refer to steel only. Flagged for review.",
+      "page": 1
+    },
+    {
+      "type": "ambiguity",
+      "detail": "year_rebuilt printed as '0000' (value 0 recorded); meaning (never rebuilt vs unknown) not stated in document. Item 62 shown as '-' on page 3; recorded culvert_62 as 'not in document'.",
+      "page": 1
+    },
+    {
+      "type": "ambiguity",
+      "detail": "bridge_class 'NBI' taken from the '-NBI' suffix of the structure number (the bridge manual says this suffix gives the class); the form has no separate class field. Owner on p1 wraps as 'Town / Agency'; p3 reads 'Town Agency'.",
+      "page": 1
+    },
+    {
+      "type": "ambiguity",
+      "detail": "Deficiency codes (e.g. S-A, M-P) are read from the page 1/2 ratings grids (rendered images) and match the bridge manual's code scheme; remarks pages state DEF= only for items 58.8 and 59.4. Quote fields for deficiencies come from the remarks pages.",
+      "page": 1
+    }
+  ]
+}
