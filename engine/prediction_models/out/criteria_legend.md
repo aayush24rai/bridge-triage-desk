@@ -13,7 +13,40 @@ NBI ratings and bridge identities are real.
   compute a numeric score; this is the only documented ordering among the 200 bridges.
 - **Model rank** is the sort of `priority_score` (risk × consequence) already written to
   `priority_inputs.csv`. `rank_diff` = engine rank − model rank (positive means the model ranks
-  the bridge more urgent than the engine).
+  the bridge more urgent than the engine). `model_rank` and `priority_score` are unchanged by
+  the recommended order below.
+- **Recommended order** (`rank_overall`) uses the engine group first, then cost of waiting
+  inside the group. See the next section. The CSV is written in this order.
+
+## Recommended order (two-step)
+
+`rank_overall` is the order to review. The rules engine's action group stays the first sort key.
+Inside a group, bridges with a larger predicted cost of waiting come first. This does not move a
+bridge into a different group, and it does not replace `model_rank`.
+
+1. **Bucket** (`rank_bucket`) is the engine group, unchanged, in this order: **Act now**, then
+   **Records disagree, please check**, then **Needs a contractor**, then **Plan**, then **No action**.
+2. **Inside the bucket** (`rank_within_bucket`), rank by cost of waiting descending.
+   `cost_of_waiting_usd` = `cost_if_wait_mid_usd` − `cost_now_mid_usd`. Each midpoint is
+   (`lo` + `hi`) / 2 of the estimate already on the row (`cost_now_lo` / `cost_now_hi`, and
+   `cost_if_wait_lo` / `cost_if_wait_hi`).
+3. Ties break by `cost_if_wait_mid_usd` descending, then `priority_score` descending, then
+   bridge id (`bridge_key`) A to Z. The bridge-id step only applies when the earlier keys are
+   equal, so every bridge has one rank.
+4. If `cost_now` is missing (action **Monitor** has no repair, rehab, or replace range) or
+   `cost_if_wait` is missing, do **not** fill in a dollar value. `cost_of_waiting_usd` is blank.
+   Those bridges go at the end of their bucket, ordered by `priority_score` descending (bridge id
+   A to Z when the score ties). A midpoint that can still be computed is stored, and it is not
+   used to place that bridge ahead of bridges that have both costs.
+
+`rank_method` repeats this rule in one line on every row.
+
+**Caveat.** Targeted repair uses bid unit prices times an assumed share of the deck. Rehab and
+replace use deck area times the network P10–P90 of NBI Item 94 ($/m²). Those are different cost
+bases, and the deterioration backtest does not support a cost forecast, so cost of waiting is a
+**rough signal** for ordering inside a group. It is not a bid, a savings estimate, or a reason to
+change the engine group. `cost_of_waiting_range` is the older text range (gap between the lo/hi
+bounds). `cost_of_waiting_usd` is the midpoint gap used for this sort.
 
 ## Prediction model — risk-now (0–100)
 
@@ -54,13 +87,15 @@ NBI ratings and bridge identities are real.
 | Detour length | NBI Item 19, km, percentile | 0.30 | `detour_km` | `cons_detour_contrib` |
 | Posted / shored / temporary / closed | NBI Item 41 in {P, R, D, E, K} | 0.10 | `status_041`, `cons_status_posted_or_closed` | `cons_status_contrib` |
 
-## Prediction model — cost (assumptions, not a scoring input)
+## Prediction model — cost (assumptions)
 
-Costs do **not** enter the rank. They are shown for triage context. Repair = bid unit prices
-(partial-depth deck excavation + rapid-hardening repair, 4 in deep) × assumed 5–20% of deck.
-Rehab / replace = deck area × network P10–P90 of NBI Item 94 ($/m²) by Item 75A work type.
-The two bases are different, so the “cost of waiting” ratio is rough.
-Columns: `action_now`, `cost_now_lo`/`hi`, `action_if_wait`, `cost_if_wait_lo`/`hi`,
+Costs do **not** enter `model_rank` or `priority_score`. They do set `rank_overall` inside each
+engine group, as a rough signal (see above). Repair = bid unit prices (partial-depth deck
+excavation + rapid-hardening repair, 4 in deep) × assumed 5–20% of deck. Rehab / replace = deck
+area × network P10–P90 of NBI Item 94 ($/m²) by Item 75A work type. The two bases are different,
+so cost of waiting is not a ratio to headline.
+Columns: `action_now`, `cost_now_lo`/`hi`, `cost_now_mid_usd`, `action_if_wait`,
+`cost_if_wait_lo`/`hi`, `cost_if_wait_mid_usd`, `cost_of_waiting_usd`, `cost_of_waiting_range`,
 `nbi_item94_bridge_imp_usd`.
 
 ## Existing triage engine — group assignment (first matching flag after sort)

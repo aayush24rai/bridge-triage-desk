@@ -16,6 +16,9 @@ Engine order (workbook.py): group precedence
   Act now > Records disagree, please check > Needs a contractor > Plan > No action,
   then alphabetical by bridge ID (e.g. A-13-024/0EF) within a group.
 Model order: risk x consequence priority_score (already in priority_inputs.csv), ties broken by bdept.
+Recommended order (rank_overall): the same engine group, then cost of waiting
+  (midpoint of cost_if_wait minus midpoint of cost_now) descending inside the group.
+  model_rank and priority_score are left as they are.
 """
 from __future__ import annotations
 import os, sys, re, math
@@ -40,6 +43,95 @@ RISK_WEIGHTS = dict(report_rating=0.30, findings=0.20, elements=0.15, trend=0.10
 RISK_NOW_SHARE = 0.6
 ENGINE_GROUPS = ["Act now", "Records disagree, please check", "Needs a contractor", "Plan", "No action"]
 ENGINE_ORDER = {g: i for i, g in enumerate(ENGINE_GROUPS)}
+
+# One line stored on every rank_comparison row. The long form is in criteria_legend.md.
+RANK_METHOD = (
+    "engine group (Act now; Records disagree, please check; Needs a contractor; Plan; No action), "
+    "then cost of waiting = midpoint(cost_if_wait) - midpoint(cost_now), descending; "
+    "ties: cost_if_wait midpoint, priority_score, bridge id; "
+    "missing cost_now or cost_if_wait not imputed, last in the group by priority_score; "
+    "cost bases differ, so this is a rough signal"
+)
+NEW_RANK_COLUMNS = [
+    "rank_bucket",
+    "rank_within_bucket",
+    "rank_overall",
+    "cost_now_mid_usd",
+    "cost_if_wait_mid_usd",
+    "cost_of_waiting_usd",
+    "rank_method",
+]
+
+
+def _midpoint(lo, hi):
+    """(lo + hi) / 2. Missing either side stays missing — no imputation."""
+    a = pd.to_numeric(lo, errors="coerce")
+    b = pd.to_numeric(hi, errors="coerce")
+    return (a + b) / 2.0
+
+
+def assign_recommended_ranks(df):
+    """Recommended order: engine group, then cost of waiting inside the group.
+
+    Does not change model_rank, priority_score, or any other existing column.
+    Bridges missing cost_now or cost_if_wait (Monitor has no cost_now) sort at
+    the end of their group by priority_score. Returns rows in rank_overall order.
+    """
+    if "engine_group" not in df.columns:
+        raise KeyError("engine_group")
+    for col in ("cost_now_lo", "cost_now_hi", "cost_if_wait_lo", "cost_if_wait_hi",
+                "priority_score", "bridge_key"):
+        if col not in df.columns:
+            raise KeyError(col)
+
+    out = df.copy()
+    now_mid = _midpoint(out["cost_now_lo"], out["cost_now_hi"])
+    wait_mid = _midpoint(out["cost_if_wait_lo"], out["cost_if_wait_hi"])
+    has_cost = now_mid.notna() & wait_mid.notna()
+    group = out["engine_group"].where(out["engine_group"].notna(), "Unknown").astype(str)
+    group = group.where(~group.str.strip().isin(("", "nan", "None")), "Unknown")
+    out["rank_bucket"] = group
+    out["cost_now_mid_usd"] = now_mid
+    out["cost_if_wait_mid_usd"] = wait_mid
+    out["cost_of_waiting_usd"] = (wait_mid - now_mid).where(has_cost)
+    out["rank_method"] = RANK_METHOD
+    out["_has_cost"] = has_cost.to_numpy()
+    out["_priority"] = pd.to_numeric(out["priority_score"], errors="coerce")
+    out["_key"] = out["bridge_key"].astype(str)
+
+    def order_bucket(sub):
+        scored = sub.loc[sub["_has_cost"]].sort_values(
+            ["cost_of_waiting_usd", "cost_if_wait_mid_usd", "_priority", "_key"],
+            ascending=[False, False, False, True],
+            na_position="last",
+            kind="mergesort",
+        )
+        missing = sub.loc[~sub["_has_cost"]].sort_values(
+            ["_priority", "_key"],
+            ascending=[False, True],
+            na_position="last",
+            kind="mergesort",
+        )
+        return pd.concat([scored, missing], axis=0)
+
+    parts = []
+    seen = set()
+    for name in ENGINE_GROUPS:
+        sub = out.loc[out["rank_bucket"] == name]
+        if len(sub):
+            parts.append(order_bucket(sub))
+            seen.add(name)
+    for name in sorted(set(out["rank_bucket"]) - seen):
+        parts.append(order_bucket(out.loc[out["rank_bucket"] == name]))
+    ordered = pd.concat(parts, axis=0) if parts else out.iloc[0:0].copy()
+    ordered = ordered.copy()
+    ordered["rank_overall"] = np.arange(1, len(ordered) + 1, dtype=int)
+    ordered["rank_within_bucket"] = (
+        ordered.groupby("rank_bucket", sort=False).cumcount() + 1
+    ).astype(int)
+    ordered = ordered.drop(columns=["_has_cost", "_priority", "_key"])
+    base = [c for c in df.columns if c not in NEW_RANK_COLUMNS]
+    return ordered[base + NEW_RANK_COLUMNS].reset_index(drop=True)
 
 
 def ddmmss(v, neg=False):
@@ -308,11 +400,12 @@ def build():
             engine_labels="" if str(e.labels) == "nan" else e.labels,
             card_label=m.card_label, rationale=m.rationale,
         ))
-    df = pd.DataFrame(rows).sort_values("model_rank")
+    df = pd.DataFrame(rows).sort_values("model_rank", kind="mergesort").reset_index(drop=True)
     # sanity: reconstructed risk_now should match within 0.2 (rounding)
     recon = (df.rn_report_rating_contrib + df.rn_findings_contrib + df.rn_elements_contrib
              + df.rn_trend_contrib + df.rn_age_contrib + df.rn_storm_contrib + df.rn_wo_contrib)
     drift = (recon - df.risk_now_score).abs().max()
+    df = assign_recommended_ranks(df)
     return df, drift
 
 
@@ -331,7 +424,40 @@ NBI ratings and bridge identities are real.
   compute a numeric score; this is the only documented ordering among the 200 bridges.
 - **Model rank** is the sort of `priority_score` (risk × consequence) already written to
   `priority_inputs.csv`. `rank_diff` = engine rank − model rank (positive means the model ranks
-  the bridge more urgent than the engine).
+  the bridge more urgent than the engine). `model_rank` and `priority_score` are unchanged by
+  the recommended order below.
+- **Recommended order** (`rank_overall`) uses the engine group first, then cost of waiting
+  inside the group. See the next section. The CSV is written in this order.
+
+## Recommended order (two-step)
+
+`rank_overall` is the order to review. The rules engine's action group stays the first sort key.
+Inside a group, bridges with a larger predicted cost of waiting come first. This does not move a
+bridge into a different group, and it does not replace `model_rank`.
+
+1. **Bucket** (`rank_bucket`) is the engine group, unchanged, in this order: **Act now**, then
+   **Records disagree, please check**, then **Needs a contractor**, then **Plan**, then **No action**.
+2. **Inside the bucket** (`rank_within_bucket`), rank by cost of waiting descending.
+   `cost_of_waiting_usd` = `cost_if_wait_mid_usd` − `cost_now_mid_usd`. Each midpoint is
+   (`lo` + `hi`) / 2 of the estimate already on the row (`cost_now_lo` / `cost_now_hi`, and
+   `cost_if_wait_lo` / `cost_if_wait_hi`).
+3. Ties break by `cost_if_wait_mid_usd` descending, then `priority_score` descending, then
+   bridge id (`bridge_key`) A to Z. The bridge-id step only applies when the earlier keys are
+   equal, so every bridge has one rank.
+4. If `cost_now` is missing (action **Monitor** has no repair, rehab, or replace range) or
+   `cost_if_wait` is missing, do **not** fill in a dollar value. `cost_of_waiting_usd` is blank.
+   Those bridges go at the end of their bucket, ordered by `priority_score` descending (bridge id
+   A to Z when the score ties). A midpoint that can still be computed is stored, and it is not
+   used to place that bridge ahead of bridges that have both costs.
+
+`rank_method` repeats this rule in one line on every row.
+
+**Caveat.** Targeted repair uses bid unit prices times an assumed share of the deck. Rehab and
+replace use deck area times the network P10–P90 of NBI Item 94 ($/m²). Those are different cost
+bases, and the deterioration backtest does not support a cost forecast, so cost of waiting is a
+**rough signal** for ordering inside a group. It is not a bid, a savings estimate, or a reason to
+change the engine group. `cost_of_waiting_range` is the older text range (gap between the lo/hi
+bounds). `cost_of_waiting_usd` is the midpoint gap used for this sort.
 
 ## Prediction model — risk-now (0–100)
 
@@ -372,13 +498,15 @@ NBI ratings and bridge identities are real.
 | Detour length | NBI Item 19, km, percentile | 0.30 | `detour_km` | `cons_detour_contrib` |
 | Posted / shored / temporary / closed | NBI Item 41 in {P, R, D, E, K} | 0.10 | `status_041`, `cons_status_posted_or_closed` | `cons_status_contrib` |
 
-## Prediction model — cost (assumptions, not a scoring input)
+## Prediction model — cost (assumptions)
 
-Costs do **not** enter the rank. They are shown for triage context. Repair = bid unit prices
-(partial-depth deck excavation + rapid-hardening repair, 4 in deep) × assumed 5–20% of deck.
-Rehab / replace = deck area × network P10–P90 of NBI Item 94 ($/m²) by Item 75A work type.
-The two bases are different, so the “cost of waiting” ratio is rough.
-Columns: `action_now`, `cost_now_lo`/`hi`, `action_if_wait`, `cost_if_wait_lo`/`hi`,
+Costs do **not** enter `model_rank` or `priority_score`. They do set `rank_overall` inside each
+engine group, as a rough signal (see above). Repair = bid unit prices (partial-depth deck
+excavation + rapid-hardening repair, 4 in deep) × assumed 5–20% of deck. Rehab / replace = deck
+area × network P10–P90 of NBI Item 94 ($/m²) by Item 75A work type. The two bases are different,
+so cost of waiting is not a ratio to headline.
+Columns: `action_now`, `cost_now_lo`/`hi`, `cost_now_mid_usd`, `action_if_wait`,
+`cost_if_wait_lo`/`hi`, `cost_if_wait_mid_usd`, `cost_of_waiting_usd`, `cost_of_waiting_range`,
 `nbi_item94_bridge_imp_usd`.
 
 ## Existing triage engine — group assignment (first matching flag after sort)
@@ -450,6 +578,12 @@ def main():
     print(f"Spearman engine_rank vs model_rank: {sp:.3f}")
     print(f"Top-10 overlap: {o10}/10 {n10}")
     print(f"Top-20 overlap: {o20}/20 {n20}")
+    top = df.nsmallest(10, "rank_overall")[
+        ["rank_overall", "rank_within_bucket", "rank_bucket", "bridge_key", "town",
+         "cost_of_waiting_usd", "priority_score", "model_rank", "engine_rank"]
+    ]
+    print("Recommended order, top 10:")
+    print(top.to_string(index=False))
 
 
 if __name__ == "__main__":

@@ -187,7 +187,9 @@ def build_payload():
             "in 2016–2025 (n=59; open-ended predictions count as misses), which is worse than a "
             "naive “entry year + network median” baseline (44%). The 80% band contained the outcome "
             "for 86% of 176 bridges. All costs are planning assumptions that mix bid-item prices "
-            "with whole-project NBI estimates; do not headline a cost-of-waiting ratio."
+            "with whole-project NBI estimates. The recommended order keeps the rules-engine group, "
+            "then sorts by cost of waiting inside the group. That dollar gap mixes the two cost "
+            "bases, so it is a rough signal — do not headline it as savings."
         ),
         "accuracy_line": metrics.get("accuracy_line"),
         "output_mode": metrics.get("output_mode"),
@@ -232,6 +234,7 @@ def build_payload():
     for b in payload["bridges"]:
         b["cost_now_txt"] = rng(b.get("cost_now_lo"), b.get("cost_now_hi"))
         b["cost_wait_txt"] = rng(b.get("cost_if_wait_lo"), b.get("cost_if_wait_hi"))
+        b["cost_waiting_txt"] = money(b.get("cost_of_waiting_usd"))
         b["item94_txt"] = money(b.get("nbi_item94_bridge_imp_usd"))
         b["db_dss"] = "/".join(str(b.get(k) or "–") for k in ("db_deck", "db_super", "db_sub"))
         b["rpt_dss"] = "/".join(str(b.get(k) or "–") for k in ("report_deck", "report_super", "report_sub"))
@@ -394,7 +397,7 @@ JS = r"""
 (function () {
   const DATA = window.DASHBOARD;
   const rows = DATA.bridges;
-  const state = { sort: "model_rank", dir: 1, q: "", group: "", flag: "", town: "", selected: null };
+  const state = { sort: "rank_overall", dir: 1, q: "", group: "", flag: "", town: "", selected: null };
 
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -502,6 +505,7 @@ JS = r"""
         "<div><span class='k'>Location</span> " + [r.town, r.cluster, r.district ? "District " + r.district : "", r.features_desc].filter(Boolean).join(" · ") + "</div>" +
         "<div><span class='k'>Lat / lon</span> " + fmt(r.lat, 5) + ", " + fmt(r.lon, 5) + "</div>" +
         "<div><span class='k'>ADT / detour / status</span> " + fmt(r.adt, 0) + " / " + fmt(r.detour_km) + " km / Item 41=" + fmt(r.status_041) + "</div>" +
+        "<div><span class='k'>Recommended</span> #" + r.rank_overall + " · " + shortGroup(r.rank_bucket || r.engine_group) + " #" + r.rank_within_bucket + " · cost of waiting " + (r.cost_waiting_txt || "n/a") + "</div>" +
         "<div><span class='k'>Model rank</span> " + r.model_rank + " (score " + fmt(r.priority_score, 1) + "; risk index " + fmt(r.risk_index, 3) + "; consequence " + fmt(r.consequence_index, 3) + ")</div>" +
         "<div><span class='k'>Engine rank</span> " + r.engine_rank + " · " + shortGroup(r.engine_group) + " · diff " + (r.rank_diff > 0 ? "+" : "") + r.rank_diff + "</div>" +
       "</div>" +
@@ -515,7 +519,8 @@ JS = r"""
       "</div>" +
       "<div class='full'><strong>Costs (planning assumptions).</strong> Now: " + fmt(r.action_now) + " " + r.cost_now_txt +
         ". If wait: " + fmt(r.action_if_wait) + " " + r.cost_wait_txt +
-        ". NBI item 94: " + r.item94_txt + ". " + (r.cost_label || "") + "</div>" +
+        ". Cost of waiting (midpoint gap): " + (r.cost_waiting_txt || "n/a") +
+        ". NBI item 94: " + r.item94_txt + ". Repair and rehab/replace use different cost bases, so the gap is a rough signal. " + (r.cost_label || "") + "</div>" +
       "<div class='full quote'><strong>Card.</strong> " + (r.card_label || "–") + "<br><strong>Feed.</strong> " + (r.rationale || "–") + "</div>" +
       "<div><h4 style='grid-column:auto'>Model — risk-now contributions</h4>" +
         "<table><thead><tr><th>Criterion</th><th>Weight</th><th>Raw</th><th>Percentile used</th><th>Contribution to score</th></tr></thead><tbody>" +
@@ -575,6 +580,7 @@ JS = r"""
       tr.innerHTML =
         "<td>" + r.bridge_key + "</td>" +
         "<td>" + (r.town || "") + "</td>" +
+        "<td>" + r.rank_overall + "</td>" +
         "<td>" + r.model_rank + "</td>" +
         "<td>" + r.engine_rank + " <span class='tag " + groupClass(r.engine_group) + "'>" + shortGroup(r.engine_group) + "</span></td>" +
         "<td class='" + (r.rank_diff > 0 ? "diff-pos" : (r.rank_diff < 0 ? "diff-neg" : "")) + "'>" + (r.rank_diff > 0 ? "+" : "") + r.rank_diff + "</td>" +
@@ -586,6 +592,7 @@ JS = r"""
         "<td>" + (r.action_now || "") + "</td>" +
         "<td>" + r.cost_now_txt + "</td>" +
         "<td>" + r.cost_wait_txt + "</td>" +
+        "<td>" + (r.cost_waiting_txt || "n/a") + "</td>" +
         "<td>" + r.item94_txt + "</td>";
       tr.addEventListener("click", function () { select(r.bridge_key, true); });
       frag.appendChild(tr);
@@ -593,7 +600,7 @@ JS = r"""
         const dr = document.createElement("tr");
         dr.className = "detail-row";
         const td = document.createElement("td");
-        td.colSpan = 14;
+        td.colSpan = 16;
         td.innerHTML = detailHTML(r);
         dr.appendChild(td);
         frag.appendChild(dr);
@@ -731,7 +738,7 @@ HTML = r"""<!DOCTYPE html>
 
   <section id="table">
     <h2>All 200 bridges</h2>
-    <p class="note">Click a column header to sort. Click a row for every scoring criterion, the engine rule that fired, and the card / Monday-feed text. Rank diff = engine rank − model rank (positive means the model ranks the bridge more urgent). Costs are assumptions.</p>
+    <p class="note">The table opens in the recommended order: rules-engine group, then cost of waiting inside the group. Click a column header to sort. Click a row for every scoring criterion, the engine rule that fired, and the card / Monday-feed text. Model rank is still risk × consequence. Rank diff = engine rank − model rank (positive means the model ranks the bridge more urgent). Cost of waiting is a rough signal because repair and rehab/replace use different cost bases. Missing costs are not filled in.</p>
     <div class="filters no-print">
       <label>Search <input id="f-q" type="search" placeholder="Bridge, town, facility, reason…"></label>
       <label>Engine group <select id="f-group"><option value="">All groups</option></select></label>
@@ -745,6 +752,7 @@ HTML = r"""<!DOCTYPE html>
           <tr>
             <th data-k="bridge_key" data-label="Bridge">Bridge</th>
             <th data-k="town" data-label="Town">Town</th>
+            <th data-k="rank_overall" data-label="Recommended">Recommended</th>
             <th data-k="model_rank" data-label="Model rank">Model rank</th>
             <th data-k="engine_rank" data-label="Engine rank">Engine rank / group</th>
             <th data-k="rank_diff" data-label="Diff">Diff</th>
@@ -756,6 +764,7 @@ HTML = r"""<!DOCTYPE html>
             <th data-k="action_now" data-label="Action now">Action now</th>
             <th data-k="cost_now_lo" data-label="Cost now*">Cost now*</th>
             <th data-k="cost_if_wait_lo" data-label="Cost if wait*">Cost if wait*</th>
+            <th data-k="cost_of_waiting_usd" data-label="Cost of waiting*">Cost of waiting*</th>
             <th data-k="nbi_item94_bridge_imp_usd" data-label="Item 94">Item 94</th>
           </tr>
         </thead>

@@ -89,8 +89,8 @@ Simulated findings and work orders are synthetic; NBI ratings and bridge identit
 | `deterioration.csv` | Time at rating, method, predicted next-drop year + 80% band, P(drop in 2 / 5 yrs) |
 | `risk_now.csv` | Condition risk independent of the last NBI rating |
 | `pricing.csv` | Repair / rehab / replace cost ranges (ASSUMPTIONS) |
-| `rank_comparison.csv` | Engine rank vs model rank, every scoring criterion as a column |
-| `criteria_legend.md` | Criterion, source field, weight or rule |
+| `rank_comparison.csv` | Engine rank vs model rank, recommended order (engine group, then cost of waiting), every scoring criterion as a column |
+| `criteria_legend.md` | Criterion, source field, weight or rule, and the two-step recommended order |
 | `dashboard.html` | Self-contained SME dashboard (inline CSS/JS, embedded data, no CDN) |
 | `time_at_rating.csv`, `backtest_detail.csv`, `backtest_summary.md`, `pricing_metrics.md`, `metrics.json`, `demo_bridges.md` | Model evidence |
 
@@ -104,7 +104,8 @@ Rebuild only the comparison or dashboard with `python engine/prediction_models/c
 4. **Risk-now** (0–100, percentile-weighted, **heuristic weights, not fitted**): newest report rating 30%, findings 20%, element CS3+2×CS4 share 15%, drops in last 10 years 10%, age 10%, flood-type storms within 15 km (water crossings; ×2 if scour critical) 10%, repair/emergency work orders in 3 years 5%. Flag `risky now` if rating ≤ 4, ≥ 2 severe/critical findings, or ≥ 25% of element quantity is poor.
 5. **Action ladder.** 5–6 preserve / targeted repair; 4 rehabilitate; ≤ 3 replace / emergency. Preservation window = expected year of reaching 4. Reminder = window close minus 90 days.
 6. **Pricing (ASSUMPTIONS).** Repair = bid unit prices (partial-depth deck excavation + rapid-hardening repair, 4 in deep) × 5–20% of deck; excludes mobilization and traffic control. Rehab / replace = deck area × network P10–P90 of NBI Item 94 ($/m²) by Item 75A work type. Mixing item prices with whole-project estimates makes the “cost of waiting” ratio rough.
-7. **Priority** = 100 × risk_index × (0.5 + consequence_index); risk_index = 0.6 risk-now + 0.4 P(drop 5y) × concern; consequence = ADT 60%, detour 30%, posted/closed 10%.
+7. **Priority** = 100 × risk_index × (0.5 + consequence_index); risk_index = 0.6 risk-now + 0.4 P(drop 5y) × concern; consequence = ADT 60%, detour 30%, posted/closed 10%. `model_rank` is this score (ties broken by bridge id). It is not replaced by the recommended order.
+8. **Recommended order** (`rank_overall` in `rank_comparison.csv`). First key is the rules-engine group, unchanged: Act now, Records disagree, Needs a contractor, Plan, No action. Inside a group, sort by cost of waiting descending: midpoint of the cost-if-wait range minus midpoint of the cost-now range. Ties: cost-if-wait midpoint, then `priority_score`, then bridge id. Bridges missing `cost_now` (Monitor) or `cost_if_wait` are not imputed; they sort at the end of the group by `priority_score`. Repair prices and rehab/replace prices use different bases, so cost of waiting is a rough within-group signal, not a bid or a reason to change the group.
 
 If the backtest fails the trust rule (within-2-year accuracy ≥ 50% and band coverage ≥ 70%) the generated text says **“early warning to inspect”**, not a cost forecast. It currently fails that rule.
 
@@ -122,7 +123,7 @@ Rank agreement with the rules engine (workbook order: Act now > Records disagree
 ## Caveats
 
 - **Risk-now weights are heuristics**, not fitted or validated.
-- **Costs are planning assumptions.** Repair prices come from bid items; rehab and replacement come from whole-project NBI Item 94. Do not headline a cost-of-waiting ratio. Output mode is `inspect_early_warning`, not a cost forecast.
+- **Costs are planning assumptions.** Repair prices come from bid items; rehab and replacement come from whole-project NBI Item 94. Cost of waiting orders bridges inside an engine group only, and that dollar gap is a rough signal. Do not headline it as savings. Output mode is `inspect_early_warning`, not a cost forecast.
 - The year-of-drop model did not beat a naive baseline on the 2015 backtest (27% vs 44% within two years). Ranges are more trustworthy than point years.
 - **Simulated** findings and work orders are synthetic.
 - **A-13-024:** NBI is 6/6/6; the 2025 town report rates the superstructure 4. The phrase “100% section loss at beam ends” is **not verified** in the parsed data on this branch (parsed findings: pedestals 4 → 2, code S-A; report text “loss of bearing area”). Check the PDF before quoting it.
