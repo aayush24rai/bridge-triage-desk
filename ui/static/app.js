@@ -666,6 +666,19 @@ function todayCtx() {
   };
 }
 
+function featureLine(b) {
+  const feat = String((b && b.feature) || '').trim();
+  const fac = String((b && b.facility) || '').trim();
+  if (fac && feat) return fac + ' over ' + feat;
+  if (feat) return 'over ' + feat;
+  if (fac) return fac;
+  return '';
+}
+function isActOrSafety(b) {
+  if (!b) return false;
+  if (typeof Timeline !== 'undefined' && Timeline.isSafetyOrAct) return Timeline.isSafetyOrAct(b);
+  return b.group === 'act';
+}
 function ratingTracks(b) {
   // Signature element: NBI database value vs newest report value on the 0-9 scale, per component.
   const nbi = b.nbi_ratings || {}, rep = b.report_ratings || {};
@@ -693,31 +706,35 @@ function renderDetail() {
   }
   const gm = GROUP_META[b.group], contr = hasContractor(b);
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
-  const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
+  const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>No price yet</b>';
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
   const last = decisions[sel];
   const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
-  const TODAY_LINE = 'Today: site visit / emergency temp repair scope; price pending pay-item match';
-  const todayLine = (b.group === 'act' && b.est_cost == null) ? `<div class="today">${TODAY_LINE}</div>` : '';
+  const INTERIM_LINE = 'Interim action: within days';
+  const OLD_TODAY_LINE = 'Today: site visit / emergency temp repair scope; price pending pay-item match';
+  const actLike = isActOrSafety(b);
+  const todayLine = actLike ? `<div class="today">${INTERIM_LINE}</div>` : '';
   const safetyBanner = isSafetyAlert(b) ? `<div class="safety-banner">${esc(safetyText(b))}</div>` : '';
 
   const tlHtml = typeof Timeline !== 'undefined' ? Timeline.html(b) : '';
   const summary = `<div class="card">
-    <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
+    <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)}${featureLine(b) ? ' · ' + esc(featureLine(b)) : ''} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
     ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker"><a href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.kicker)}</a></div><div class="why-line">${esc(w.line)}</div>${w.next ? `<div class="why-next">${esc(w.next)}</div>` : ''}</div>`; })()}
     ${ratingTracks(b)}
     ${safetyBanner}
     <div class="flags">${statusBadges(b)}<span class="badge group" style="background:${gm.color};color:#fff">${esc(gm.label)}${infoTip(whyThisGroup(b).tip, true)}</span>${b.records_disagree && b.group !== 'verify' ? '<span class="badge rec" title="newest report differs from the NBI record">records disagree</span>' : ''}${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     ${todayLine}
-    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug), today = norm(TODAY_LINE); if (today && (s === today || s.includes(today) || today.includes(s))) return ''; if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
+    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug); const todayLines = [INTERIM_LINE, OLD_TODAY_LINE].map(norm); if (todayLines.some(today => today && (s === today || s.includes(today) || today.includes(s)))) return ''; if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
     <div class="kv sm"><span>${labelWithTip('Est. cost', costTip(b))}</span><span>${costTxt}</span><span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+      ${actLike
+        ? `<span>${labelWithTip('Permanent repair', 'The lasting repair, separate from the interim make-safe. The date is an estimate (crew or contractor availability, or a planning date).')}</span><span>${b.earliest_start ? ('est. ' + esc(b.earliest_start)) : 'est. weeks to months'}<div class="cite">Permanent work, not the interim action</div></span>`
+        : `<span>${labelWithTip('Earliest start', startTip(b))}</span><span>${b.earliest_start ? ('est. ' + esc(b.earliest_start)) : 'Not scheduled'}<div class="cite">Contractor availability, not a safety clearance</div></span>`}</div>
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
   const fold = (title, body, extra) => `<details class="sec-fold"${extra || ''}><summary>${title}</summary>${body}</details>`;
-  const draftBlock = contr ? fold('Contractor email draft', '<div id="email-draft">Loading draft…</div>') : '';
+  const draftBlock = contr ? fold('Bid notice / email draft', '<div id="email-draft">Loading draft…</div>') : '';
   const repliesBlock = contr ? fold('<span class="rfp-h">RFP replies</span>', '<div id="rfp"><div class="muted">Loading…</div></div>', ' id="rfp-fold"') : '';
 
   const prompt = `<h3>Decision</h3><div class="ask">Do you agree with this recommendation?</div>
@@ -735,9 +752,9 @@ function renderDetail() {
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>${labelWithTip('Estimated cost', costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
+      <span>${labelWithTip('Estimated cost', costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>No price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
       <span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
+      <span>${labelWithTip(actLike ? 'Permanent repair' : 'Earliest start', startTip(b))}</span><span>${b.earliest_start ? ('est. ' + esc(b.earliest_start)) : (actLike ? 'est. weeks to months' : 'Not scheduled')}</span>
       <span>${labelWithTip('Crew', crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
@@ -1019,7 +1036,7 @@ function openEdit() {
     <label for="e_suggested_action">Suggested action</label>
     <textarea id="e_suggested_action" rows="3">${esc(b.suggested_action)}</textarea>
     <label for="e_est_cost">Est. cost ($)</label>
-    <input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="no price yet">
+    <input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="No price yet">
     <button type="button" class="cancel sec" id="eCancel">Cancel</button>
     <div class="cite">The contractor email, if shown above, stays editable in its own box. Cancel restores the original values and writes nothing to the log.</div>`;
   $('eCancel').onclick = cancelPending;
@@ -1135,10 +1152,10 @@ function profileHtml(c, opts) {
     <div><b>MassDOT prequalification:</b> ${link(p.prequalification_url, 'program info')} <span class="cite">(no public per-firm status; request the unofficial list)</span></div></div></details>`;
 }
 const KIND_LABEL = {
-  quote_under_10k: 'Under $10k: direct purchase — quote request to one contractor',
-  rfq_10k_50k: '$10k–$50k: get 3 written quotes',
-  ifb_over_50k: 'Over $50k: public sealed bid (courtesy notice; not a direct solicitation)',
-  quote_unknown_cost: 'Unknown until priced: request a site visit and a quote',
+  quote_under_10k: 'Under $10k: direct purchase — courtesy notice to a prequalified firm',
+  rfq_10k_50k: '$10k–$50k: get 3 written quotes from prequalified firms',
+  ifb_over_50k: 'Over $50k: public sealed bid (courtesy notice to prequalified firms; not a direct solicitation)',
+  quote_unknown_cost: 'Unknown until priced: request a site visit and a quote (courtesy notice to prequalified firms)',
 };
 async function fillDraft(b) {
   const box = $('email-draft'); if (!box) return;
@@ -1148,7 +1165,7 @@ async function fillDraft(b) {
     renderEmailForm(d);
   } catch (e) { box.innerHTML = '<div class="muted">Could not load the draft: ' + esc(e.message) + '</div>'; }
 }
-function renderEmailForm(d) {
+function renderEmailForm(d, opts) {
   const box = $('email-draft'); if (!box) return;
   // Leave To/Bcc blank on a fresh template so a demo cannot accidentally mail a real firm.
   const saved = d.source === 'decision_log';
@@ -1156,7 +1173,7 @@ function renderEmailForm(d) {
   const ccDefault = saved ? (d.cc || '') : (d.cc || '');
   const bccDefault = saved ? (d.bcc || '') : '';
   window._draft0 = { to: toDefault, cc: ccDefault, bcc: bccDefault, subject: d.subject || '', body: d.body || '' };
-  const selected = new Set(d.selected || []);
+  const selected = new Set((opts && opts.keepSelected) ? selectedFirmNames() : []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
     return `<div class="firmrow"><label class="firm" title="${esc(c.name)}"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}></label>${profileHtml(c, { includeName: true, place })}</div>`;
@@ -1169,7 +1186,9 @@ function renderEmailForm(d) {
   const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
-    <div class="sim-note">Simulated data, do not send to real contractors</div>
+    <div class="sim-note">Simulated data, do not send to real firms</div>
+    <div class="hh">Prequalified firms (for the bid notice)</div>
+    <div class="cite">MassDOT public work goes out for advertised bids to prequalified contractors. This list is for the bid notice, not a selection of firms to email. Nothing is pre-checked. The To field stays blank until you click Fill from profile.</div>
     <div class="firms">${firms}</div>
     <div class="cite">Established / Limited reflects the three MassDOT bid tabs in this dataset, not firm size. Open a firm for experience and sources.</div>
     <label class="f2">To</label>
@@ -1279,7 +1298,7 @@ async function resetDraft() {
   const d = names.length
     ? await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: names }) })
     : await j('/api/draft/email/' + encodeURIComponent(sel) + '?reset=1');
-  if (d.show) renderEmailForm(d);
+  if (d.show) renderEmailForm(d, { keepSelected: names.length > 0 });
 }
 function updateMailto() {
   const a = $('em_mail'); if (!a) return;

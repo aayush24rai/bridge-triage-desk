@@ -14,16 +14,18 @@ ET = ZoneInfo("America/New_York")
 ASSUMPTIONS = {
     # Reply windows by hiring path (M.G.L. c.30 §39M bands).
     "reply_under_10k_business_days": 3,
-    "reply_quotes_calendar_days": 7,
-    "reply_sealed_calendar_days": 21,
-    # Used only when the hiring path is not yet known (no price). Same window as written quotes.
-    "reply_unknown_calendar_days": 7,
-    "award_business_days": 5,
+    "reply_quotes_calendar_days": 14,  # two-week notice, typ. for written quotes
+    "reply_sealed_calendar_days": 90,  # advertise and bid: est. ~3 months
+    # Hiring path not yet known: weeks to months, not a 7-day quote window.
+    "reply_unknown_calendar_days": 60,
+    "award_business_days": 5,  # small purchases
+    "award_sealed_calendar_days": 30,  # est. about a month to award a sealed bid
     # Work duration bands, calendar days, as an inclusive [min, max] range.
+    # Permanent construction is months, not weeks, except for very small jobs.
     "work_days_under_10k": (5, 10),
-    "work_days_quotes": (14, 28),
-    "work_days_sealed": (28, 56),
-    "work_days_unknown": (14, 28),
+    "work_days_quotes": (30, 90),
+    "work_days_sealed": (90, 180),
+    "work_days_unknown": (90, 180),
     "work_days_crew": (5, 15),
     "work_days_emergency": (3, 10),
     "work_days_deck": (10, 21),
@@ -149,24 +151,23 @@ def reply_window(band: str) -> dict:
         return {
             "days": a["reply_sealed_calendar_days"],
             "unit": "calendar",
-            "label": f"{a['reply_sealed_calendar_days']} calendar days",
+            "label": f"est. {a['reply_sealed_calendar_days']} calendar days (~3 months)",
             "tip": (
-                "Assumed planning window for a public sealed bid: "
-                f"{a['reply_sealed_calendar_days']} calendar days after the invitation goes out today. "
-                "The official Invitation for Bids may set a later due date. This is not a date from the bridge record."
+                "Estimated window to advertise and bid a public sealed bid: about 3 months "
+                f"({a['reply_sealed_calendar_days']} calendar days) after the invitation is treated as going out today. "
+                "The official Invitation for Bids may set a later due date. This is an estimate, not a date from the bridge record."
             ),
         }
-    # quotes + unknown share a 7 calendar-day window
     days = a["reply_quotes_calendar_days"] if band == BAND_QUOTES else a["reply_unknown_calendar_days"]
     why = (
-        "Assumed reply window for three written quotes ($10k–$50k): "
+        "Estimated reply window for three written quotes ($10k–$50k), including the typical two-week notice: "
         if band == BAND_QUOTES
-        else "Hiring path is not priced yet, so the timeline uses the written-quotes reply window: "
+        else "Hiring path is not priced yet, so the timeline uses an estimated weeks-to-months window: "
     )
     return {
         "days": days,
         "unit": "calendar",
-        "label": f"{days} calendar days",
+        "label": f"est. {days} calendar days",
         "tip": why + f"{days} calendar days after the request goes out today. This is a planning assumption, not a date from the bridge record.",
     }
 
@@ -182,6 +183,14 @@ def replies_due_date(bridge: dict, today: date | None = None) -> date:
 
 def award_date_on(replies_due: date) -> date:
     return add_business_days(replies_due, ASSUMPTIONS["award_business_days"])
+
+
+def award_date_for(bridge: dict, replies_due: date) -> date:
+    """Estimated award date. Sealed bids and unpriced work take about a month after replies, not 5 days."""
+    band = hire_band(bridge)
+    if band in (BAND_SEALED, BAND_UNKNOWN):
+        return add_calendar_days(replies_due, ASSUMPTIONS["award_sealed_calendar_days"])
+    return award_date_on(replies_due)
 
 
 def work_type(bridge: dict) -> str | None:
@@ -209,6 +218,35 @@ def work_type(bridge: dict) -> str | None:
     if any(k in text for k in deck):
         return "deck"
     return None
+
+
+def planning_cost(bridge: dict) -> tuple[float | None, str | None]:
+    """Dollars used only to scale a planning duration. Never a bid price."""
+    if bridge.get("est_cost") not in (None, ""):
+        try:
+            return float(bridge["est_cost"]), "the engine cost estimate"
+        except (TypeError, ValueError):
+            pass
+    if bridge.get("nbi_imp_cost") not in (None, ""):
+        try:
+            return float(bridge["nbi_imp_cost"]), "the NBI total improvement cost (Item 96), a planning figure, not a bid price"
+        except (TypeError, ValueError):
+            pass
+    return None, None
+
+
+def cost_work_days(cost: float | None) -> tuple[int, int]:
+    if cost is None:
+        return 90, 180
+    if cost < 10_000:
+        return 5, 15
+    if cost <= 50_000:
+        return 30, 90
+    if cost < 1_000_000:
+        return 90, 180
+    if cost < 5_000_000:
+        return 180, 365
+    return 365, 730
 
 
 def work_duration(bridge: dict) -> dict:
@@ -253,11 +291,20 @@ def work_duration(bridge: dict) -> dict:
         label = "in-house or crew work"
     else:
         lo, hi = a["work_days_unknown"]
-        label = "unpriced work (same band as written quotes)"
+        label = "unpriced work (planning range: months, not weeks)"
+    if kind != "emergency":
+        cost, cost_src = planning_cost(bridge)
+        s_lo, s_hi = cost_work_days(cost)
+        if cost is not None:
+            if s_lo > lo or s_hi > hi:
+                lo, hi = max(lo, s_lo), max(hi, s_hi)
+                label = f"{label}, scaled from {cost_src}"
+        elif band in (BAND_SEALED, BAND_UNKNOWN):
+            lo, hi = max(lo, 90), max(hi, 180)
     tip = (
-        f"Assumed work duration for {label}: {lo}–{hi} calendar days after work starts. "
-        "The engine has no duration field, so this is a planning range, not a date from the bridge record. "
-        "The RFP also asks the contractor to confirm a duration estimate."
+        f"Estimated work duration for {label}: {lo}–{hi} calendar days after work starts. "
+        "This is a planning range (weeks to months, scaled roughly by cost when one is known), "
+        "not a scheduled date from the bridge record. The RFP also asks the contractor to confirm a duration estimate."
     )
     return {"lo": lo, "hi": hi, "source": source, "kind": kind, "tip": tip, "label": label}
 
@@ -406,11 +453,12 @@ def build_timeline(bridge: dict, today: date | None = None) -> dict:
     if is_safety_or_act(bridge):
         steps.append({
             "id": "make_safe",
-            "title": "Site visit / make safe",
-            "when": today.isoformat(),
+            "title": "Interim action",
+            "when": None,
+            "when_label": "within days",
             "assumed": False,
-            "note": "Today",
-            "tip": "For Act-now bridges and safety hazards, today's step is a site visit or a temporary make-safe. This is the same-day action, not a duration from the engine.",
+            "note": "Temporary measure, separate from the permanent repair",
+            "tip": "For Act-now bridges and safety hazards, the first step is a temporary make-safe or a site visit, expected within days. This is not the permanent repair date.",
         })
     if (bridge.get("group") or "") == "verify":
         steps.append({
@@ -426,15 +474,15 @@ def build_timeline(bridge: dict, today: date | None = None) -> dict:
     if band != BAND_CREW:
         win = reply_window(band)
         replies = replies_due_date(bridge, today)
-        award = award_date_on(replies)
+        award = award_date_for(bridge, replies)
         rfp_title = "Invitation for Bids advertised" if band == BAND_SEALED else "RFP sent"
         steps.append({
             "id": "rfp",
             "title": rfp_title,
             "when": today.isoformat(),
-            "assumed": False,
-            "note": "Today, if the request goes out today",
-            "tip": "Planning date: the request or invitation is treated as going out today.",
+            "assumed": True,
+            "note": "est. today, if the request goes out today",
+            "tip": "Planning date: the request or invitation is treated as going out today. The date is an estimate.",
         })
         steps.append({
             "id": "replies",
@@ -449,11 +497,14 @@ def build_timeline(bridge: dict, today: date | None = None) -> dict:
             "title": "Award",
             "when": award.isoformat(),
             "assumed": True,
-            "note": f"{ASSUMPTIONS['award_business_days']} business days after replies are due",
+            "note": (
+                f"est. {ASSUMPTIONS['award_sealed_calendar_days']} calendar days after replies are due"
+                if band in (BAND_SEALED, BAND_UNKNOWN)
+                else f"est. {ASSUMPTIONS['award_business_days']} business days after replies are due"
+            ),
             "tip": (
-                f"Assumed award window: {ASSUMPTIONS['award_business_days']} weekdays after the replies-due date "
-                "(Saturdays and Sundays skipped; holidays are not excluded). This is a planning assumption, "
-                "not a date from the bridge record."
+                "Estimated award window after replies or bids are due. Advertised sealed bids typically take about a month to award, "
+                "not a few days. This is an estimate, not a date from the bridge record."
             ),
         })
 
