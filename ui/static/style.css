@@ -323,3 +323,6 @@ button.sec:hover{background:#f3f5f8}
 @media (max-width:800px){
   .info-tip{width:32px;height:32px;min-width:32px;min-height:32px;font-size:14px}
 }
+
+.rfp-checked{font-size:12px;color:var(--mute);margin:-4px 0 8px}
+.rfp-row.rfp-new{outline:2px solid #0b3d6e;background:#e7f0fb}

@@ -501,7 +501,7 @@ function renderDetail() {
   $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = onReject;
   fillMsg(statusLine(last, b), last && canUndo(last) ? 'good' : '', canUndo(last));
   fillXlsx(b);
-  if (contr) { fillDraft(b); fillReplies(b); }
+  if (contr) { fillDraft(b); fillReplies(b); startRepliesPoll(b); } else { stopRepliesPoll(); }
   bindInfoTips($('detail'));
   closeEdit();
 }
@@ -619,8 +619,31 @@ function gapTxt(v) {
   return `<span class="rfp-gap">matches estimate</span>`;
 }
 function contractorByName(name) { return (contractors || []).find(c => c.name === name); }
-async function fillReplies(b) {
+let _repliesTimer = null, _repliesFor = null, _repliesSeen = new Set(), _repliesChecked = null;
+function replyKey(r) { return [r.firm, r.received, r.amount].join('|'); }
+function stopRepliesPoll() {
+  if (_repliesTimer) { clearInterval(_repliesTimer); _repliesTimer = null; }
+  _repliesFor = null;
+}
+function startRepliesPoll(b) {
+  if (!b) { stopRepliesPoll(); return; }
+  if (_repliesFor === b.structure_number && _repliesTimer) return;
+  stopRepliesPoll();
+  _repliesFor = b.structure_number;
+  _repliesTimer = setInterval(() => {
+    if (!sel || sel !== _repliesFor) { stopRepliesPoll(); return; }
+    fillReplies(byKey[sel], { poll: true });
+  }, 60000);
+}
+function fmtChecked(d) {
+  try {
+    return d.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  } catch { return d.toISOString(); }
+}
+
+async function fillReplies(b, opts) {
   const box = $('rfp'); if (!box) return;
+  const isPoll = !!(opts && opts.poll);
   try {
     const d = await j('/api/replies/' + encodeURIComponent(b.bdept));
     const byFirm = Object.fromEntries((d.replies || []).map(r => [r.firm, r]));
@@ -629,7 +652,13 @@ async function fillReplies(b) {
     const n = d.replied || (d.replies || []).filter(r => typeof r.amount === 'number').length;
     const m = invited.length;
     const sample = d.sample ? '<span class="rfp-sample">SAMPLE</span>' : '';
-    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>`;
+    const keys = (d.replies || []).map(replyKey);
+    const isFirst = !_repliesSeen.size || _repliesFor !== b.structure_number;
+    const fresh = isPoll && !isFirst ? keys.filter(k => !_repliesSeen.has(k)) : [];
+    keys.forEach(k => _repliesSeen.add(k));
+    _repliesChecked = new Date();
+    const checked = `<div class="rfp-checked">Last checked ${esc(fmtChecked(_repliesChecked))} · updates every 60s, and when the Clerk bot posts a reply</div>`;
+    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>${checked}`;
     let rows = '';
     if (!invited.length) {
       rows = '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Nothing has been invited yet — shortlist firms in the email draft above.</div>';
@@ -648,7 +677,8 @@ async function fillReplies(b) {
         const note = r && r.note ? `<div class="cite">${esc(r.note)}</div>` : '';
         const samp = r && (r.sample || r.source === 'sample') ? '<span class="rfp-sample">SAMPLE</span>' : '';
         const prof = c.profile ? profileHtml(c, { includeName: false }) : '';
-        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}">
+        const isNew = fresh.includes(replyKey(r || { firm: name }));
+        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}${isNew ? ' rfp-new' : ''}">
           <div class="rfp-top"><div class="rfp-firm">${esc(name)}${samp}</div><div class="rfp-amt">${amt}</div></div>
           <div class="rfp-status">${status}${lowest}${replied ? gapTxt(r.vs_estimate) : ''}</div>
           <div class="rfp-meta">${esc(when)}${note}</div>

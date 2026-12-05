@@ -97,6 +97,24 @@ If `engine/output/replies/<bdept>.json` exists the panel lists it, otherwise "No
 
 `firm`, `received`, `amount` (number, dollars) and `note` are shown; `responsible: false` (optional) drops a quote from the highlight. The lowest remaining `amount` gets a "lowest quote" highlight. The engineer still confirms the firm is responsible and eligible before award.
 
+
+## Bot inbox: contractor replies
+
+The email / Clerk bot can push a quote as soon as the email arrives:
+
+```
+POST /api/inbox/replies/<bdept>
+Header: X-Bot-Key: <bot_inbox_key from ui/config.json or BOT_INBOX_KEY>
+Content-Type: application/json
+
+{"firm": "MIG Corporation", "amount": 18400, "note": "optional"}
+```
+
+A list of those objects is also accepted. The server appends to `engine/output/replies/<bdept>.json` (the same file the Review panel reads). Auth is the same `X-Bot-Key` as `POST /api/inbox/inspector` and `POST /api/inbox/clerk/{structure}`. See `ui/server/bot_inbox.py`. Nothing is sent outward; an engineer still reviews the quote on the page.
+
+The Review panel reloads replies every 60 seconds while a bridge is open, shows a “last checked” time, and highlights new rows.
+
+
 ## Contractor profiles (partial: first round)
 
 Each shortlist firm has a **Profile** expander (`ui/data/contractor_profiles.json`, built by `ui/data/build_profiles.py`): website (checked with curl), MassDOT history from the 3 real bid tabs (contract, rank, amount, low bidder / recommended award, source URL), bridge experience quoted from the firm's own site with the URL, a link to MassDOT prequalification info, and a tag. **Established** = bid on 2+ of the 3 bid tabs; otherwise **Limited history in our data**. Anything no public source states is `not found`. Not done yet: repair-type experience (bearings, diaphragms, scour) and a fuller history beyond these 3 bid tabs.
