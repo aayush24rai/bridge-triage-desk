@@ -147,7 +147,7 @@ function renderDetail() {
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
 
-  $('detail').innerHTML = summary + draftBlock + repliesBlock + prompt + history + '<div class="hh">Details</div>' + details + '<div style="height:70px"></div>';
+  $('detail').innerHTML = summary + draftBlock + repliesBlock + prompt + history + '<div class="hh">Details</div>' + details;
   $('clearSel').onclick = () => select(null);
   $('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(link); $('copyLink').textContent = 'Link copied'; };
   $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = () => decide('Reject');
@@ -181,19 +181,21 @@ const setMsg = (t, c) => { const m = $('msg'); if (m) { m.textContent = t; m.cla
 let editing = false;
 function openEdit() {
   const b = byKey[sel]; editing = true; $('editbox').hidden = false; $('bEdit').textContent = 'Save changes';
-  $('editbox').innerHTML = `<label>Group</label><select id="e_group">${GROUPS.map(g => `<option value="${g}" ${g === b.group ? 'selected' : ''}>${GROUP_META[g].label}</option>`).join('')}</select>
-    <label>Suggested action</label><input id="e_suggested_action" value="${esc(b.suggested_action)}">
-    <label>Est. cost ($)</label><input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="no price yet">
-    <label>Buying path</label><select id="e_buying_path">${Object.keys(PATHS).map(p => `<option value="${p}" ${p === b.buying_path ? 'selected' : ''}>${esc(PATHS[p])}</option>`).join('')}</select>
-    <label>Earliest start</label><input id="e_earliest_start" type="date" value="${esc(b.earliest_start || '')}">
-    <label>Crew</label><input id="e_crew" value="${esc(b.crew || '')}"><span></span><button type="button" id="eCancel">Cancel</button>`;
+  $('editbox').innerHTML = `<label for="e_group">Group</label>
+    <select id="e_group">${GROUPS.map(g => `<option value="${g}" ${g === b.group ? 'selected' : ''}>${GROUP_META[g].label}</option>`).join('')}</select>
+    <label for="e_suggested_action">Suggested action</label>
+    <textarea id="e_suggested_action" rows="3">${esc(b.suggested_action)}</textarea>
+    <label for="e_est_cost">Est. cost ($)</label>
+    <input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="no price yet">
+    <button type="button" class="cancel" id="eCancel">Cancel</button>
+    <div class="cite">The contractor email, if shown above, stays editable in its own box.</div>`;
   $('eCancel').onclick = closeEdit;
+  $('editbox').scrollIntoView({ block: 'nearest' });
 }
 function closeEdit() { editing = false; const e = $('editbox'); if (e) { e.hidden = true; e.innerHTML = ''; } const be = $('bEdit'); if (be) be.textContent = 'Change something first'; }
 function collectEdits() {
   const b = byKey[sel], o = {};
-  const v = { group: $('e_group').value, suggested_action: $('e_suggested_action').value.trim(), est_cost: $('e_est_cost').value === '' ? null : Number($('e_est_cost').value),
-    buying_path: $('e_buying_path').value, earliest_start: $('e_earliest_start').value || null, crew: $('e_crew').value.trim() || null };
+  const v = { group: $('e_group').value, suggested_action: $('e_suggested_action').value.trim(), est_cost: $('e_est_cost').value === '' ? null : Number($('e_est_cost').value) };
   for (const k in v) if (String(v[k] ?? '') !== String(b[k] ?? '')) o[k] = v[k];
   const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to)) o.email_draft = 'text changed';
   return o;
@@ -286,7 +288,7 @@ function renderEmailForm(d) {
     <label class="f2">Subject</label>
     <input id="em_subject" value="${esc(d.subject || '')}">
     <label class="f2">Body</label>
-    <textarea id="em_body" rows="18">${esc(d.body || '')}</textarea>
+    <textarea id="em_body" rows="12">${esc(d.body || '')}</textarea>
     <div class="ebtns">
       <button type="button" id="em_copy">Copy email</button>
       <a id="em_mail" class="btnlink">Open in mail app</a>
