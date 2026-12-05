@@ -396,7 +396,17 @@ function statusLine(row, b) {
   if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
   return `Dismissed by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
 }
-const pathShort = p => PATHS[p] || p || 'Unknown until priced';
+const pathShort = p => {
+  if (!p) return PATHS.unknown;
+  if (PATHS[p]) return PATHS[p];
+  const s = String(p);
+  if (Object.values(PATHS).includes(s)) return s;
+  if (/50,?000|over\s*\$?50/i.test(s) && /sealed|advertis|bid/i.test(s)) return PATHS.over_50k_advertised_sealed_bid;
+  if (/10k|10,?000/i.test(s) && /50/i.test(s) && /quote/i.test(s)) return PATHS['10k_50k_three_written_quotes'];
+  if (/under\s*\$?10|10,?000/i.test(s) && /direct|sound business/i.test(s)) return PATHS.under_10k_sound_business_practices;
+  if (/unknown|not computed|not yet/i.test(s)) return PATHS.unknown;
+  return s;
+};
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
 function sourceLink(source, page) {
@@ -533,7 +543,7 @@ function renderDetail() {
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
       <span>Estimated cost ${infoTip(costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
+      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
       <span>Crew ${infoTip(crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
