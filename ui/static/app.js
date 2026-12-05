@@ -254,7 +254,7 @@ function renderList() {
   $('list').querySelectorAll('.row').forEach(r => r.onclick = () => select(r.dataset.k));
   BridgeMap.setVisible(new Set(items.map(b => b.structure_number)));
 }
-function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); }
+function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); refreshToday(); }
 
 const MOBILE_MQ = window.matchMedia('(max-width: 800px)');
 let mobileTab = 'left', mobilePrev = 'left';
@@ -268,7 +268,7 @@ function setMobileTab(tab) {
     else b.removeAttribute('aria-current');
   });
   const back = $('mBack');
-  if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  if (back) back.hidden = !(isMobile() && mobileTab === 'right' && sel);
   syncLegendMode();
   if (isMobile() && mobileTab === 'mid' && sel && byKey[sel]) showMapSheet(byKey[sel]);
   else hideMapSheet();
@@ -528,9 +528,54 @@ function crewTip(b) {
   return `In-house district crew ${b.crew}. BOOKED_THROUGH on that crew, plus the winter restriction for deck/joint/wearing work, sets the earliest start.`;
 }
 
+
+function refreshToday() {
+  if (window.Today) Today.refresh(todayCtx());
+  const back = $('mBack');
+  if (back && isMobile()) back.hidden = !(mobileTab === 'right' && sel);
+}
+function todayCtx() {
+  return {
+    bridges, decisions, sel, hist: window._hist || [], isMobile: isMobile(),
+    showReview() {
+      if (isMobile()) setMobileTab('right');
+      const d = $('detail'); if (d) d.scrollTop = 0;
+    },
+    open(sn, opts) {
+      const toReview = !opts || opts.tab !== 'map';
+      if (isMobile() && toReview) { mobilePrev = 'left'; mobileTab = 'right'; }
+      select(sn);
+      if (opts && opts.section === 'rfp') {
+        let n = 0;
+        const t = setInterval(() => {
+          const el = document.getElementById('rfp') || document.querySelector('#detail h3.rfp-h');
+          if (el) { el.scrollIntoView({ block: 'start' }); clearInterval(t); }
+          else if (++n > 25) clearInterval(t);
+        }, 80);
+      }
+    },
+    filter(kind) {
+      if (kind === 'safety') safetyOnly = true;
+      else if (kind === 'act') { safetyOnly = false; active = new Set(['act']); }
+      else if (kind === 'verify') { safetyOnly = false; active = new Set(['verify']); }
+      else if (kind === 'replies') { safetyOnly = false; active = new Set(['act', 'contract']); }
+      else return;
+      q = '';
+      const box = $('search'); if (box) box.value = '';
+      renderAll();
+      if (window.BridgeMap) BridgeMap.fitVisible();
+      if (isMobile()) setMobileTab('left');
+    },
+  };
+}
+
 function renderDetail() {
   const b = byKey[sel];
-  if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; return; }
+  if (!b) {
+    if (window.Today) refreshToday();
+    else $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>';
+    return;
+  }
   const gm = GROUP_META[b.group], contr = hasContractor(b);
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
   const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
