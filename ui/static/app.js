@@ -470,6 +470,29 @@ function bindInfoTips(root) {
     };
   });
 }
+// Tooltips use position:fixed and are placed next to their (?) inside the viewport,
+// so a panel edge or overflow never clips them.
+function placeInfoPop(btn) {
+  const pop = btn && btn.querySelector('.info-pop');
+  if (!pop) return;
+  const r = btn.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight, m = 8;
+  pop.style.visibility = 'hidden'; pop.style.display = 'block';
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.display = ''; pop.style.visibility = '';
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(m, Math.min(left, vw - pw - m));
+  let top = r.top - ph - 6;
+  if (top < m) top = Math.min(r.bottom + 6, vh - ph - m);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(Math.max(m, top)) + 'px';
+}
+['mouseover', 'focusin', 'click'].forEach(t => document.addEventListener(t, ev => {
+  const btn = ev.target.closest && ev.target.closest('.info-tip');
+  if (btn) placeInfoPop(btn);
+}, true));
+window.addEventListener('scroll', () => document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open')), true);
+
 function costTip(b) {
   const rs = (b.reasons || []).filter(r => /price|cost|pay item|placeholder rate/i.test(r));
   if (b.est_cost == null) {
@@ -596,6 +619,7 @@ function renderDetail() {
     ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug), today = norm(TODAY_LINE); if (today && (s === today || s.includes(today) || today.includes(s))) return ''; if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
     <div class="kv sm"><span>${labelWithTip('Est. cost', costTip(b))}</span><span>${costTxt}</span><span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
       <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    ${typeof Timeline !== 'undefined' ? Timeline.html(b) : ''}
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
@@ -1227,6 +1251,27 @@ function bindRightResize() {
   });
 }
 
+async function reloadBridges() {
+  const d = await j('/api/bridges');
+  bridges = d.bridges.map(enrichBridge);
+  source = d.source;
+  decisions = d.latest_decisions || {};
+  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
+  const banner = $('sample-banner');
+  if (banner) banner.hidden = source !== 'sample';
+  const note = $('mapnote');
+  if (note) note.textContent = d.path;
+  if ($('data-source')) $('data-source').hidden = !d.path;
+  if (window.BridgeMap) {
+    BridgeMap.setBridges(bridges);
+    BridgeMap.fitVisible();
+  }
+  await loadHist();
+  renderAll();
+  if (sel && byKey[sel]) renderDetail();
+}
+window.reloadBridges = reloadBridges;
+
 /* ----- boot ----- */
 bindSheetModal(); bindMobile(); bindRightResize();
 document.addEventListener('click', ev => {
@@ -1254,13 +1299,7 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   cfg = await j('/api/config');
   $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
-  const d = await j('/api/bridges');
-  bridges = d.bridges.map(enrichBridge); source = d.source; decisions = d.latest_decisions || {};
-  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
-  $('sample-banner').hidden = source !== 'sample';
-  $('mapnote').textContent = d.path;
-  if ($('data-source')) $('data-source').hidden = !d.path;
-  BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
+  await reloadBridges();
   askEngineer(false);
   const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
 })().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });

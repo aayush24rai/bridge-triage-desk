@@ -12,6 +12,7 @@
   <button type="button" id="mMenu" aria-expanded="false" aria-controls="header-menu">Menu</button>
   <div id="header-menu">
     <nav class="refs" aria-label="References">
+      <a href="#upload" id="addReportLink" title="Upload an inspection report PDF">Add inspection report</a>
       <a href="/files/review.xlsx" title="Download the review spreadsheet">Excel sheet</a>
       <a href="/files/decision_log.csv" title="Download the append-only decision log">Decision log</a>
       <a href="/files/CONTEXT.md" target="_blank" rel="noopener">Rules</a>
@@ -38,7 +39,8 @@
     <div class="filters" id="filters"></div>
     <input id="search" placeholder="Search ID, town, BIN…" autocomplete="off">
     <div class="scroll" id="list"></div>
-    <div id="drop" title="Inspector bot trigger comes in a later step">PDF intake: coming with the Inspector trigger</div>
+    <div id="drop" role="button" tabindex="0" title="Upload an inspection report PDF">Drop a PDF here, or tap to choose a report</div>
+    <div id="upload-status" hidden></div>
   </section>
   <section class="col" id="mid">
     <h2>Bridge map</h2>
@@ -86,5 +88,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/static/map.js"></script>
 <script src="/static/app.js"></script>
+<script src="/static/upload.js"></script>
+<script src="/static/timeline.js"></script>
 <script src="/static/today.js"></script>
 </body></html>
