@@ -12,13 +12,13 @@
   <button type="button" id="mMenu" aria-expanded="false" aria-controls="header-menu">Menu</button>
   <div id="header-menu">
     <nav class="refs" aria-label="References">
+      <a href="#howto" id="howto-link" hidden>How this works</a>
       <a href="#upload" id="addReportLink" title="Upload an inspection report PDF">Add inspection report</a>
       <a href="/files/review.xlsx" title="Download the review spreadsheet">Excel sheet</a>
       <a href="/files/decision_log.csv" title="Download the append-only decision log">Decision log</a>
       <a href="/files/CONTEXT.md" target="_blank" rel="noopener">Rules</a>
       <a href="/files/DESIGN_NOTES.md" target="_blank" rel="noopener">Design notes</a>
       <a href="/files/SOURCES.md" target="_blank" rel="noopener">Sources</a>
-      <!-- Room for one more row (e.g. Add inspection report) on a later branch. -->
     </nav>
     <div id="header-tools">
       <span class="pill" id="count"></span>
@@ -29,22 +29,55 @@
   </div>
 </header>
 <div id="menu-backdrop" hidden></div>
+<div id="howto">
+  <div class="howto-steps">
+    <div class="howto-step">
+      <span class="howto-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 5h13M3.5 10h13M3.5 15h8"/><circle cx="15.5" cy="15" r="2.2"/></svg>
+      </span>
+      <div>
+        <b>Triage</b>
+        <span>Every bridge is sorted into Act now, Needs a contractor, Records disagree, Plan or No action.</span>
+      </div>
+    </div>
+    <div class="howto-step">
+      <span class="howto-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/><path d="M9 6.8v4.4M6.8 9h4.4"/></svg>
+      </span>
+      <div>
+        <b>Review</b>
+        <span>Click a bridge to see why, with every fact linked to its source.</span>
+      </div>
+    </div>
+    <div class="howto-step">
+      <span class="howto-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m6.5 10.2 2.4 2.4 4.6-5"/></svg>
+      </span>
+      <div>
+        <b>Decide</b>
+        <span>Approve, edit or reject the drafted action. Every decision is logged.</span>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="howto-dismiss" class="howto-x" aria-label="Dismiss How this works" title="Dismiss">×</button>
+</div>
 <div id="sample-banner" hidden>
   <span class="banner-long">SAMPLE DATA: engine/output/bridges.json was not found, showing ui/sample/bridges.sample.json. Ratings and locations are real, findings are simulated, costs are placeholders.</span>
   <span class="banner-short">SAMPLE DATA — not the live engine file</span>
 </div>
 <main>
   <section class="col" id="left">
-    <h2>Bridges <span id="shown"></span></h2>
+    <h2><span class="h2-left">Bridges <button type="button" class="info-tip" aria-label="About the bridge list"><span class="info-q">?</span><span class="info-pop">Bridges needing action this week come first.</span></button></span> <span id="shown"></span></h2>
     <div class="filters" id="filters"></div>
     <input id="search" placeholder="Search ID, town, BIN…" autocomplete="off">
-    <div class="scroll" id="list"></div>
+    <div class="scroll" id="list"><div class="empty">Loading bridges…</div></div>
     <div id="drop" role="button" tabindex="0" title="Upload an inspection report PDF">Drop a PDF here, or tap to choose a report</div>
     <div id="upload-status" hidden></div>
   </section>
   <section class="col" id="mid">
-    <h2>Bridge map</h2>
+    <h2><span class="h2-left">Bridge map <button type="button" class="info-tip" aria-label="About the map"><span class="info-q">?</span><span class="info-pop">Colour shows the group. Click a bridge to open it.</span></button></span></h2>
     <div id="mapwrap"><div id="map"></div>
+      <div id="map-loading" class="map-loading">Loading bridges…</div>
       <details class="legend-box" id="legend-wrap" open>
         <summary id="legend-toggle">Legend</summary>
         <div class="legend" id="legend"></div>
@@ -55,7 +88,7 @@
   </section>
   <section class="col" id="right">
     <div id="right-resizer" class="col-resizer" title="Drag to resize the Review panel. Double-click to reset." role="separator" aria-orientation="vertical" aria-label="Resize Review panel"></div>
-    <h2><button type="button" id="mBack" hidden>Back</button> Review &amp; decision</h2>
+    <h2><button type="button" id="mBack" hidden>Back</button> <span class="h2-left">Review &amp; decision <button type="button" class="info-tip" aria-label="About Review and decision"><span class="info-q">?</span><span class="info-pop">Why the desk flagged this bridge, the evidence behind it, and the drafted next step for an engineer to approve.</span></button></span></h2>
     <div id="detail" class="scroll"><div class="empty">Select a bridge from the list or the map.</div></div>
   </section>
 </main>

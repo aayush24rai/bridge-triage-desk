@@ -8,7 +8,7 @@ const PATHS = {
   '10k_50k_three_written_quotes': '$10k–$50k: get 3 written quotes',
   over_50k_advertised_sealed_bid: 'Over $50k: public sealed bid',
 };
-let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS.filter(g => g !== 'noreport' && g !== 'none')), q = '', cfg = {}, contractors = [];
+let bridges = [], byKey = {}, decisions = {}, source = '', sel = null, active = new Set(GROUPS), q = '', cfg = {}, contractors = [];
 
 let safetyOnly = false;
 
@@ -207,17 +207,81 @@ window.isSafetyAlert = isSafetyAlert;
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({})); if (!r.ok) throw new Error(t.detail || t.error || r.status); return t; };
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const rat = v => v == null ? '–' : v;
-const DEFAULT_ENGINEER = 'Demo engineer';
-const engineer = () => {
-  let n = '';
-  try { n = (localStorage.getItem('triage.engineer') || '').trim(); } catch (e) {}
-  return (!n || /^test$/i.test(n)) ? DEFAULT_ENGINEER : n;
-};
+const ENGINEER_KEY = 'triage.engineer';
+const ENGINEER_DEFAULT = 'Demo engineer';
+function readStore(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writeStore(key, val) {
+  try {
+    if (val == null) localStorage.removeItem(key);
+    else localStorage.setItem(key, val);
+  } catch { /* private mode or blocked storage */ }
+}
+function engineer() {
+  const n = (readStore(ENGINEER_KEY) || '').trim();
+  return (n && !/^test$/i.test(n)) ? n : ENGINEER_DEFAULT;
+}
+function paintEngineer() {
+  const el = $('who');
+  if (el) el.textContent = 'Engineer: ' + engineer();
+}
 function askEngineer(force) {
-  let n = engineer();
-  if (force) { n = (prompt('Engineer name (goes in the decision log "who" column):', n) || '').trim(); if (n) { try { localStorage.setItem('triage.engineer', n); } catch (e) {} } }
-  $('who').textContent = 'Engineer: ' + engineer();
+  // Never prompt on boot. The name is "Demo engineer" until someone clicks to change it.
+  // Never leave the button or the log unset.
+  if (force) {
+    const typed = prompt('Engineer name (goes in the decision log "who" column):', engineer());
+    if (typed !== null && typed.trim()) writeStore(ENGINEER_KEY, typed.trim());
+  } else if (!(readStore(ENGINEER_KEY) || '').trim() || /^test$/i.test((readStore(ENGINEER_KEY) || '').trim())) {
+    writeStore(ENGINEER_KEY, ENGINEER_DEFAULT);
+  }
+  paintEngineer();
   return engineer();
+}
+
+const HOWTO_KEY = 'triage.howto.dismissed';
+function howtoDismissed() {
+  try { return localStorage.getItem(HOWTO_KEY) === '1'; } catch { return false; }
+}
+function setHowtoDismissed(on) {
+  writeStore(HOWTO_KEY, on ? '1' : null);
+}
+function syncHowto() {
+  const hidden = howtoDismissed();
+  const strip = $('howto');
+  const link = $('howto-link');
+  if (strip) strip.hidden = hidden;
+  if (link) link.hidden = !hidden;
+}
+function bindHowto() {
+  const x = $('howto-dismiss');
+  if (x) x.onclick = () => { setHowtoDismissed(true); syncHowto(); };
+  const link = $('howto-link');
+  if (link) link.onclick = ev => {
+    ev.preventDefault();
+    setHowtoDismissed(false);
+    syncHowto();
+    if (typeof isMobile === 'function' && isMobile() && typeof closeHeaderMenu === 'function') closeHeaderMenu();
+    const strip = $('howto');
+    if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'nearest' });
+  };
+  syncHowto();
+}
+
+function loadingText(count) {
+  return (typeof count === 'number' && count > 0) ? `Loading ${count} bridges…` : 'Loading bridges…';
+}
+function setBridgesLoading(on, count) {
+  const text = loadingText(count);
+  if (on) {
+    if ($('list') && !bridges.length) $('list').innerHTML = `<div class="empty">${text}</div>`;
+    const shown = $('shown'); if (shown && !bridges.length) shown.textContent = '';
+    const ml = $('map-loading');
+    if (ml) { ml.hidden = false; ml.textContent = text; }
+  } else {
+    const ml = $('map-loading');
+    if (ml) ml.hidden = true;
+  }
 }
 
 function filtered() {
@@ -1262,6 +1326,7 @@ function bindRightResize() {
 }
 
 async function reloadBridges() {
+  setBridgesLoading(true, bridges.length || undefined);
   const d = await j('/api/bridges');
   bridges = d.bridges.map(enrichBridge);
   source = d.source;
@@ -1277,13 +1342,16 @@ async function reloadBridges() {
     BridgeMap.fitVisible();
   }
   await loadHist();
+  setBridgesLoading(false);
   renderAll();
   if (sel && byKey[sel]) renderDetail();
 }
 window.reloadBridges = reloadBridges;
 
 /* ----- boot ----- */
-bindSheetModal(); bindMobile(); bindRightResize();
+bindSheetModal(); bindMobile(); bindRightResize(); bindHowto();
+bindInfoTips(document);
+paintEngineer();
 document.addEventListener('click', ev => {
   if (ev.target.closest && ev.target.closest('.info-tip')) return;
   document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open'));
@@ -1308,10 +1376,15 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
   const chatLive = cfg.mode === 'webhook';
-  $('modepill').textContent = chatLive ? 'chat: Grok Bot' : 'chat: preview';
+  $('modepill').textContent = chatLive ? 'Grok Bot: live' : 'chat: preview';
   $('modepill').title = chatLive ? 'Questions in the chat bubble are answered by Grok Bot.' : 'The chat bubble is a demo preview. The Inspector, Clerk and Contractor bots are live.';
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   await reloadBridges();
   askEngineer(false);
   const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
-})().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });
+})().catch(e => {
+  document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`);
+  if ($('list')) $('list').innerHTML = `<div class="empty">Could not load bridges: ${esc(e.message)}</div>`;
+  const ml = $('map-loading');
+  if (ml) { ml.hidden = false; ml.textContent = 'Could not load bridges.'; }
+});

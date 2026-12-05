@@ -27,9 +27,9 @@ The page is one screen in three columns, plus a chat bubble in the corner. It is
 
 The list is the work queue. Each row shows the bridge ID, town, the first reason, a `≠` mark when the report and the NBI disagree, and a badge for the latest decision. Group chips (Act now, Needs a contractor, Records disagree, Plan, No action, No report on file) show counts and filter the list. Search matches ID, town, BIN or structure number.
 
-By default the chips for **No action** and **No report on file** are off, so the first view is bridges that need a decision. The engineer can turn those groups back on. The list is sorted by group (act first, then contract, verify, plan, none, noreport) and then by bridge ID, so the most urgent work is at the top.
+All group chips are on by default, so the list and map show every bridge. The list is sorted by group (act first, then contract, verify, plan, none, noreport) and then by bridge ID, so bridges that need action this week still come first. The engineer can turn groups off to narrow the view.
 
-PDF intake at the bottom of this column is a stub. The Inspector bot will attach here later; it is not wired on this branch.
+New inspection reports are read automatically when they arrive. Drop a PDF at the bottom of this column, or use Add inspection report in the header, to send a report to the Inspector.
 
 ### Center: the map
 
@@ -297,7 +297,6 @@ Already true on this branch, and worth saying out loud:
 Not built yet (and not required for sign-off or the decision log):
 
 - The real Grok Bot webhook behind the bubble.
-- PDF intake / the Inspector trigger on the page.
 - `map/bridge-map.html` from B2 (the swap interface is ready).
 - B1/B2's real `bridges.json` and `review.xlsx`.
 - A live contractor-reply inbox (the panel only reads a local JSON file).
