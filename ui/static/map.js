@@ -4,7 +4,7 @@
  *   BridgeMap.init(elementId, { onSelect: (structure_number) => void })
  *   BridgeMap.setBridges(list)          // list items need: structure_number, lat, lon, group, bdept, town
  *   BridgeMap.setVisible(Set<string>)   // structure_numbers to show (the filtered list)
- *   BridgeMap.select(structure_number)  // flyTo zoom ~15 (0.8s), open the pin popup, bigger highlighted pin
+ *   BridgeMap.select(structure_number)  // jump to zoom ~15 (instant, or ≤0.25s pan if already nearby), open the pin popup, bigger highlighted pin
  *   BridgeMap.select(null)              // clear the selection and zoom back out to fit the visible pins
  *   BridgeMap.fitVisible()              // zoom out to fit visible pins (the page calls it when the group filter changes)
  *   BridgeMap.invalidate()              // call after the map container is shown or resized (mobile tabs)
@@ -32,7 +32,7 @@ window.GROUP_META = {
   noreport: { label: 'No report on file',  color: '#8a94a0' },
 };
 window.BridgeMap = (() => {
-  const ZOOM_SELECTED = 15, FLY_SECONDS = 0.8;
+  const ZOOM_SELECTED = 15, NEAR_PAN_SECONDS = 0.25;
   const R = 6, R_SEL = 9, R_RING = 14;
   let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null, pendingView = null;
 
@@ -44,7 +44,7 @@ window.BridgeMap = (() => {
   function applyPending() {
     if (!pendingView || !mapReady()) return;
     const v = pendingView; pendingView = null;
-    if (v.type === 'fly') map.flyTo([v.lat, v.lon], v.zoom, { duration: FLY_SECONDS });
+    if (v.type === 'fly' || v.type === 'go') goTo(v.lat, v.lon);
     else if (v.type === 'fit') {
       const pts = Object.values(markers).map(m => m.getLatLng());
       if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
@@ -73,10 +73,30 @@ window.BridgeMap = (() => {
   function hidePins() {
     panes().forEach(p => p.classList.add('pins-hidden'));
   }
-  function showPins() {
-    // If a second zoom/fly interrupted the first, stay hidden until the live one ends.
-    if (map && map._animatingZoom) return;
+  function showPins(force) {
+    // During a real zoom animation, stay hidden so CSS-scaled pins don't look huge.
+    // Never stay hidden after an instant setView (zoomend can be skipped) or a cancelled fly.
+    if (!force && map && map._animatingZoom) return;
     panes().forEach(p => p.classList.remove('pins-hidden'));
+  }
+  function goTo(lat, lon) {
+    const dest = L.latLng(lat, lon);
+    if (!mapReady()) {
+      pendingView = { type: 'go', lat, lon };
+      return;
+    }
+    const alreadyZoomed = Math.abs(map.getZoom() - ZOOM_SELECTED) < 0.6;
+    const pt = map.latLngToContainerPoint(dest);
+    const origin = map.latLngToContainerPoint(map.getCenter());
+    const distPx = origin.distanceTo(pt);
+    const size = map.getSize();
+    const near = alreadyZoomed && distPx <= Math.max(180, Math.min(size.x, size.y) * 0.8);
+    // Instant jump for a zoom change or a long pan — flyTo would zoom out, then in.
+    // A short pan only when already close at the selected zoom.
+    if (near) map.setView(dest, ZOOM_SELECTED, { animate: true, duration: NEAR_PAN_SECONDS });
+    else map.setView(dest, ZOOM_SELECTED, { animate: false });
+    showPins(true);
+    requestAnimationFrame(() => showPins(true));
   }
   function restyle() {
     for (const b of bridges) {
@@ -141,10 +161,7 @@ window.BridgeMap = (() => {
       const b = bridges.find(x => x.structure_number === sn);
       if (b && visible && !visible.has(sn)) { visible = null; redraw(); }
       else restyle();
-      if (b && b.lat != null) {
-        if (mapReady()) map.flyTo([b.lat, b.lon], ZOOM_SELECTED, { duration: FLY_SECONDS });
-        else pendingView = { type: 'fly', lat: b.lat, lon: b.lon, zoom: ZOOM_SELECTED };
-      }
+      if (b && b.lat != null) goTo(b.lat, b.lon);
     },
     fitVisible() {
       const pts = Object.values(markers).map(m => m.getLatLng());

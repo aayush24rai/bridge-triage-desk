@@ -27,8 +27,7 @@
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
   "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
   "email": "estimating@migcorporation.com",
-  "email_source": "https://www.migcorporation.com/",
-  "email_guess": false
+  "email_source": "https://www.migcorporation.com/"
  },
  "S&R Corporation": {
   "name": "S&R Corporation",
@@ -74,8 +73,7 @@
   "tag_basis": "bid on 3 of the 3 real MassDOT bid tabs we have",
   "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
   "email": "info@sandrcorp.com",
-  "email_source": "https://www.sandrcorp.com/contact",
-  "email_guess": false
+  "email_source": "https://www.sandrcorp.com/contact"
  },
  "P. Gioioso & Sons Inc": {
   "name": "P. Gioioso & Sons Inc",
@@ -103,10 +101,7 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Limited history in our data",
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@pgioioso.com",
-  "email_source": "guess from official website domain (https://www.pgioioso.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  },
  "Barletta Heavy Division Inc": {
   "name": "Barletta Heavy Division Inc",
@@ -134,10 +129,7 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Limited history in our data",
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@barlettaco.com",
-  "email_source": "guess from official website domain (https://barlettaco.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  },
  "J.F. White Contracting Co": {
   "name": "J.F. White Contracting Co",
@@ -165,10 +157,7 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Limited history in our data",
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@jfwhite.com",
-  "email_source": "guess from official website domain (https://www.jfwhite.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  },
  "New England Infrastructure Inc": {
   "name": "New England Infrastructure Inc",
@@ -212,10 +201,7 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Established",
   "tag_basis": "bid on 3 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@neinfrastructure.com",
-  "email_source": "guess from official website domain (https://www.neinfrastructure.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  },
  "E.T. & L. Corp": {
   "name": "E.T. & L. Corp",
@@ -243,10 +229,7 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Limited history in our data",
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@etlcorp.com",
-  "email_source": "guess from official website domain (https://etlcorp.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  },
  "Northern Construction Service LLC": {
   "name": "Northern Construction Service LLC",
@@ -274,9 +257,6 @@
   "prequalification_url": "https://www.mass.gov/prequalification-program",
   "tag": "Limited history in our data",
   "tag_basis": "bid on 1 of the 3 real MassDOT bid tabs we have",
-  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)",
-  "email": "estimating@northernconstruction.com",
-  "email_source": "guess from official website domain (https://www.northernconstruction.com/); no public address found on the site",
-  "email_guess": true
+  "address_source": "ui/data/contractors.csv (see ui/data/SOURCES.md)"
  }
 }

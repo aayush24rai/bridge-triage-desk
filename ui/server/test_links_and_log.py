@@ -281,14 +281,14 @@ def test_contractor_local_email(tmp_path, monkeypatch):
     cons = drafts.load_contractors()
     mig = next(c for c in cons if c["name"] == "MIG Corporation")
     assert mig["email"] == "mig.quotes@example.com"
-    assert mig.get("email_guess") is False  # a typed local address is confirmed
+    assert not mig.get("email_guess")
     bare = next(c for c in cons if c["name"] == "S&R Corporation")
-    # Public contact from the firm's site, or a flagged guess — never an unmarked invention.
-    if bare.get("email_guess"):
-        assert bare.get("email_source")
-    elif bare.get("email"):
-        assert bare.get("email_source")
-        assert "sandrcorp.com" in bare["email"]
+    # Published on the official contact page — not a guess.
+    assert bare.get("email") == "info@sandrcorp.com"
+    assert bare.get("email_source") == "https://www.sandrcorp.com/contact"
+    assert not bare.get("email_guess")
+    gio = next(c for c in cons if "Gioioso" in c["name"])
+    assert not gio.get("email")  # no published address, and we never guess one
     # write_approved_draft includes cc/bcc
     out = drafts.write_approved_draft("B-16-129", {
         "to": "district@example.com", "cc": "assistant@example.com",
@@ -298,6 +298,14 @@ def test_contractor_local_email(tmp_path, monkeypatch):
     assert "To: district@example.com" in text
     assert "Cc: assistant@example.com" in text
     assert "Bcc: mig.quotes@example.com" in text
+
+    # Fresh templates do not auto-fill To or Bcc with firm or config addresses.
+    sample = next((c for c in cons if c.get("email")), None)
+    assert sample is not None
+    draft = drafts.template_draft({"structure_number": "B16129", "bdept": "B-16-129", "group": "contract", "findings": [{"contract": True}]}, selected=[sample])
+    assert draft["to"] == ""
+    assert draft["bcc"] == ""
+
     # cleanup approved draft in the repo output dir
     out.unlink(missing_ok=True)
 

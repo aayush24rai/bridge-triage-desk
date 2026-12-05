@@ -66,16 +66,27 @@ const RULE_NAME = {
   none: 'Rule 5: No action',
   noreport: 'Rule 6: No report on file',
 };
-const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure' };
+const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure', culvert: 'Culvert', channel: 'Channel' };
+const ELEM_KEYS = ['deck', 'super', 'sub', 'culvert', 'channel'];
 
+function sentences(bits) {
+  return bits.map(s => {
+    s = String(s || '').trim();
+    if (!s) return '';
+    if (!/[.!?]$/.test(s)) s += '.';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }).filter(Boolean).join(' ');
+}
 function whyThisGroup(b) {
+  const label = (window.GROUP_META && GROUP_META[b.group] && GROUP_META[b.group].label) || b.group || '';
   const rule = RULE_NAME[b.group] || ('Rule: ' + (b.group || ''));
-  const bits = [];
+  const num = (/^Rule\s+(\d+)/i.exec(rule) || [])[1];
+  const kicker = (num ? ('Rule ' + num + ' · ' + label) : (rule || label)).toUpperCase();
   const rated = [];
   for (const [srcName, src] of [['newest report', b.report_ratings], ['NBI', b.nbi_ratings]]) {
     if (!src) continue;
-    for (const k of ['deck', 'super', 'sub']) {
-      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k], value: src[k], src: srcName, date: src.date });
+    for (const k of ELEM_KEYS) {
+      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k] || k, value: src[k], src: srcName, date: src.date });
     }
   }
   const low = rated.length ? rated.reduce((a, c) => (c.value < a.value ? c : a)) : null;
@@ -83,37 +94,80 @@ function whyThisGroup(b) {
   const urgentContract = (b.findings || []).filter(f => f.contract && (f.urg === 'Immediate' || f.urg === 'ASAP'));
   const diffs = [];
   if (b.report_ratings && b.nbi_ratings) {
-    for (const k of ['deck', 'super', 'sub']) {
+    for (const k of ELEM_KEYS) {
       const a = b.report_ratings[k], c = b.nbi_ratings[k];
       if (typeof a === 'number' && typeof c === 'number' && a !== c) {
-        diffs.push(`${ELEM_LABEL[k]} ${a} (report${b.report_ratings.date ? ' ' + b.report_ratings.date : ''}) vs NBI ${c}${b.nbi_ratings.date ? ' (' + b.nbi_ratings.date + ')' : ''}`);
+        diffs.push({ label: ELEM_LABEL[k] || k, report: a, nbi: c, date: b.report_ratings.date });
       }
     }
   }
-  const srcDate = r => r && r.date ? ` (${r.src} ${r.date})` : (r ? ` (${r.src})` : '');
+  const when = r => r && r.date ? ` (${String(r.date).replace(/-/g, '\u2011')})` : '';
+  const bits = [];
   if (b.group === 'act') {
-    if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3`);
+    // Rating ≤3 (including culvert/channel — W-09-009 is culvert 3, not deck/super/sub).
+    if (low && low.value <= 3) {
+      if (low.src === 'NBI') bits.push(`The NBI record rates the ${low.label.toLowerCase()} ${low.value}${when(low)}, which is 3 or below`);
+      else bits.push(`The latest report rates the ${low.label.toLowerCase()} ${low.value}${when(low)}, which is 3 or below`);
+    }
+    // Fair-to-Poor / newer report worse than NBI (A-13-024 is super 4 vs NBI 6 — not ≤3, so the
+    // generic fallback used to fire even though the triggering values are on the record).
+    const worse = diffs.filter(d => d.report < d.nbi);
+    const notable = worse.filter(d => d.report <= 4 || (d.nbi - d.report) >= 2);
+    const drops = notable.length ? notable : worse.slice(0, 1);
+    if (drops.length && !(low && low.value <= 3)) {
+      bits.push(drops.map((d, i) => {
+        const dt = d.date ? ` (${String(d.date).replace(/-/g, '\u2011')})` : '';
+        if (i === 0) return `The latest report rates the ${d.label.toLowerCase()} ${d.report}${dt}, but the NBI record still says ${d.nbi}`;
+        return `the ${d.label.toLowerCase()} is ${d.report} in the report and ${d.nbi} in the NBI`;
+      }).join('; '));
+    }
     if (imm.length) bits.push(`Immediate finding: ${imm[0].part}: ${imm[0].desc}`);
-    if (!bits.length) bits.push('Urgent condition on this bridge');
+    else {
+      const asap = (b.findings || []).find(f => f.urg === 'ASAP');
+      if (asap) bits.push(`ASAP finding: ${asap.part}: ${asap.desc}`);
+    }
+    if (!bits.length) {
+      const prose = (b.reasons || []).find(r => /\d/.test(r) || /post|poor|fair|rating|report dated/i.test(r));
+      bits.push(prose || 'This bridge has an urgent condition that needs action now');
+    } else {
+      const extra = (b.reasons || []).find(r => /posting required|posted weight limit|not show it as posted/i.test(r) && !bits.some(s => /posting required|weight limit|not show it as posted/i.test(s)));
+      if (extra) bits.push(extra);
+    }
   } else if (b.group === 'contract') {
     if (urgentContract.length) bits.push(`Urgent contractor work: ${urgentContract[0].part}: ${urgentContract[0].desc}`);
-    else if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3, contractor work needed`);
-    else bits.push((b.reasons || []).find(r => /contractor/i.test(r)) || 'Urgent work in-house crews cannot do');
+    else if (low && low.value <= 3) {
+      const src = low.src === 'NBI' ? 'The NBI record rates' : 'The latest report rates';
+      bits.push(`${src} the ${low.label.toLowerCase()} ${low.value}${when(low)}, which is 3 or below, and this work needs a contractor`);
+    } else bits.push((b.reasons || []).find(r => /contractor/i.test(r)) || 'This work needs a contractor; in-house crews cannot do it');
   } else if (b.group === 'verify') {
-    bits.push(diffs.length ? diffs.join('; ') : 'Newest report differs from the NBI record');
+    if (diffs.length) {
+      bits.push(diffs.map((d, i) => {
+        const dt = d.date ? ` (${String(d.date).replace(/-/g, '\u2011')})` : '';
+        if (i === 0) return `Latest report rates the ${d.label.toLowerCase()} ${d.report}${dt}, but the NBI record still says ${d.nbi}`;
+        return `the ${d.label.toLowerCase()} is ${d.report} in the report and ${d.nbi} in the NBI`;
+      }).join('; '));
+    } else bits.push('The newest report differs from the NBI record');
   } else if (b.group === 'plan') {
     const f = (b.findings || []).find(x => x.urg === 'Prioritize' || x.urg === 'Schedule') || (b.findings || [])[0];
     bits.push(f ? `${f.urg || 'Planned'} work: ${f.part}` : 'Work to schedule with the district crew');
   } else if (b.group === 'none') {
-    bits.push(low ? `No urgent findings; lowest rating ${low.value}${srcDate(low)}` : 'No urgent findings; stay on the inspection cycle');
+    bits.push(low ? `No urgent findings; the lowest rating is ${low.value}${when(low)}` : 'No urgent findings; stay on the inspection cycle');
   } else {
-    bits.push('No report on file; NBI record only' + (low ? `. Lowest NBI rating ${low.value} on ${low.label}` : ''));
+    bits.push('No report on file; the NBI record is all we have' + (low ? `. The lowest NBI rating is ${low.value} on the ${low.label.toLowerCase()}` : ''));
   }
-  return {
-    title: 'Why this is ' + ((window.GROUP_META && GROUP_META[b.group] && GROUP_META[b.group].label) || b.group),
-    line: bits.join('. '),
-    rule,
-  };
+  let next = GROUP_EXPLAIN[b.group] || '';
+  if (label && next.toLowerCase().startsWith(label.toLowerCase() + ':')) {
+    next = next.slice(label.length + 1).trim();
+    next = next.charAt(0).toUpperCase() + next.slice(1);
+  }
+  const line = sentences(bits);
+  // Don't repeat a sentence already in the reason (e.g. "No report on file…").
+  const first = (next.match(/^.+?[.]/) || [''])[0].trim();
+  if (first && line.toLowerCase().includes(first.replace(/[.]$/, '').toLowerCase())) {
+    next = next.slice(next.indexOf(first) + first.length).trim();
+    if (next) next = next.charAt(0).toUpperCase() + next.slice(1);
+  }
+  return { kicker, line, next, rule, tip: [line, rule].filter(Boolean).join(' ') };
 }
 
 function statusBadges(b) {
@@ -218,12 +272,26 @@ function setMobileTab(tab) {
   syncLegendMode();
   if (isMobile() && mobileTab === 'mid' && sel && byKey[sel]) showMapSheet(byKey[sel]);
   else hideMapSheet();
-  document.querySelector('header') && document.querySelector('header').classList.remove('menu-open');
+  closeHeaderMenu();
   const menuBtn = $('mMenu'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
   if (mobileTab === 'mid' && window.BridgeMap) {
     requestAnimationFrame(() => BridgeMap.invalidate());
     setTimeout(() => BridgeMap.invalidate(), 80);
   }
+}
+function setHeaderMenu(open) {
+  const hdr = document.querySelector('header');
+  const menuBtn = $('mMenu');
+  const back = $('menu-backdrop');
+  if (hdr) hdr.classList.toggle('menu-open', !!open);
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (back) back.hidden = !open;
+}
+function closeHeaderMenu() {
+  const hdr = document.querySelector('header');
+  if (!hdr || !hdr.classList.contains('menu-open')) return false;
+  setHeaderMenu(false);
+  return true;
 }
 function bindMobile() {
   const tabs = $('mobile-tabs');
@@ -245,17 +313,22 @@ function bindMobile() {
     menuBtn.onclick = ev => {
       ev.stopPropagation();
       const hdr = menuBtn.closest('header');
-      const open = !hdr.classList.contains('menu-open');
-      hdr.classList.toggle('menu-open', open);
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      setHeaderMenu(!hdr.classList.contains('menu-open'));
     };
     document.addEventListener('click', ev => {
       const hdr = document.querySelector('header');
+      const menu = $('header-menu');
+      const back = $('menu-backdrop');
       if (!hdr || !hdr.classList.contains('menu-open')) return;
-      if (hdr.contains(ev.target)) return;
-      hdr.classList.remove('menu-open');
-      menuBtn.setAttribute('aria-expanded', 'false');
+      if (menu && menu.contains(ev.target)) return;
+      if (menuBtn.contains(ev.target)) return;
+      closeHeaderMenu();
     });
+    const back = $('menu-backdrop');
+    if (back && !back.dataset.bound) {
+      back.dataset.bound = '1';
+      back.onclick = ev => { ev.preventDefault(); closeHeaderMenu(); };
+    }
   }
   if (isMobile()) setMobileTab(mobileTab);
   else syncLegendMode();
@@ -323,7 +396,7 @@ function bridgeFromHash() {
   return byKey[k] ? k : (bridges.find(x => x.bdept === k && (x.contract_needed || (x.findings || []).length)) || bridges.find(x => x.bdept === k) || {}).structure_number || null;
 }
 window.addEventListener('hashchange', () => { const k = bridgeFromHash(); if (k && k !== sel) select(k); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeSheetModal()) { e.preventDefault(); return; } if (sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeHeaderMenu()) { e.preventDefault(); return; } if (closeSheetModal()) { e.preventDefault(); return; } if (sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
 
 /* Which CONTEXT.md section 4 rule fired for a reason text. Group rule numbers: act 1, contract 2, verify 3, plan 4, none 5, noreport 6. */
 const RULE_NO = { act: 1, contract: 2, verify: 3, plan: 4, none: 5, noreport: 6 };
@@ -347,7 +420,17 @@ function statusLine(row, b) {
   if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
   return `Dismissed by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
 }
-const pathShort = p => PATHS[p] || p || 'Unknown until priced';
+const pathShort = p => {
+  if (!p) return PATHS.unknown;
+  if (PATHS[p]) return PATHS[p];
+  const s = String(p);
+  if (Object.values(PATHS).includes(s)) return s;
+  if (/50,?000|over\s*\$?50/i.test(s) && /sealed|advertis|bid/i.test(s)) return PATHS.over_50k_advertised_sealed_bid;
+  if (/10k|10,?000/i.test(s) && /50/i.test(s) && /quote/i.test(s)) return PATHS['10k_50k_three_written_quotes'];
+  if (/under\s*\$?10|10,?000/i.test(s) && /direct|sound business/i.test(s)) return PATHS.under_10k_sound_business_practices;
+  if (/unknown|not computed|not yet/i.test(s)) return PATHS.unknown;
+  return s;
+};
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
 function sourceLink(source, page) {
@@ -367,9 +450,15 @@ function ratingsTable(b) {
 }
 
 const WINTER_ELEMS = new Set(['Deck', 'Joints', 'Wearing']);
-function infoTip(text) {
+function infoTip(text, tight) {
   if (!text) return '';
-  return `<button type="button" class="info-tip" aria-label="Why this value"><span class="info-q">?</span><span class="info-pop">${esc(text)}</span></button>`;
+  return `<button type="button" class="info-tip${tight ? ' tight' : ''}" aria-label="Why this value"><span class="info-q">?</span><span class="info-pop">${esc(text)}</span></button>`;
+}
+function labelWithTip(text, tip) {
+  const parts = String(text).split(' ');
+  const last = parts.pop();
+  const head = parts.length ? parts.join(' ') + ' ' : '';
+  return `${esc(head)}<span class="tip-tail">${esc(last)}${infoTip(tip)}</span>`;
 }
 function bindInfoTips(root) {
   (root || document).querySelectorAll('.info-tip').forEach(btn => {
@@ -381,6 +470,29 @@ function bindInfoTips(root) {
     };
   });
 }
+// Tooltips use position:fixed and are placed next to their (?) inside the viewport,
+// so a panel edge or overflow never clips them.
+function placeInfoPop(btn) {
+  const pop = btn && btn.querySelector('.info-pop');
+  if (!pop) return;
+  const r = btn.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight, m = 8;
+  pop.style.visibility = 'hidden'; pop.style.display = 'block';
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.display = ''; pop.style.visibility = '';
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(m, Math.min(left, vw - pw - m));
+  let top = r.top - ph - 6;
+  if (top < m) top = Math.min(r.bottom + 6, vh - ph - m);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(Math.max(m, top)) + 'px';
+}
+['mouseover', 'focusin', 'click'].forEach(t => document.addEventListener(t, ev => {
+  const btn = ev.target.closest && ev.target.closest('.info-tip');
+  if (btn) placeInfoPop(btn);
+}, true));
+window.addEventListener('scroll', () => document.querySelectorAll('.info-tip.open').forEach(o => o.classList.remove('open')), true);
+
 function costTip(b) {
   const rs = (b.reasons || []).filter(r => /price|cost|pay item|placeholder rate/i.test(r));
   if (b.est_cost == null) {
@@ -448,23 +560,20 @@ function renderDetail() {
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
   const last = decisions[sel];
   const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
-  const todayLine = (b.group === 'act' && b.est_cost == null)
-    ? '<div class="today">Today: site visit / emergency temp repair scope; price pending pay-item match</div>' : '';
+  const TODAY_LINE = 'Today: site visit / emergency temp repair scope; price pending pay-item match';
+  const todayLine = (b.group === 'act' && b.est_cost == null) ? `<div class="today">${TODAY_LINE}</div>` : '';
   const safetyBanner = isSafetyAlert(b) ? `<div class="safety-banner">${esc(safetyText(b))}</div>` : '';
 
   const summary = `<div class="card">
     <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
-    ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker">${esc(w.title)}</div><div class="why-line">${esc(w.line)} → <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.rule)}</a></div></div>`; })()}
+    ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker"><a href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.kicker)}</a></div><div class="why-line">${esc(w.line)}</div>${w.next ? `<div class="why-next">${esc(w.next)}</div>` : ''}</div>`; })()}
     ${safetyBanner}
-    <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>${infoTip(whyThisGroup(b).line + ' → ' + whyThisGroup(b).rule)}
-      ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
-      ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
-    <div class="gexplain">${esc(GROUP_EXPLAIN[b.group] || '')}</div>
+    <div class="flags">${statusBadges(b)}<span class="badge group" style="background:${gm.color};color:#fff">${esc(gm.label)}${infoTip(whyThisGroup(b).tip, true)}</span>${b.records_disagree && b.group !== 'verify' ? '<span class="badge rec" title="newest report differs from the NBI record">records disagree</span>' : ''}${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
     ${todayLine}
-    ${b.suggested_action ? `<div class="sug">${esc(b.suggested_action)}</div>` : ''}
-    <div class="kv sm"><span>Est. cost ${infoTip(costTip(b))}</span><span>${costTxt}</span><span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
-      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
+    ${(() => { const sug = (b.suggested_action || '').trim(); if (!sug) return ''; const w = whyThisGroup(b); const norm = s => s.toLowerCase().replace(/\breport\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); const n = norm(w.next || ''), s = norm(sug), today = norm(TODAY_LINE); if (today && (s === today || s.includes(today) || today.includes(s))) return ''; if (n && (n.includes(s) || s.includes(n))) return ''; return `<div class="sug">${esc(sug)}</div>`; })()}
+    <div class="kv sm"><span>${labelWithTip('Est. cost', costTip(b))}</span><span>${costTxt}</span><span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}<div class="cite">Contractor availability, not a safety clearance</div></span></div>
     ${typeof Timeline !== 'undefined' ? Timeline.html(b) : ''}
     <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
@@ -487,10 +596,10 @@ function renderDetail() {
   const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>Estimated cost ${infoTip(costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
-      <span>How we can hire ${infoTip(hireTip(b))}</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
-      <span>Earliest start ${infoTip(startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
-      <span>Crew ${infoTip(crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
+      <span>${labelWithTip('Estimated cost', costTip(b))}</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
+      <span>${labelWithTip('How we can hire', hireTip(b))}</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>${labelWithTip('Earliest start', startTip(b))}</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
+      <span>${labelWithTip('Crew', crewTip(b))}</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
   const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
     det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
     det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
@@ -836,14 +945,11 @@ function firmEmail(name) {
 }
 function collectEmailDraft() {
   if (!$('em_subject')) return null;
-  const names = selectedFirmNames();
-  const fromFirms = names.map(firmEmail).filter(Boolean);
-  const extra = splitAddrs($('em_bcc') && $('em_bcc').value);
-  const bcc = [...new Set([...fromFirms, ...extra])].join(', ');
+  // Never auto-add shortlisted firm emails; only what the engineer typed or filled.
   return {
     to: $('em_to').value.trim(),
     cc: ($('em_cc') && $('em_cc').value.trim()) || '',
-    bcc,
+    bcc: ($('em_bcc') && $('em_bcc').value.trim()) || '',
     subject: $('em_subject').value.trim(),
     body: $('em_body').value,
   };
@@ -892,8 +998,12 @@ async function fillDraft(b) {
 }
 function renderEmailForm(d) {
   const box = $('email-draft'); if (!box) return;
-  const toDefault = d.to || (cfg && cfg.to_email) || '';
-  window._draft0 = { to: toDefault, cc: d.cc || '', bcc: d.bcc || '', subject: d.subject || '', body: d.body || '' };
+  // Leave To/Bcc blank on a fresh template so a demo cannot accidentally mail a real firm.
+  const saved = d.source === 'decision_log';
+  const toDefault = saved ? (d.to || '') : '';
+  const ccDefault = saved ? (d.cc || '') : (d.cc || '');
+  const bccDefault = saved ? (d.bcc || '') : '';
+  window._draft0 = { to: toDefault, cc: ccDefault, bcc: bccDefault, subject: d.subject || '', body: d.body || '' };
   const selected = new Set(d.selected || []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
@@ -907,16 +1017,19 @@ function renderEmailForm(d) {
   const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
+    <div class="sim-note">Simulated data, do not send to real contractors</div>
     <div class="firms">${firms}</div>
     <div class="cite">Established / Limited reflects the three MassDOT bid tabs in this dataset, not firm size. Open a firm for experience and sources.</div>
     <label class="f2">To</label>
-    <input id="em_to" value="${esc(toDefault)}" placeholder="${esc(toPh)}" autocomplete="off">
+    <div class="to-row"><input id="em_to" value="${esc(toDefault)}" placeholder="${esc(toPh)}" autocomplete="off">
+      <button type="button" id="em_fill" title="Add published (or locally typed) addresses of the checked firms to To">Fill from profile</button></div>
+    <div class="cite" id="em_sources"></div>
     <label class="f2">Cc</label>
-    <input id="em_cc" value="${esc(d.cc || '')}" placeholder="optional" autocomplete="off">
+    <input id="em_cc" value="${esc(ccDefault)}" placeholder="optional" autocomplete="off">
     <label class="f2">Bcc</label>
     <div id="em_bcc_chips" class="bcc-chips"></div>
-    <input id="em_bcc" value="" placeholder="additional Bcc addresses (optional)" autocomplete="off">
-    <div class="cite">Bcc keeps firms from seeing each other's names. Checked firms are added here automatically.</div>
+    <input id="em_bcc" value="${esc(bccDefault)}" placeholder="additional Bcc addresses (optional)" autocomplete="off">
+    <div class="cite">Checked firms are not added to To, Cc, or Bcc until you click Fill from profile. Use Bcc if you want firms not to see each other.</div>
     <label class="f2">Subject</label>
     <input id="em_subject" value="${esc(d.subject || '')}">
     <label class="f2">Body</label>
@@ -930,29 +1043,61 @@ function renderEmailForm(d) {
   box.querySelectorAll('.firm input').forEach(cb => { cb.onchange = onFirmChange; });
   $('em_copy').onclick = copyEmail;
   $('em_reset').onclick = resetDraft;
+  $('em_fill').onclick = fillFromProfile;
   ['em_to', 'em_cc', 'em_bcc', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
   renderBccChips();
   updateMailto();
+}
+function sourceLinkHtml(url) {
+  if (!url || url === 'typed on this server') return url ? 'typed on this server' : '';
+  if (/^https?:\/\//i.test(url)) return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//i, ''))}</a>`;
+  return esc(url);
 }
 function renderBccChips() {
   const box = $('em_bcc_chips'); if (!box) return;
   const names = selectedFirmNames();
   if (!names.length) {
-    box.innerHTML = '<span class="muted">Check firms above to Bcc them.</span>';
+    box.innerHTML = '<span class="muted">Check firms above, then Fill from profile to add published addresses.</span>';
     return;
   }
   box.innerHTML = names.map(name => {
     const c = (contractors || []).find(x => x.name === name) || {};
     const em = firmEmail(name);
-    if (em && c.email_guess)
-      return `<button type="button" class="bcc-chip need guess" data-name="${esc(name)}" title="${esc(c.email_source || 'Guessed from the firm website domain; verify before sending')}">${esc(name)}: ${esc(em)} (guess, verify)</button>`;
-    if (em) return `<span class="bcc-chip" data-name="${esc(name)}" title="${esc(em)}">${esc(name)} <span class="muted">${esc(em)}</span></span>`;
-    return `<button type="button" class="bcc-chip need" data-name="${esc(name)}">${esc(name)}: email needed</button>`;
+    if (em) {
+      const src = c.email_source ? ` · ${sourceLinkHtml(c.email_source)}` : '';
+      return `<span class="bcc-chip" data-name="${esc(name)}">${esc(name)} <span class="muted">${esc(em)}${src}</span></span>`;
+    }
+    return `<button type="button" class="bcc-chip need" data-name="${esc(name)}">${esc(name)}: No published email</button>`;
   }).join('');
   box.querySelectorAll('.bcc-chip.need').forEach(b => b.onclick = () => addFirmEmail(b.dataset.name));
 }
+function fillFromProfile() {
+  const names = selectedFirmNames();
+  const srcBox = $('em_sources');
+  if (!names.length) {
+    if (srcBox) srcBox.innerHTML = '';
+    $('em_msg').textContent = 'Check at least one firm first.';
+    return;
+  }
+  const added = [], skipped = [], bits = [];
+  names.forEach(name => {
+    const c = (contractors || []).find(x => x.name === name) || {};
+    const em = firmEmail(name);
+    if (!em) { skipped.push(name); return; }
+    added.push(em);
+    const src = c.email_source ? sourceLinkHtml(c.email_source) : '';
+    bits.push(`${esc(name)}: ${esc(em)}${src ? ' · ' + src : ''}`);
+  });
+  const merged = [...new Set([...splitAddrs($('em_to').value), ...added])];
+  $('em_to').value = merged.join(', ');
+  if (srcBox) srcBox.innerHTML = bits.length ? ('From profile: ' + bits.join('; ')) : '';
+  updateMailto();
+  let msg = added.length ? ('Filled To with ' + added.length + ' published address' + (added.length === 1 ? '' : 'es') + '.') : 'No published email for the selected firms.';
+  if (skipped.length) msg += ' Skipped (no published email): ' + skipped.join(', ') + '.';
+  $('em_msg').textContent = msg;
+}
 async function addFirmEmail(name) {
-  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo). If this is a guess, verify it first:', firmEmail(name) || '') || '').trim();
+  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo):', '') || '').trim();
   if (!email) return;
   try {
     const r = await j('/api/contractors/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email }) });
@@ -962,7 +1107,7 @@ async function addFirmEmail(name) {
     });
     else {
       const c = (contractors || []).find(x => x.name === name);
-      if (c) { c.email = r.email; c.email_guess = false; }
+      if (c) { c.email = r.email; c.email_source = 'typed on this server'; }
     }
     renderBccChips(); updateMailto();
     $('em_msg').textContent = 'Saved ' + name + ' email on this server only.';
@@ -973,7 +1118,7 @@ async function onFirmChange() {
   if (!sel) return;
   try {
     const d = await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: selectedFirmNames() }) });
-    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; renderBccChips(); updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need. Bcc chips follow the checked firms.'; }
+    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; renderBccChips(); updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need. Addresses stay blank until you click Fill from profile.'; }
   } catch (e) { $('em_msg').textContent = e.message; }
 }
 async function resetDraft() {
@@ -997,7 +1142,7 @@ function updateMailto() {
   const missing = selectedFirmNames().filter(n => !firmEmail(n));
   a.title = (to.length || cc.length || bcc.length)
     ? 'Opens your mail app with To, Cc and Bcc filled in'
-    : (missing.length ? 'Some shortlisted firms still need an email address (amber chips). To can be the district inbox.' : 'Add a To address (district inbox) and/or firm emails to Bcc. The subject and body will still be included.');
+    : (missing.length ? 'Some shortlisted firms have no published email. To stays blank until you type an address or click Fill from profile.' : 'Add a To address, or use Fill from profile for published firm emails. The subject and body will still be included.');
 }
 async function copyEmail() {
   const d = collectEmailDraft() || {};
@@ -1061,6 +1206,27 @@ function bindRightResize() {
   });
 }
 
+async function reloadBridges() {
+  const d = await j('/api/bridges');
+  bridges = d.bridges.map(enrichBridge);
+  source = d.source;
+  decisions = d.latest_decisions || {};
+  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
+  const banner = $('sample-banner');
+  if (banner) banner.hidden = source !== 'sample';
+  const note = $('mapnote');
+  if (note) note.textContent = d.path;
+  if ($('data-source')) $('data-source').hidden = !d.path;
+  if (window.BridgeMap) {
+    BridgeMap.setBridges(bridges);
+    BridgeMap.fitVisible();
+  }
+  await loadHist();
+  renderAll();
+  if (sel && byKey[sel]) renderDetail();
+}
+window.reloadBridges = reloadBridges;
+
 /* ----- boot ----- */
 bindSheetModal(); bindMobile(); bindRightResize();
 document.addEventListener('click', ev => {
@@ -1081,20 +1247,14 @@ MOBILE_MQ.addEventListener('change', () => {
   }
 });
 $('who').onclick = () => askEngineer(true);
-if ($('hazCount')) $('hazCount').onclick = ev => { ev.preventDefault(); safetyOnly = !safetyOnly; renderAll(); if (window.BridgeMap) BridgeMap.fitVisible(); };
+if ($('hazCount')) $('hazCount').onclick = ev => { ev.preventDefault(); safetyOnly = !safetyOnly; renderAll(); if (window.BridgeMap) BridgeMap.fitVisible(); if (isMobile()) closeHeaderMenu(); };
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
   $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
-  const d = await j('/api/bridges');
-  bridges = d.bridges.map(enrichBridge); source = d.source; decisions = d.latest_decisions || {};
-  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
-  $('sample-banner').hidden = source !== 'sample';
-  $('mapnote').textContent = d.path;
-  if ($('data-source')) $('data-source').hidden = !d.path;
-  BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
+  await reloadBridges();
   askEngineer(false);
   const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
 })().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });
