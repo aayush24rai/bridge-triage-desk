@@ -10,6 +10,9 @@
  *   BridgeMap.view()                    // {zoom, bounds} for the bot context
  * If map/bridge-map.html is embedded in an iframe instead, implement these same calls with postMessage
  * and keep the select / select(null) / fitVisible behaviour above.
+ *
+ * Markers are L.circleMarker (fixed CSS pixels), never L.circle (metres, which blow up at zoom 15).
+ * Zoom animation on markers is off so a fly-to cannot CSS-scale the overlay and fill the map.
  */
 window.GROUP_META = {
   act:      { label: 'Act now',            color: '#d92d20' },
@@ -21,10 +24,11 @@ window.GROUP_META = {
 };
 window.BridgeMap = (() => {
   const ZOOM_SELECTED = 15, FLY_SECONDS = 0.8;
+  const R = 6, R_SEL = 9, R_RING = 14;
   let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null;
   function style(b) {
     const sel = b.structure_number === selected;
-    return { radius: sel ? 13 : 6, color: sel ? '#111' : 'rgba(0,0,0,.35)', weight: sel ? 4 : 1,
+    return { radius: sel ? R_SEL : R, color: sel ? '#111' : 'rgba(0,0,0,.35)', weight: sel ? 2 : 1,
              fillColor: GROUP_META[b.group]?.color || '#999', fillOpacity: .95 };
   }
   function popupHtml(b) {
@@ -44,7 +48,7 @@ window.BridgeMap = (() => {
     }
     if (selected && markers[selected]) {
       const ll = markers[selected].getLatLng();
-      halo = L.circleMarker(ll, { radius: 22, color: '#0b3d6e', weight: 3, fill: false, interactive: false }).addTo(layer);
+      halo = L.circleMarker(ll, { radius: R_RING, color: '#0b3d6e', weight: 2, fill: false, interactive: false }).addTo(layer);
       markers[selected].bringToFront();
       markers[selected].openPopup();
     }
@@ -52,9 +56,10 @@ window.BridgeMap = (() => {
   return {
     init(id, opts) {
       onSelect = opts.onSelect;
-      map = L.map(id, { preferCanvas: true }).setView([42.2, -71.8], 8);
+      map = L.map(id, { preferCanvas: false, markerZoomAnimation: false, zoomAnimation: true }).setView([42.2, -71.8], 8);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
       layer = L.layerGroup().addTo(map);
+      map.on('zoomend', redraw);
       new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById(id));
     },
     setBridges(list) { bridges = list; redraw(); },
