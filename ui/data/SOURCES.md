@@ -1,3 +1,12 @@
+The desk reads `engine/output/bridges.json` when that file is present, otherwise
+`ui/sample/bridges.sample.json`. The path currently in use is shown in a small
+footer on the map, and the Sources link in that footer opens this page.
+
+Public contact emails collected from each firm's official website are stored in
+`ui/data/contractor_profiles.json` with the source URL. Addresses we could not
+find on the site are prefills only and are labeled **guess, verify** in the UI —
+never as confirmed.
+
 # Contractor shortlist used by the UI
 
 `contractors.csv` is a copy of the research file `/workspace/contractors/contractors_sample.csv`

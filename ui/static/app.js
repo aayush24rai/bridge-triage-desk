@@ -1092,6 +1092,7 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
   $('sample-banner').hidden = source !== 'sample';
   $('mapnote').textContent = d.path;
+  if ($('data-source')) $('data-source').hidden = !d.path;
   BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
   askEngineer(false);
   const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
