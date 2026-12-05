@@ -1,0 +1,20 @@
+{
+  "sample": true,
+  "note": "SAMPLE placeholder quotes for the hackathon demo. Not real bids.",
+  "replies": [
+    {
+      "firm": "New England Infrastructure Inc",
+      "received": "2026-12-02T16:10:00-05:00",
+      "amount": 159000,
+      "note": "SAMPLE placeholder quote — not a real bid.",
+      "source": "sample"
+    },
+    {
+      "firm": "MIG Corporation",
+      "received": "2026-12-04T09:20:00-05:00",
+      "amount": 171200,
+      "note": "SAMPLE placeholder quote — not a real bid.",
+      "source": "sample"
+    }
+  ]
+}

@@ -176,12 +176,13 @@ def test_internal_routes_200(client):
         "/files/source/ashfield_A-13-025_burton_hill_rd_2025.pdf",
         "/files/source/ashfield_A-13-028_watson_rd_2025.pdf",
         "/api/review-row/B-16-044",
+        "/api/review_sheet",
     ]:
         r = client.get(url)
         assert r.status_code == 200, f"{url} -> {r.status_code} {r.text[:200]}"
-    # fallback spreadsheet is a real xlsx and is marked SAMPLE
+    # served workbook is a real xlsx (B2's file if present, otherwise the SAMPLE fallback)
     wb = load_workbook(io.BytesIO(client.get("/files/review.xlsx").content))
-    assert wb.sheetnames[0] == "review (SAMPLE)"
+    assert wb.sheetnames
     # simulated PDF is served as a PDF; Ashfield (unbundled) is an HTML extract
     assert client.get("/files/source/B-16-044_4TE_Boston_routine_2021-11-06.pdf").headers["content-type"].startswith("application/pdf")
     ash = client.get("/files/source/ashfield_A-13-024_williamsburg_rd_2025.pdf")
@@ -191,9 +192,23 @@ def test_internal_routes_200(client):
     assert client.get("/files/source/not-a-real-file.pdf").status_code == 404
     cfg = client.get("/api/config").json()
     assert cfg["review_xlsx"] is True
-    assert cfg["review_xlsx_source"] == "fallback-sample"
-    row = client.get("/api/review-row/B-16-044").json()
-    assert row["exists"] is True and row["row"]
+    assert cfg["review_xlsx_source"] in ("b2", "fallback-sample", "fallback")
+    sheet = client.get("/api/review_sheet").json()
+    assert sheet["source"] in ("b2", "fallback")
+    assert sheet["sheets"]
+    review = next((s for s in sheet["sheets"] if "review" in s["name"].lower()), sheet["sheets"][0])
+    assert review["headers"]
+    # Prefer a Bridge ID that is actually in the served sheet (B2's file or the fallback).
+    ids = []
+    if "Bridge ID" in review["headers"]:
+        i = review["headers"].index("Bridge ID")
+        ids = [str(r["cells"][i]) for r in review["rows"] if i < len(r["cells"]) and r["cells"][i]]
+    bdept = "B-16-044" if "B-16-044" in ids else (ids[0] if ids else None)
+    if bdept:
+        row = client.get("/api/review-row/" + bdept).json()
+        assert row["exists"] is True and row["row"]
+        hit = next(r for r in review["rows"] if bdept in [str(c) for c in r["cells"] if c is not None])
+        assert hit["n"] == row["row"]
 
 
 def test_withdraw_api(client):
@@ -217,3 +232,61 @@ def test_withdraw_api(client):
         "who": "Priya Shah", "bridge": b["structure_number"], "decision": "Withdrawn",
     })
     assert again.status_code == 400
+
+
+def test_rfp_replies_sample_and_add(client, tmp_path, monkeypatch):
+    import app as ui_app
+    monkeypatch.setattr(ui_app, "REPLIES_DIR", tmp_path)
+    d = client.get("/api/replies/B-16-129").json()
+    assert d["sample"] is True
+    assert d["replied"] == 2
+    assert d["invited_count"] >= 2
+    assert any(r.get("lowest") for r in d["replies"])
+    assert all("SAMPLE" in (r.get("note") or "").upper() or r.get("source") == "sample" for r in d["replies"])
+    mig = next(r for r in d["replies"] if r["firm"] == "MIG Corporation")
+    assert mig["amount"] == 27400
+    if d.get("est_cost") is not None:
+        assert mig["vs_estimate"] == mig["amount"] - float(d["est_cost"])
+    else:
+        assert mig["vs_estimate"] is None
+    r = client.post("/api/replies/B-16-129", json={"firm": "E.T. & L. Corp", "amount": 29900, "note": "manual test"})
+    assert r.status_code == 200, r.text
+    data = r.json()
+    added = next(x for x in data["replies"] if x["firm"] == "E.T. & L. Corp")
+    assert added["source"] == "manual" and added["amount"] == 29900
+    assert data["replied"] == 3
+    assert (tmp_path / "B-16-129.json").exists()
+    # still includes the sample rows
+    assert any(x["firm"] == "MIG Corporation" for x in data["replies"])
+
+
+def test_contractor_local_email(tmp_path, monkeypatch):
+    import email_draft as drafts
+    path = tmp_path / "contractor_emails.local.json"
+    monkeypatch.setattr(drafts, "LOCAL_EMAILS", path)
+    assert drafts.load_local_emails() == {}
+    try:
+        drafts.save_local_email("MIG Corporation", "placeholder@example.com")
+        assert False, "placeholder must be rejected"
+    except ValueError:
+        pass
+    data = drafts.save_local_email("MIG Corporation", "mig.quotes@example.com")
+    assert data["MIG Corporation"] == "mig.quotes@example.com"
+    assert path.exists()
+    cons = drafts.load_contractors()
+    mig = next(c for c in cons if c["name"] == "MIG Corporation")
+    assert mig["email"] == "mig.quotes@example.com"
+    # CSV still has no invented emails for others
+    bare = next(c for c in cons if c["name"] == "S&R Corporation")
+    assert not bare.get("email")
+    # write_approved_draft includes cc/bcc
+    out = drafts.write_approved_draft("B-16-129", {
+        "to": "district@example.com", "cc": "assistant@example.com",
+        "bcc": "mig.quotes@example.com", "subject": "Quote request", "body": "Please quote.",
+    })
+    text = out.read_text(encoding="utf-8")
+    assert "To: district@example.com" in text
+    assert "Cc: assistant@example.com" in text
+    assert "Bcc: mig.quotes@example.com" in text
+    # cleanup approved draft in the repo output dir
+    out.unlink(missing_ok=True)

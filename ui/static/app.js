@@ -47,12 +47,50 @@ function renderList() {
 }
 function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); }
 
+const MOBILE_MQ = window.matchMedia('(max-width: 800px)');
+let mobileTab = 'left', mobilePrev = 'left';
+function isMobile() { return MOBILE_MQ.matches; }
+function setMobileTab(tab) {
+  mobileTab = tab || 'left';
+  document.body.classList.remove('mobile-tab-left', 'mobile-tab-mid', 'mobile-tab-right');
+  document.body.classList.add('mobile-tab-' + mobileTab);
+  document.querySelectorAll('#mobile-tabs button').forEach(b => {
+    if (b.dataset.tab === mobileTab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  const back = $('mBack');
+  if (back) back.hidden = !(isMobile() && mobileTab === 'right');
+  if (mobileTab === 'mid' && window.BridgeMap) {
+    requestAnimationFrame(() => BridgeMap.invalidate());
+    setTimeout(() => BridgeMap.invalidate(), 80);
+  }
+}
+function bindMobile() {
+  const tabs = $('mobile-tabs');
+  if (tabs && !tabs.dataset.bound) {
+    tabs.dataset.bound = '1';
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.tab !== 'right') mobilePrev = b.dataset.tab;
+      setMobileTab(b.dataset.tab);
+    });
+  }
+  const back = $('mBack');
+  if (back && !back.dataset.bound) {
+    back.dataset.bound = '1';
+    back.onclick = () => setMobileTab(mobilePrev || 'left');
+  }
+  if (isMobile()) setMobileTab(mobileTab);
+}
 function select(sn, fromMap) {
   const b = byKey[sn];
   if (b && !active.has(b.group)) { active.add(b.group); renderFilters(); }
   sel = sn || null;
   renderList(); renderDetail(); updateCtx();
-  BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup
+  if (isMobile() && sel) {
+    if (mobileTab !== 'right') mobilePrev = fromMap ? 'mid' : mobileTab;
+    setMobileTab('right');
+  }
+  BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup; after the tab switch on mobile
   if (sel) { if (location.hash !== '#bridge=' + sel) history.replaceState(null, '', '#bridge=' + encodeURIComponent(sel)); }
   else history.replaceState(null, '', location.pathname + location.search);
   const r = document.querySelector('.row.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
@@ -63,7 +101,7 @@ function bridgeFromHash() {
   return byKey[k] ? k : (bridges.find(x => x.bdept === k && (x.contract_needed || (x.findings || []).length)) || bridges.find(x => x.bdept === k) || {}).structure_number || null;
 }
 window.addEventListener('hashchange', () => { const k = bridgeFromHash(); if (k && k !== sel) select(k); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (closeSheetModal()) { e.preventDefault(); return; } if (sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
 
 /* Which CONTEXT.md section 4 rule fired for a reason text. Group rule numbers: act 1, contract 2, verify 3, plan 4, none 5, noreport 6. */
 const RULE_NO = { act: 1, contract: 2, verify: 3, plan: 4, none: 5, noreport: 6 };
@@ -129,7 +167,7 @@ function renderDetail() {
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
   const draftBlock = contr ? '<h3>Contractor email draft</h3><div id="email-draft">Loading draft…</div>' : '';
-  const repliesBlock = contr ? '<h3>Contractor replies</h3><div id="replies" class="muted">Loading…</div>' : '';
+  const repliesBlock = contr ? '<h3 class="rfp-h">RFP replies</h3><div id="rfp"><div class="muted">Loading…</div></div>' : '';
 
   const prompt = `<h3>Decision</h3><div class="ask">Do you agree with this recommendation?</div>
     <div id="editbox" hidden></div>
@@ -166,26 +204,175 @@ function renderDetail() {
 }
 async function fillXlsx(b) {
   const a = $('xlsxLink'); if (!a) return;
-  a.className = ''; a.href = '/files/review.xlsx'; a.target = '_blank';
-  a.title = 'Download the review spreadsheet and find this Bridge ID';
+  a.className = ''; a.href = '/files/review.xlsx'; a.removeAttribute('target');
+  a.title = 'Open the review spreadsheet in this page (download is still available in the preview)';
   a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept;
+  let row = null;
   try {
     const r = await j('/api/review-row/' + encodeURIComponent(b.bdept));
     if (a !== $('xlsxLink')) return; // selection changed
-    a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (r.row ? `, row ${r.row}` : ' (not in the sheet: group ' + b.group + ')');
-    if (r.source === 'fallback') a.title = (source === 'sample' ? 'Fallback spreadsheet from sample data (marked SAMPLE). ' : 'Fallback spreadsheet generated because B2 has not built review.xlsx yet. ') + 'Find this Bridge ID in the sheet.';
-  } catch { /* link still works; row number omitted */ }
+    row = r.row || null;
+    a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (row ? `, row ${row}` : ' (not in the sheet: group ' + b.group + ')');
+    if (r.source === 'fallback') a.title = (source === 'sample' ? 'Fallback spreadsheet from sample data (marked SAMPLE). ' : 'Fallback spreadsheet generated because B2 has not built review.xlsx yet. ') + 'Opens a preview; use Download .xlsx in the dialog if you need the file.';
+  } catch { /* preview still works; row number omitted */ }
+  a.onclick = ev => { ev.preventDefault(); openSheetModal(b.bdept, row); };
 }
+let _sheetData = null, _sheetName = null, _sheetHL = null, _sheetBdept = null, _sheetAll = false;
+function closeSheetModal() {
+  const m = $('sheet-modal'); if (!m || m.hidden) return false;
+  m.hidden = true; return true;
+}
+function sheetRowsForBridge(sh, highlightRow, bdept) {
+  const headers = sh.headers || [];
+  const i = headers.findIndex(h => String(h).toLowerCase() === 'bridge id');
+  return (sh.rows || []).filter(r => {
+    if (highlightRow && r.n === highlightRow) return true;
+    if (bdept && i >= 0 && String((r.cells || [])[i] ?? '') === bdept) return true;
+    return false;
+  });
+}
+function renderSheet(name, highlightRow) {
+  const data = _sheetData; if (!data) return;
+  const sheets = data.sheets || [];
+  const sh = sheets.find(s => s.name === name) || sheets[0];
+  if (!sh) { $('sheet-table-wrap').innerHTML = '<div class="muted empty">This workbook has no sheets.</div>'; return; }
+  _sheetName = sh.name;
+  const tabs = $('sheet-tabs');
+  if (sheets.length > 1) {
+    tabs.hidden = false;
+    tabs.innerHTML = sheets.map(s => `<button type="button" class="${s.name === sh.name ? 'on' : ''}" data-name="${esc(s.name)}">${esc(s.name)}</button>`).join('');
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => renderSheet(b.dataset.name, highlightRow));
+  } else { tabs.hidden = true; tabs.innerHTML = ''; }
+  const fillsFor = (fills, i) => (fills && fills[i]) ? ` style="background:${fills[i]}"` : '';
+  const oneMode = !_sheetAll && ((_sheetBdept || highlightRow) && /review/i.test(sh.name));
+  const matches = oneMode ? sheetRowsForBridge(sh, highlightRow, _sheetBdept) : null;
+  const toggle = ( /review/i.test(sh.name) && (_sheetBdept || highlightRow) )
+    ? `<label class="sheet-toggle"><input type="checkbox" id="sheet-all" ${_sheetAll ? 'checked' : ''}> Show all bridges</label>`
+    : '';
+  if (oneMode && matches && matches.length) {
+    const blocks = matches.map(r => {
+      const kv = (sh.headers || []).map((h, i) => {
+        const v = (r.cells || [])[i];
+        return `<div class="sheet-kv"><dt>${esc(h)}</dt><dd>${v == null || v === '' ? '—' : esc(String(v))}</dd></div>`;
+      }).join('');
+      return `<article class="sheet-one" id="${r.n === highlightRow ? 'sheet-hl' : ''}"><h3>Row ${r.n}${_sheetBdept ? ' · ' + esc(_sheetBdept) : ''}</h3><dl>${kv}</dl></article>`;
+    }).join('');
+    $('sheet-table-wrap').innerHTML = toggle + blocks;
+  } else {
+    const head = `<tr><th class="rn"></th>${(sh.headers || []).map((h,i) => `<th${fillsFor(sh.header_fills, i)}>${esc(h)}</th>`).join('')}</tr>`;
+    const body = (sh.rows || []).map(r => {
+      const hl = highlightRow && r.n === highlightRow ? ' class="hl"' : '';
+      const id = highlightRow && r.n === highlightRow ? ' id="sheet-hl"' : '';
+      const cells = (r.cells || []).map((c,i) => `<td${fillsFor(r.fills, i)}>${c == null ? '' : esc(String(c))}</td>`).join('');
+      return `<tr${hl}${id}><td class="rn">${r.n}</td>${cells}</tr>`;
+    }).join('');
+    $('sheet-table-wrap').innerHTML = toggle + `<table class="sheet-table">${head}${body}</table>`;
+    const hl = $('sheet-hl'); if (hl) hl.scrollIntoView({ block: 'center' });
+  }
+  const box = $('sheet-all');
+  if (box) box.onchange = () => { _sheetAll = box.checked; renderSheet(_sheetName, _sheetHL); };
+}
+async function openSheetModal(bdept, row) {
+  const m = $('sheet-modal'); if (!m) { location.href = '/files/review.xlsx'; return; }
+  m.hidden = false;
+  $('sheet-table-wrap').innerHTML = '<div class="muted empty">Loading…</div>';
+  $('sheet-title').textContent = 'review.xlsx';
+  $('sheet-meta').textContent = bdept ? ('Finding Bridge ID ' + bdept + (row ? ', row ' + row : '')) : '';
+  try {
+    const data = await j('/api/review_sheet');
+    _sheetData = data; _sheetHL = row || null; _sheetBdept = bdept || null; _sheetAll = false;
+    $('sheet-title').textContent = data.filename || 'review.xlsx';
+    const bits = [];
+    if (data.source === 'fallback') bits.push(data.data_source === 'sample' ? 'SAMPLE fallback spreadsheet' : 'Fallback spreadsheet (B2 has not built review.xlsx yet)');
+    else bits.push('B2 review.xlsx');
+    if (bdept) bits.push('Bridge ID ' + bdept + (row ? ', row ' + row : ' (not in the first sheet)'));
+    $('sheet-meta').textContent = bits.join(' · ');
+    const first = (data.sheets || [])[0];
+    renderSheet(first ? first.name : null, row);
+  } catch (e) {
+    $('sheet-table-wrap').innerHTML = '<div class="muted empty">Could not load the sheet: ' + esc(e.message) + '. Use Download .xlsx instead.</div>';
+  }
+}
+function bindSheetModal() {
+  const m = $('sheet-modal'); if (!m || m.dataset.bound) return;
+  m.dataset.bound = '1';
+  $('sheet-close').onclick = () => closeSheetModal();
+  m.querySelector('.sheet-backdrop').onclick = () => closeSheetModal();
+}
+function fmtReceived(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  } catch { return iso; }
+}
+function gapTxt(v) {
+  if (v == null || typeof v !== 'number') return '';
+  const abs = money(Math.abs(v));
+  if (v < 0) return `<span class="rfp-gap under">${abs} under estimate</span>`;
+  if (v > 0) return `<span class="rfp-gap over">${abs} over estimate</span>`;
+  return `<span class="rfp-gap">matches estimate</span>`;
+}
+function contractorByName(name) { return (contractors || []).find(c => c.name === name); }
 async function fillReplies(b) {
-  const box = $('replies'); if (!box) return;
+  const box = $('rfp'); if (!box) return;
   try {
     const d = await j('/api/replies/' + encodeURIComponent(b.bdept));
-    if (!d.replies.length) { box.innerHTML = 'No replies yet'; return; }
-    box.className = '';
-    box.innerHTML = d.replies.map(r => `<div class="reply ${r.lowest ? 'low' : ''}"><b>${esc(r.firm)}</b> <span class="muted">${esc(r.received || '')}</span>
-      <span class="amt">${typeof r.amount === 'number' ? money(r.amount) : esc(r.amount ?? '')}</span>${r.lowest ? '<span class="badge good">lowest quote</span>' : ''}${r.note ? `<div class="cite">${esc(r.note)}</div>` : ''}</div>`).join('') +
-      '<div class="cite">Lowest quote is highlighted; the engineer confirms it is responsible and eligible before award.</div>';
-  } catch (e) { box.textContent = 'Could not load replies: ' + e.message; }
+    const byFirm = Object.fromEntries((d.replies || []).map(r => [r.firm, r]));
+    const invited = d.invited && d.invited.length ? d.invited.slice() : Object.keys(byFirm);
+    for (const r of d.replies || []) if (r.firm && !invited.includes(r.firm)) invited.push(r.firm);
+    const n = d.replied || (d.replies || []).filter(r => typeof r.amount === 'number').length;
+    const m = invited.length;
+    const sample = d.sample ? '<span class="rfp-sample">SAMPLE</span>' : '';
+    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>`;
+    let rows = '';
+    if (!invited.length) {
+      rows = '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Nothing has been invited yet — shortlist firms in the email draft above.</div>';
+    } else {
+      const ordered = invited.map(name => {
+        const r = byFirm[name];
+        return { name, r, amount: r && typeof r.amount === 'number' ? r.amount : Infinity };
+      }).sort((a, b) => a.amount - b.amount);
+      rows = ordered.map(({ name, r }) => {
+        const c = contractorByName(name) || { name };
+        const replied = r && typeof r.amount === 'number';
+        const status = replied ? '<span class="badge good">Replied</span>' : '<span class="badge">Waiting</span>';
+        const lowest = r && r.lowest ? '<span class="badge good">Lowest</span>' : '';
+        const amt = replied ? money(r.amount) : '—';
+        const when = r && r.received ? fmtReceived(r.received) : '';
+        const note = r && r.note ? `<div class="cite">${esc(r.note)}</div>` : '';
+        const samp = r && (r.sample || r.source === 'sample') ? '<span class="rfp-sample">SAMPLE</span>' : '';
+        const prof = c.profile || c.name ? profileHtml(c) : '';
+        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}">
+          <div class="rfp-top"><div class="rfp-firm">${esc(name)}${samp}</div><div class="rfp-amt">${amt}</div></div>
+          <div class="rfp-status">${status}${lowest}${replied ? gapTxt(r.vs_estimate) : ''}</div>
+          <div class="rfp-meta">${esc(when)}${note}</div>
+          ${prof}
+        </div>`;
+      }).join('');
+    }
+    const firmOpts = (invited.length ? invited : (contractors||[]).map(c=>c.name)).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+      + (contractors||[]).filter(c => !invited.includes(c.name)).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+    const emptyHint = (!n && invited.length) ? '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Waiting on the invited firms.</div>' : '';
+    const form = `<form class="rfp-add" id="rfpAdd">
+      <label>Firm <select name="firm" required>${firmOpts}</select></label>
+      <label>Amount <input name="amount" type="number" min="0" step="0.01" required placeholder="0"></label>
+      <label>Note <input name="note" placeholder="optional"></label>
+      <button type="submit">Add reply</button>
+      <div class="cite" id="rfpMsg"></div>
+    </form>`;
+    box.innerHTML = title + (d.sample ? '<div class="cite">Placeholder SAMPLE quotes for the demo — not real bids.</div>' : '') + emptyHint + rows + form;
+    const formEl = $('rfpAdd');
+    formEl.onsubmit = async ev => {
+      ev.preventDefault();
+      const fd = new FormData(formEl);
+      const body = { firm: fd.get('firm'), amount: Number(fd.get('amount')), note: fd.get('note') || '' };
+      $('rfpMsg').textContent = 'Saving…';
+      try {
+        await j('/api/replies/' + encodeURIComponent(b.bdept), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        fillReplies(b);
+      } catch (e) { $('rfpMsg').textContent = e.message; }
+    };
+  } catch (e) { box.innerHTML = '<div class="muted">Could not load replies: ' + esc(e.message) + '</div>'; }
 }
 
 /* ----- decisions (written by the server through engine/decision_log.py; values stay Approve / Edit / Reject / Withdrawn) ----- */
@@ -259,7 +446,7 @@ function collectEdits() {
   const b = byKey[sel], o = {};
   const v = { group: $('e_group').value, suggested_action: $('e_suggested_action').value.trim(), est_cost: $('e_est_cost').value === '' ? null : Number($('e_est_cost').value) };
   for (const k in v) if (String(v[k] ?? '') !== String(b[k] ?? '')) o[k] = v[k];
-  const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to)) o.email_draft = 'text changed';
+  const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to || d.cc !== window._draft0.cc || d.bcc !== window._draft0.bcc)) o.email_draft = 'text changed';
   return o;
 }
 async function decide(kind) {
@@ -303,9 +490,26 @@ $('cform').onsubmit = async ev => {
 
 
 /* ----- Contractor email draft (deterministic Clerk template; hook in ui/server/email_draft.py) ----- */
+function splitAddrs(s) {
+  return (s || '').split(/[,;]+/).map(x => x.trim()).filter(x => x.includes('@'));
+}
+function firmEmail(name) {
+  const c = (contractors || []).find(x => x.name === name);
+  return (c && c.email) || '';
+}
 function collectEmailDraft() {
   if (!$('em_subject')) return null;
-  return { to: $('em_to').value.trim(), subject: $('em_subject').value.trim(), body: $('em_body').value };
+  const names = selectedFirmNames();
+  const fromFirms = names.map(firmEmail).filter(Boolean);
+  const extra = splitAddrs($('em_bcc') && $('em_bcc').value);
+  const bcc = [...new Set([...fromFirms, ...extra])].join(', ');
+  return {
+    to: $('em_to').value.trim(),
+    cc: ($('em_cc') && $('em_cc').value.trim()) || '',
+    bcc,
+    subject: $('em_subject').value.trim(),
+    body: $('em_body').value,
+  };
 }
 const NF = 'not found';
 const link = (u, t) => u && u !== NF ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : NF;
@@ -335,7 +539,8 @@ async function fillDraft(b) {
 }
 function renderEmailForm(d) {
   const box = $('email-draft'); if (!box) return;
-  window._draft0 = { to: d.to || '', subject: d.subject || '', body: d.body || '' };
+  const toDefault = d.to || (cfg && cfg.to_email) || '';
+  window._draft0 = { to: toDefault, cc: d.cc || '', bcc: d.bcc || '', subject: d.subject || '', body: d.body || '' };
   const selected = new Set(d.selected || []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
@@ -346,11 +551,18 @@ function renderEmailForm(d) {
     : d.source === 'decision_log'
       ? 'Showing the last saved draft. Use “Reset to template” to regenerate from the current shortlist.'
       : 'Deterministic Clerk template (no LLM). The real Clerk / Grok Bot can replace this text later. Nothing is sent until you approve; this page does not send email.';
+  const toPh = d.to_placeholder || (cfg && cfg.to_placeholder) || 'MassDOT district inbox (sender)';
   box.innerHTML = `<div class="cite">${esc(KIND_LABEL[d.kind] || d.kind)}</div>
     <div class="cite">${esc(note)}</div>
     <div class="firms">${firms}</div>
     <label class="f2">To</label>
-    <input id="em_to" value="${esc(d.to || '')}" placeholder="${esc(d.to_placeholder || 'contractor email (from MassDOT prequal list)')}" autocomplete="off">
+    <input id="em_to" value="${esc(toDefault)}" placeholder="${esc(toPh)}" autocomplete="off">
+    <label class="f2">Cc</label>
+    <input id="em_cc" value="${esc(d.cc || '')}" placeholder="optional" autocomplete="off">
+    <label class="f2">Bcc</label>
+    <div id="em_bcc_chips" class="bcc-chips"></div>
+    <input id="em_bcc" value="" placeholder="additional Bcc addresses (optional)" autocomplete="off">
+    <div class="cite">Bcc keeps firms from seeing each other's names. Checked firms are added here automatically.</div>
     <label class="f2">Subject</label>
     <input id="em_subject" value="${esc(d.subject || '')}">
     <label class="f2">Body</label>
@@ -364,15 +576,47 @@ function renderEmailForm(d) {
   box.querySelectorAll('.firm input').forEach(cb => { cb.onchange = onFirmChange; });
   $('em_copy').onclick = copyEmail;
   $('em_reset').onclick = resetDraft;
-  ['em_to', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
+  ['em_to', 'em_cc', 'em_bcc', 'em_subject', 'em_body'].forEach(id => $(id).addEventListener('input', updateMailto));
+  renderBccChips();
   updateMailto();
+}
+function renderBccChips() {
+  const box = $('em_bcc_chips'); if (!box) return;
+  const names = selectedFirmNames();
+  if (!names.length) {
+    box.innerHTML = '<span class="muted">Check firms above to Bcc them.</span>';
+    return;
+  }
+  box.innerHTML = names.map(name => {
+    const em = firmEmail(name);
+    if (em) return `<span class="bcc-chip" data-name="${esc(name)}" title="${esc(em)}">${esc(name)} <span class="muted">${esc(em)}</span></span>`;
+    return `<button type="button" class="bcc-chip need" data-name="${esc(name)}">${esc(name)}: email needed</button>`;
+  }).join('');
+  box.querySelectorAll('.bcc-chip.need').forEach(b => b.onclick = () => addFirmEmail(b.dataset.name));
+}
+async function addFirmEmail(name) {
+  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo):', '') || '').trim();
+  if (!email) return;
+  try {
+    const r = await j('/api/contractors/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email }) });
+    if (r.contractors) contractors = r.contractors.map(c => {
+      const prev = (contractors || []).find(x => x.name === c.name) || {};
+      return Object.assign({}, prev, c);
+    });
+    else {
+      const c = (contractors || []).find(x => x.name === name);
+      if (c) c.email = r.email;
+    }
+    renderBccChips(); updateMailto();
+    $('em_msg').textContent = 'Saved ' + name + ' email on this server only.';
+  } catch (e) { $('em_msg').textContent = e.message; }
 }
 function selectedFirmNames() { return [...document.querySelectorAll('#email-draft .firm input:checked')].map(i => i.dataset.name); }
 async function onFirmChange() {
   if (!sel) return;
   try {
     const d = await j('/api/draft/email/' + encodeURIComponent(sel), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ selected: selectedFirmNames() }) });
-    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need.'; }
+    if (d.show) { $('em_subject').value = d.subject; $('em_body').value = d.body; if (!$('em_to').value) $('em_to').value = d.to || ''; renderBccChips(); updateMailto(); $('em_msg').textContent = 'Template updated for the new shortlist. Re-apply any body edits you still need. Bcc chips follow the checked firms.'; }
   } catch (e) { $('em_msg').textContent = e.message; }
 }
 async function resetDraft() {
@@ -385,18 +629,35 @@ async function resetDraft() {
 }
 function updateMailto() {
   const a = $('em_mail'); if (!a) return;
-  const addrs = ($('em_to').value || '').split(/[,;]+/).map(s => s.trim()).filter(s => s.includes('@'));
-  a.href = 'mailto:' + addrs.map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent($('em_subject').value || '') + '&body=' + encodeURIComponent($('em_body').value || '');
-  a.title = addrs.length ? 'Opens your mail app with this draft' : 'No email addresses on file (To is a placeholder). Your mail app will open with the subject and body only.';
+  const d = collectEmailDraft() || {};
+  const to = splitAddrs(d.to), cc = splitAddrs(d.cc), bcc = splitAddrs(d.bcc);
+  const q = [];
+  if (cc.length) q.push('cc=' + cc.map(encodeURIComponent).join(','));
+  if (bcc.length) q.push('bcc=' + bcc.map(encodeURIComponent).join(','));
+  q.push('subject=' + encodeURIComponent(d.subject || ''));
+  q.push('body=' + encodeURIComponent(d.body || ''));
+  a.href = 'mailto:' + to.map(encodeURIComponent).join(',') + '?' + q.join('&');
+  const missing = selectedFirmNames().filter(n => !firmEmail(n));
+  a.title = (to.length || cc.length || bcc.length)
+    ? 'Opens your mail app with To, Cc and Bcc filled in'
+    : (missing.length ? 'Some shortlisted firms still need an email address (amber chips). To can be the district inbox.' : 'Add a To address (district inbox) and/or firm emails to Bcc. The subject and body will still be included.');
 }
 async function copyEmail() {
   const d = collectEmailDraft() || {};
-  const text = `To: ${d.to || 'contractor email (from MassDOT prequal list)'}\nSubject: ${d.subject || ''}\n\n${d.body || ''}`;
-  try { await navigator.clipboard.writeText(text); $('em_msg').textContent = 'Copied to clipboard.'; }
+  const text = `To: ${d.to || 'MassDOT district inbox (sender)'}\nCc: ${d.cc || ''}\nBcc: ${d.bcc || ''}\nSubject: ${d.subject || ''}\n\n${d.body || ''}`;
+  try { await navigator.clipboard.writeText(text); $('em_msg').textContent = 'Copied to clipboard (includes Cc and Bcc).'; }
   catch { $('em_msg').textContent = 'Could not copy automatically; select the body and copy it manually.'; }
 }
 
 /* ----- boot ----- */
+bindSheetModal(); bindMobile();
+MOBILE_MQ.addEventListener('change', () => {
+  if (!isMobile()) {
+    document.body.classList.remove('mobile-tab-left','mobile-tab-mid','mobile-tab-right');
+    const back = $('mBack'); if (back) back.hidden = true;
+    if (window.BridgeMap) BridgeMap.invalidate();
+  } else setMobileTab(mobileTab || 'left');
+});
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {

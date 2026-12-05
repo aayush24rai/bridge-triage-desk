@@ -8,8 +8,11 @@ the same writer the Excel import uses, into engine/output/decision_log.csv.
 """
 import json
 import os
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -31,12 +34,36 @@ GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
 app = FastAPI(title="Bridge Triage Desk")
 _cache = {"key": None, "data": None}
 _xlsx_cache = {"key": None, "data": None, "source": None}
+ET = ZoneInfo("America/New_York")
+SAMPLE_REPLIES = UI / "sample" / "replies"
+
+
+def asset_version() -> str:
+    """Short git sha for cache-busting static URLs; file mtime if git is unavailable."""
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=REPO, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        pth = UI / "static" / "map.js"
+        return str(int(pth.stat().st_mtime)) if pth.exists() else "1"
+
+
+@app.middleware("http")
+async def no_cache_ui(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 
 def config() -> dict:
     p = UI / "config.json"
     c = json.loads(p.read_text()) if p.exists() else {}
-    return {"mode": c.get("mode", "mock"), "webhook_url": c.get("webhook_url", ""), "webhook_key": c.get("webhook_key", "")}
+    return {"mode": c.get("mode", "mock"), "webhook_url": c.get("webhook_url", ""), "webhook_key": c.get("webhook_key", ""), "to_email": (c.get("to_email") or c.get("engineer_email") or c.get("district_email") or "").strip()}
 
 
 def load_bridges() -> dict:
@@ -168,21 +195,150 @@ def api_review_row(bdept: str):
     return {"exists": True, "source": "fallback", "row": row}
 
 
+@app.get("/api/review_sheet")
+def api_review_sheet():
+    """JSON preview of the same workbook /files/review.xlsx serves (B2 file, else generated fallback)."""
+    if REVIEW_XLSX.exists():
+        preview = xlsx.preview_workbook(REVIEW_XLSX)
+        preview.update(source="b2", filename="review.xlsx")
+        return preview
+    bundle = fallback_review()
+    preview = xlsx.preview_workbook(bundle["data"])
+    fname = "review-SAMPLE.xlsx" if bundle["source"] == "sample" else "review.xlsx"
+    preview.update(source="fallback", filename=fname, data_source=bundle["source"])
+    return preview
+
+
+def _replies_path(bdept: str) -> Path:
+    safe = "".join(ch for ch in bdept if ch.isalnum() or ch in "-_.")
+    if not safe or safe != bdept:
+        raise HTTPException(400, "bad bridge id")
+    return REPLIES_DIR / f"{safe}.json"
+
+
+def _load_replies_file(bdept: str) -> tuple[list, str | None, bool]:
+    """Prefer engine/output/replies/<bdept>.json; else the marked sample file."""
+    real = _replies_path(bdept)
+    sample = SAMPLE_REPLIES / f"{bdept}.json"
+    def _rel(path: Path) -> str:
+        try:
+            return str(path.resolve().relative_to(REPO))
+        except ValueError:
+            return str(path)
+    if real.exists():
+        raw = json.loads(real.read_text(encoding="utf-8"))
+        src = _rel(real)
+    elif sample.exists():
+        raw = json.loads(sample.read_text(encoding="utf-8"))
+        src = _rel(sample)
+    else:
+        return [], None, False
+    sample_flag = bool(raw.get("sample")) if isinstance(raw, dict) else False
+    rows = raw.get("replies", []) if isinstance(raw, dict) else raw
+    if not isinstance(rows, list):
+        rows = []
+    if any(isinstance(r, dict) and (r.get("sample") or r.get("source") == "sample") for r in rows):
+        sample_flag = True
+    return rows, src, sample_flag
+
+
+def _annotate_replies(rows: list, est_cost=None) -> list:
+    ok = [r for r in rows if isinstance(r.get("amount"), (int, float)) and r.get("responsible", True) is not False]
+    low = min((r["amount"] for r in ok), default=None)
+    out = []
+    for r in rows:
+        item = dict(r)
+        item["lowest"] = low is not None and r in ok and r["amount"] == low
+        if isinstance(item.get("amount"), (int, float)) and est_cost is not None:
+            item["vs_estimate"] = item["amount"] - float(est_cost)
+        else:
+            item["vs_estimate"] = None
+        out.append(item)
+    out.sort(key=lambda r: (0, r["amount"]) if isinstance(r.get("amount"), (int, float)) else (1, 0))
+    return out
+
+
+
+def _bridge_by_bdept(bdept: str) -> dict | None:
+    """A Bridge ID can appear more than once (different structure numbers). Prefer the
+    actionable record with a cost, not a noreport sibling."""
+    hits = [x for x in load_bridges()["by_sn"].values() if x.get("bdept") == bdept]
+    if not hits:
+        return None
+    def score(b):
+        g = b.get("group")
+        return (
+            0 if b.get("contract_needed") or g in ("act", "contract", "plan", "verify") else 1,
+            0 if b.get("est_cost") is not None else 1,
+        )
+    hits.sort(key=score)
+    return hits[0]
+
+
+def _invited_for(b: dict) -> list[str]:
+    try:
+        d = drafts.draft_for(b)
+        return list(d.get("selected") or [])
+    except Exception:
+        return []
+
+
 @app.get("/api/replies/{bdept}")
 def api_replies(bdept: str):
-    """Contractor replies from engine/output/replies/<bdept>.json: [{firm, received, amount, note}]
-    (a {"replies": [...]} wrapper is accepted). Optional "responsible": false drops a quote from the
-    lowest-quote highlight. Missing file = no replies yet."""
-    p = REPLIES_DIR / f"{bdept}.json"
-    if not p.exists():
-        return {"replies": [], "source": None}
-    data = json.loads(p.read_text(encoding="utf-8"))
-    data = data.get("replies", []) if isinstance(data, dict) else data
-    ok = [r for r in data if isinstance(r.get("amount"), (int, float)) and r.get("responsible", True) is not False]
-    low = min((r["amount"] for r in ok), default=None)
-    for r in data:
-        r["lowest"] = low is not None and r in ok and r["amount"] == low
-    return {"replies": data, "source": str(p.relative_to(REPO))}
+    """Contractor replies from engine/output/replies/<bdept>.json, else ui/sample/replies.
+    Each item: {firm, received, amount, note, source}. Lowest responsible quote is flagged.
+    invited is the draft shortlist (or suggested contractors)."""
+    rows, src, sample_flag = _load_replies_file(bdept)
+    b = _bridge_by_bdept(bdept)
+    invited = _invited_for(b) if b else []
+    for r in rows:
+        if r.get("firm") and r["firm"] not in invited:
+            invited.append(r["firm"])
+    est = b.get("est_cost") if b else None
+    return {
+        "replies": _annotate_replies(rows, est),
+        "source": src,
+        "sample": sample_flag,
+        "invited": invited,
+        "est_cost": est,
+        "replied": sum(1 for r in rows if isinstance(r.get("amount"), (int, float))),
+        "invited_count": len(invited),
+    }
+
+
+class ReplyIn(BaseModel):
+    firm: str
+    amount: float
+    note: str = ""
+
+
+@app.post("/api/replies/{bdept}")
+def api_add_reply(bdept: str, body: ReplyIn):
+    """Append a manual reply to engine/output/replies/<bdept>.json (seeds from the sample file if needed)."""
+    firm = (body.firm or "").strip()
+    if not firm:
+        raise HTTPException(400, "firm is required")
+    if body.amount is None or body.amount < 0:
+        raise HTTPException(400, "amount must be a number 0 or greater")
+    b = _bridge_by_bdept(bdept)
+    if not b:
+        raise HTTPException(404, f"unknown bridge {bdept}")
+    rows, src, sample_flag = _load_replies_file(bdept)
+    entry = {
+        "firm": firm,
+        "received": datetime.now(ET).isoformat(timespec="seconds"),
+        "amount": body.amount,
+        "note": (body.note or "").strip(),
+        "source": "manual",
+    }
+    rows = list(rows) + [entry]
+    payload = {"replies": rows}
+    if sample_flag:
+        payload["sample"] = True
+    path = _replies_path(bdept)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return api_replies(bdept)
 
 
 @app.get("/api/config")
@@ -192,6 +348,8 @@ def api_config():
     xsrc = "b2" if REVIEW_XLSX.exists() else ("fallback-sample" if src == "sample" else "fallback-engine")
     return {"review_xlsx": True, "review_xlsx_source": xsrc, "mode": c["mode"],
             "webhook_configured": bool(c["webhook_url"]), "source": src,
+            "to_email": drafts.default_to() or c.get("to_email") or "",
+            "to_placeholder": drafts.TO_PLACEHOLDER,
             "decision_log": str(dl.log_path().relative_to(REPO)) if dl.log_path().is_relative_to(REPO) else str(dl.log_path())}
 
 
@@ -201,7 +359,7 @@ class DecisionIn(BaseModel):
     decision: str
     edited: dict | None = None
     note: str = ""
-    email_draft: dict | None = None  # {to, subject, body} from the panel; saved on Approve/Edit
+    email_draft: dict | None = None  # {to, cc, bcc, subject, body} from the panel; saved on Approve/Edit
 
 
 @app.post("/api/decision")
@@ -234,7 +392,7 @@ def api_decision(d: DecisionIn):
         raise HTTPException(400, "Reject needs a note (reason)")
     email_draft = None
     if dec in ("Approve", "Edit") and d.email_draft:
-        email_draft = {k: (d.email_draft.get(k) or "") for k in ("to", "subject", "body")}
+        email_draft = {k: (d.email_draft.get(k) or "") for k in ("to", "cc", "bcc", "subject", "body")}
         if not any(email_draft.values()):
             email_draft = None
     try:
@@ -284,6 +442,25 @@ class DraftPick(BaseModel):
     selected: list[str] = []
 
 
+
+class ContractorEmailIn(BaseModel):
+    name: str
+    email: str
+
+
+@app.post("/api/contractors/email")
+def api_save_contractor_email(body: ContractorEmailIn):
+    """Save a typed firm address to ui/data/contractor_emails.local.json (gitignored). Never invent one."""
+    try:
+        drafts.save_local_email(body.name, body.email)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    cons = drafts.load_contractors()
+    firm = next((c for c in cons if c["name"] == body.name.strip()), None)
+    return {"ok": True, "name": body.name.strip(), "email": firm["email"] if firm else body.email.strip(),
+            "contractors": cons}
+
+
 @app.post("/api/draft/email/{structure_number}")
 def api_email_draft_custom(structure_number: str, pick: DraftPick):
     """Rebuild the template using the engineer's shortlist (still no LLM)."""
@@ -315,7 +492,8 @@ def api_email_draft(structure_number: str, reset: bool = False):
                 saved = None
             if isinstance(saved, dict) and (saved.get("subject") or saved.get("body")):
                 base = drafts.draft_for(b)
-                base.update(to=saved.get("to") or "", subject=saved.get("subject") or "",
+                base.update(to=saved.get("to") or "", cc=saved.get("cc") or "",
+                            bcc=saved.get("bcc") or "", subject=saved.get("subject") or "",
                             body=saved.get("body") or "", source="decision_log")
                 return base
     return drafts.draft_for(b)
@@ -327,7 +505,11 @@ app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
 
 @app.get("/")
 def index():
-    return FileResponse(UI / "static" / "index.html")
+    html = (UI / "static" / "index.html").read_text(encoding="utf-8")
+    v = asset_version()
+    for name in ("style.css", "map.js", "app.js"):
+        html = html.replace(f"/static/{name}", f"/static/{name}?v={v}")
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
 if __name__ == "__main__":

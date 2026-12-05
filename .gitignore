@@ -227,4 +227,7 @@ data/raw/
 engine/output/drafts/
 # Optional Clerk/Grok Bot override drafts (see ui/server/email_draft.py)
 engine/output/clerk_drafts/
+
+# Typed contractor addresses (never commit; do not invent emails)
+ui/data/contractor_emails.local.json
 .DS_Store
