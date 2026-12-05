@@ -22,7 +22,11 @@ def ask(question: str, context: dict, cfg: dict) -> dict:
 
 
 def _ask_webhook(question, context, cfg):
-    raise BotNotConnected("Grok Bot webhook is not connected yet (ui/server/bot_hook.py, _ask_webhook)")
+    import importlib.util as _u, pathlib as _p
+    sp = _u.spec_from_file_location("ask_webhook_impl", _p.Path(__file__).with_name("ask_webhook_impl.py"))
+    m = _u.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.ask_via_routine(question, context, cfg, BotNotConnected)
+
 
 
 def _mock_answer(ctx: dict) -> str:

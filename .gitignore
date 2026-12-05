@@ -238,3 +238,6 @@ data/parsed/inspector/*_1[0-9][0-9]*.json
 
 # Uploaded reports (served to the Inspector, never committed)
 data/incoming/
+
+# Chat answers from Grok Bot (runtime, never committed)
+engine/output/answers/

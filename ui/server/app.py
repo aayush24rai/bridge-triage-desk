@@ -521,6 +521,10 @@ _spec2 = _ilu.spec_from_file_location("intake", _pl.Path(__file__).with_name("in
 intake = _ilu.module_from_spec(_spec2); _spec2.loader.exec_module(intake)
 app.include_router(intake.router)  # page upload -> Inspector routine
 
+_spec3 = _ilu.spec_from_file_location("chat_inbox", _pl.Path(__file__).with_name("chat_inbox.py"))
+chat_inbox = _ilu.module_from_spec(_spec3); _spec3.loader.exec_module(chat_inbox)
+app.include_router(chat_inbox.router)  # Grok Bot chat answers
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8787")))
