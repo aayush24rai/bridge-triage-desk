@@ -81,7 +81,7 @@ function ruleFor(reason, group) {
 const hasContractor = b => !!(b.contract_needed || (b.findings || []).some(f => f.contract));
 const etTime = iso => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; } catch { return iso; } };
 function statusLine(row, b) {
-  if (!row) return '';
+  if (!row || row.decision === 'Withdrawn') return '';
   const t = etTime(row.when);
   if (row.decision === 'Approve') return `Approved by ${row.who} at ${t}, ` + (row.email_draft && hasContractor(b) ? 'email ready to send' : 'plan approved');
   if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
@@ -90,13 +90,20 @@ function statusLine(row, b) {
 const pathShort = p => ({ unknown: 'unknown', under_10k_sound_business_practices: 'under $10k', '10k_50k_three_written_quotes': '$10k to $50k: 3 written quotes', over_50k_advertised_sealed_bid: 'over $50k: advertised sealed bid' }[p] || p);
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
+function sourceLink(source, page) {
+  const m = String(source || '').match(/([A-Za-z0-9][A-Za-z0-9._-]*\.pdf)/i);
+  const pageBit = page != null && page !== '' ? ' · p.' + page : (m ? '' : '');
+  if (!m) return esc(source || '') + (page != null && page !== '' ? ' · p.' + esc(page) : '');
+  const href = '/files/source/' + encodeURIComponent(m[1]) + (page != null && page !== '' ? '#page=' + encodeURIComponent(page) : '');
+  return `<a href="${href}" target="_blank" rel="noopener">${esc(source)}</a>` + (page != null && page !== '' ? ` · p.${esc(page)}` : '');
+}
 function ratingsTable(b) {
   const n = b.nbi_ratings || {}, r = b.report_ratings;
   const rc = k => { const d = r && r[k] != null && n[k] != null && r[k] !== n[k]; return `<td class="${d ? 'diff' : ''}">${r ? rat(r[k]) : '–'}${d ? ' ⚠' : ''}</td>`; };
   return `<table class="rt"><tr><th></th><th>Deck</th><th>Super</th><th>Sub</th><th>Date</th></tr>
     <tr><td>NBI</td><td>${rat(n.deck)}</td><td>${rat(n.super)}</td><td>${rat(n.sub)}</td><td>${esc(n.date || '–')}</td></tr>
     <tr><td>Newest report</td>${rc('deck')}${rc('super')}${rc('sub')}<td>${r ? esc(r.date) : '–'}</td></tr></table>
-    <div class="cite">${r ? esc(r.source || '') : 'No report on file: NBI record only'}</div>`;
+    <div class="cite">${r ? sourceLink(r.source || '') : 'No report on file: NBI record only'}</div>`;
 }
 function renderDetail() {
   const b = byKey[sel];
@@ -105,7 +112,7 @@ function renderDetail() {
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
   const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
   const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
-  const why = (b.reasons || [])[0] ? `${esc(b.reasons[0])} <span class="rule">${esc(ruleFor(b.reasons[0], b.group).tag)}</span>` : `<span class="muted">${esc(ruleTag(b.group))}</span>`;
+  const why = (b.reasons || [])[0] ? `${esc(b.reasons[0])} <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener" title="${esc(ruleFor(b.reasons[0], b.group).sec)}">${esc(ruleFor(b.reasons[0], b.group).tag)}</a>` : `<a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(ruleTag(b.group))}</a>`;
   const last = decisions[sel];
   const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
 
@@ -135,8 +142,8 @@ function renderDetail() {
     <div id="msg" class="${last ? 'good' : ''}">${esc(statusLine(last, b))}</div>`;
   const history = `<div class="hh">History</div>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}`;
 
-  const reasons = (b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => { const f = ruleFor(r, b.group); return `<li>${esc(r)} <span class="rule" title="${esc(f.sec)}">${esc(f.tag)}</span></li>`; }).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>';
-  const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${esc(e.source)} · ${e.page != null ? 'p.' + esc(e.page) : 'page n/a'}</div></div>`).join('') || '<div class="muted">None.</div>';
+  const reasons = (b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => { const f = ruleFor(r, b.group); return `<li>${esc(r)} <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener" title="${esc(f.sec)}">${esc(f.tag)}</a></li>`; }).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>';
+  const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${sourceLink(e.source, e.page)}${e.page == null ? ' · page n/a' : ''}</div></div>`).join('') || '<div class="muted">None.</div>';
   const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
   const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
       <span>Estimated cost</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
@@ -150,19 +157,24 @@ function renderDetail() {
   $('detail').innerHTML = summary + draftBlock + repliesBlock + prompt + history + '<div class="hh">Details</div>' + details;
   $('clearSel').onclick = () => select(null);
   $('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(link); $('copyLink').textContent = 'Link copied'; };
-  $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = () => decide('Reject');
+  dismissing = false;
+  $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = onReject;
+  fillMsg(statusLine(last, b), last && canUndo(last) ? 'good' : '', canUndo(last));
   fillXlsx(b);
   if (contr) { fillDraft(b); fillReplies(b); }
   closeEdit();
 }
 async function fillXlsx(b) {
   const a = $('xlsxLink'); if (!a) return;
+  a.className = ''; a.href = '/files/review.xlsx'; a.target = '_blank';
+  a.title = 'Download the review spreadsheet and find this Bridge ID';
+  a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept;
   try {
     const r = await j('/api/review-row/' + encodeURIComponent(b.bdept));
-    if (!r.exists) return;
-    a.className = ''; a.href = '/files/review.xlsx'; a.target = '_blank'; a.title = 'Open review.xlsx and find this Bridge ID';
+    if (a !== $('xlsxLink')) return; // selection changed
     a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (r.row ? `, row ${r.row}` : ' (not in the sheet: group ' + b.group + ')');
-  } catch { /* keep disabled */ }
+    if (r.source === 'fallback') a.title = (source === 'sample' ? 'Fallback spreadsheet from sample data (marked SAMPLE). ' : 'Fallback spreadsheet generated because B2 has not built review.xlsx yet. ') + 'Find this Bridge ID in the sheet.';
+  } catch { /* link still works; row number omitted */ }
 }
 async function fillReplies(b) {
   const box = $('replies'); if (!box) return;
@@ -176,20 +188,70 @@ async function fillReplies(b) {
   } catch (e) { box.textContent = 'Could not load replies: ' + e.message; }
 }
 
-/* ----- decisions (written by the server through engine/decision_log.py; values stay Approve / Edit / Reject) ----- */
-const setMsg = (t, c) => { const m = $('msg'); if (m) { m.textContent = t; m.className = c || ''; } };
-let editing = false;
+/* ----- decisions (written by the server through engine/decision_log.py; values stay Approve / Edit / Reject / Withdrawn) ----- */
+function canUndo(row) { return !!(row && row.decision && row.decision !== 'Withdrawn'); }
+function fillMsg(text, cls, undo) {
+  const m = $('msg'); if (!m) return;
+  m.className = cls || '';
+  m.innerHTML = '';
+  if (text) m.appendChild(document.createTextNode(text));
+  if (undo) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'bUndo'; b.className = 'sec';
+    b.textContent = 'Undo this decision';
+    b.title = 'Writes a Withdrawn row (the log stays append-only) and returns this bridge to undecided';
+    b.onclick = () => decide('Withdrawn');
+    m.appendChild(document.createTextNode(' '));
+    m.appendChild(b);
+  }
+}
+const setMsg = (t, c) => fillMsg(t, c, canUndo(decisions[sel]));
+let editing = false, dismissing = false;
+function ensureCancelBtn() {
+  if ($('bCancel')) { $('bCancel').hidden = false; return; }
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'bCancel'; btn.className = 'sec';
+  btn.textContent = 'Cancel';
+  btn.title = 'Back out without writing anything to the decision log, and restore the original values';
+  btn.onclick = cancelPending;
+  const row = document.querySelector('#detail .btns');
+  if (row) row.appendChild(btn);
+}
+function cancelPending() {
+  dismissing = false;
+  closeEdit();
+  renderDetail();
+}
+function onReject() {
+  if (!dismissing) {
+    closeEdit();
+    dismissing = true;
+    if ($('bApprove')) $('bApprove').hidden = true;
+    if ($('bEdit')) $('bEdit').hidden = true;
+    $('bReject').textContent = 'Confirm dismiss';
+    $('note').classList.add('need');
+    $('note').placeholder = 'Short reason (required to dismiss)';
+    $('note').focus();
+    ensureCancelBtn();
+    fillMsg('Add a short reason, then confirm. Cancel backs out without writing to the log.', '');
+    return;
+  }
+  decide('Reject');
+}
 function openEdit() {
-  const b = byKey[sel]; editing = true; $('editbox').hidden = false; $('bEdit').textContent = 'Save changes';
+  const b = byKey[sel]; editing = true; dismissing = false; $('editbox').hidden = false; $('bEdit').textContent = 'Save changes';
+  if ($('bApprove')) $('bApprove').hidden = true;
+  if ($('bReject')) $('bReject').hidden = true;
   $('editbox').innerHTML = `<label for="e_group">Group</label>
     <select id="e_group">${GROUPS.map(g => `<option value="${g}" ${g === b.group ? 'selected' : ''}>${GROUP_META[g].label}</option>`).join('')}</select>
     <label for="e_suggested_action">Suggested action</label>
     <textarea id="e_suggested_action" rows="3">${esc(b.suggested_action)}</textarea>
     <label for="e_est_cost">Est. cost ($)</label>
     <input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="no price yet">
-    <button type="button" class="cancel" id="eCancel">Cancel</button>
-    <div class="cite">The contractor email, if shown above, stays editable in its own box.</div>`;
-  $('eCancel').onclick = closeEdit;
+    <button type="button" class="cancel sec" id="eCancel">Cancel</button>
+    <div class="cite">The contractor email, if shown above, stays editable in its own box. Cancel restores the original values and writes nothing to the log.</div>`;
+  $('eCancel').onclick = cancelPending;
+  ensureCancelBtn();
   $('editbox').scrollIntoView({ block: 'nearest' });
 }
 function closeEdit() { editing = false; const e = $('editbox'); if (e) { e.hidden = true; e.innerHTML = ''; } const be = $('bEdit'); if (be) be.textContent = 'Change something first'; }
@@ -202,18 +264,22 @@ function collectEdits() {
 }
 async function decide(kind) {
   if (!sel) return;
-  const who = askEngineer(false); if (!who) { setMsg('Enter your name first (top right).', 'err'); return; }
-  const note = $('note').value.trim();
-  if (kind === 'Reject' && !note) { setMsg('Please give a short reason to dismiss.', 'err'); $('note').focus(); return; }
+  const who = askEngineer(false); if (!who) { fillMsg('Enter your name first (top right).', 'err', canUndo(decisions[sel])); return; }
+  const note = $('note') ? $('note').value.trim() : '';
+  if (kind === 'Reject' && !note) { fillMsg('Please give a short reason to dismiss.', 'err'); $('note').classList.add('need'); $('note').focus(); return; }
   let edited = null;
   if (kind === 'Edit') {
     if (!editing) { openEdit(); return; }
-    edited = collectEdits(); if (!Object.keys(edited).length) { setMsg('Change at least one field (or the email text), then save.', 'err'); return; }
+    edited = collectEdits(); if (!Object.keys(edited).length) { fillMsg('Change at least one field (or the email text), then save.', 'err'); return; }
   }
   try {
     const row = await j('/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who, bridge: sel, decision: kind, edited, note, email_draft: collectEmailDraft() }) });
-    decisions[sel] = row; await loadHist(); renderList(); renderDetail(); setMsg(statusLine(row, byKey[sel]), 'good');
-  } catch (e) { setMsg('Error: ' + e.message, 'err'); }
+    if (kind === 'Withdrawn') delete decisions[sel];
+    else decisions[sel] = row;
+    dismissing = false; editing = false;
+    await loadHist(); renderList(); renderDetail();
+    if (kind === 'Withdrawn') fillMsg('Last decision withdrawn. This bridge is undecided again.', 'good');
+  } catch (e) { fillMsg('Error: ' + e.message, 'err', canUndo(decisions[sel])); }
 }
 async function loadHist() { window._hist = (await j('/api/decisions')).rows; }
 

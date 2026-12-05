@@ -9,7 +9,7 @@ Columns (in this order):
     when      ISO 8601 time with the America/New_York offset, e.g. 2026-12-05T11:42:07-05:00
     bridge    structure_number, e.g. A130240EFMUNNBI
     bdept     report ID, e.g. A-13-024
-    decision  Approve | Edit | Reject
+    decision  Approve | Edit | Reject | Withdrawn
     original  JSON of {"group", "suggested_action", "est_cost"} exactly as shown to the engineer
     edited    JSON of only the fields the engineer changed (empty string when nothing changed)
     note         engineer's note / reason
@@ -19,7 +19,9 @@ Columns (in this order):
                  Added after the original 9 columns; ensure_log() upgrades an older file in place
                  by appending this column so existing rows stay valid.
 
-Rows are only ever appended. The latest row per bridge is the current decision.
+Rows are only ever appended. The latest non-Withdrawn row per bridge is the current
+decision. A Withdrawn row (written by the UI Undo button) clears the current decision
+without deleting earlier rows; its note should cite the withdrawn row's `when`.
 
 ----- For B2 (engine/outputs.py): how to use this -----
 
@@ -37,6 +39,8 @@ Rows are only ever appended. The latest row per bridge is the current decision.
    * Reads sheet columns by header name: "Bridge ID" (the report ID, e.g. A-13-024),
      "Group", "Suggested action", "Estimated cost", "Buying path", "Earliest start",
      "Decision" (Approve / Edit / Reject) and "Engineer's note". Rows with a blank Decision are skipped.
+   * Decision values are Approve, Edit, or Reject (the Excel dropdown). Withdrawn is a UI
+     undo and is accepted if it appears, but is not part of the sheet dropdown.
    * `who` has no column in review.xlsx, so pass the engineer's name (default "excel import").
    * `when` defaults to now (ET). Pass when=<ISO string> to use the file's save time instead.
    * Bridge IDs are mapped to structure_number through engine/output/bridges.json.
@@ -75,7 +79,7 @@ ET = ZoneInfo("America/New_York")
 ENGINE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = ENGINE_DIR / "output"
 COLUMNS = ["who", "when", "bridge", "bdept", "decision", "original", "edited", "note", "source", "email_draft"]
-DECISIONS = ("Approve", "Edit", "Reject")
+DECISIONS = ("Approve", "Edit", "Reject", "Withdrawn")
 SOURCES = ("ui", "excel")
 _LOCK = threading.Lock()
 
@@ -173,11 +177,26 @@ def read_log(path=None) -> list[dict]:
 
 
 def latest_decisions(path=None) -> dict[str, dict]:
-    """{structure_number: newest row}. The log is append-only, so the last row wins."""
+    """{structure_number: newest non-Withdrawn row}.
+
+    The log is append-only, so a Withdrawn row does not delete earlier rows; it
+    clears the current decision so the bridge is undecided again.
+    """
     out = {}
     for r in read_log(path):
-        out[r["bridge"]] = r
+        if (r.get("decision") or "").strip() == "Withdrawn":
+            out.pop(r.get("bridge"), None)
+        elif r.get("bridge"):
+            out[r["bridge"]] = r
     return out
+
+
+def latest_row(bridge, path=None, include_withdrawn=True) -> dict | None:
+    """Most recent log row for a structure number, or None."""
+    rows = [r for r in read_log(path) if r.get("bridge") == bridge]
+    if not include_withdrawn:
+        rows = [r for r in rows if (r.get("decision") or "").strip() != "Withdrawn"]
+    return rows[-1] if rows else None
 
 
 def shown_original(b: dict) -> dict:

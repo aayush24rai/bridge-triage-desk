@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -23,11 +23,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bot_hook  # noqa: E402
 import decision_log as dl  # noqa: E402
 import email_draft as drafts  # noqa: E402
+import review_xlsx as xlsx  # noqa: E402
+import sources  # noqa: E402
 
 SAMPLE = UI / "sample" / "bridges.sample.json"
 GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
 app = FastAPI(title="Bridge Triage Desk")
 _cache = {"key": None, "data": None}
+_xlsx_cache = {"key": None, "data": None, "source": None}
 
 
 def config() -> dict:
@@ -66,32 +69,103 @@ REPLIES_DIR = dl.OUTPUT_DIR / "replies"
 PROFILES = UI / "data" / "contractor_profiles.json"
 
 
+def fallback_review() -> dict:
+    """Generate (and cache) a review.xlsx from the current bridges file. Never writes B2's path."""
+    d = load_bridges()
+    key = _cache["key"]
+    if _xlsx_cache["key"] != key:
+        bridges = list(d["by_sn"].values())
+        bridges.sort(key=lambda b: (GROUPS.index(b["group"]) if b["group"] in GROUPS else 99, b["bdept"]))
+        _xlsx_cache.update(key=key, source=d["source"],
+                           data=xlsx.build_review_xlsx(bridges, data_source=d["source"]))
+    return _xlsx_cache
+
+
 @app.get("/files/review.xlsx")
 def file_review_xlsx():
-    if not REVIEW_XLSX.exists():
-        raise HTTPException(404, "review.xlsx not built yet (B2)")
-    return FileResponse(REVIEW_XLSX, filename="review.xlsx")
+    if REVIEW_XLSX.exists():
+        return FileResponse(
+            REVIEW_XLSX, filename="review.xlsx",
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+    bundle = fallback_review()
+    fname = "review-SAMPLE.xlsx" if bundle["source"] == "sample" else "review.xlsx"
+    return Response(
+        content=bundle["data"],
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+@app.get("/files/decision_log.csv")
+def file_decision_log():
+    return FileResponse(dl.ensure_log(), filename="decision_log.csv", media_type="text/csv; charset=utf-8")
+
+
+def _markdown(path: Path, name: str):
+    if not path.is_file():
+        raise HTTPException(404, f"{name} not found")
+    return FileResponse(path, filename=name, media_type="text/plain; charset=utf-8")
+
+
+@app.get("/files/CONTEXT.md")
+def file_context_md():
+    return _markdown(REPO / "engine" / "CONTEXT.md", "CONTEXT.md")
+
+
+@app.get("/files/DESIGN_NOTES.md")
+def file_design_notes():
+    return _markdown(UI / "DESIGN_NOTES.md", "DESIGN_NOTES.md")
+
+
+@app.get("/files/SOURCES.md")
+def file_sources_md():
+    return _markdown(UI / "data" / "SOURCES.md", "SOURCES.md")
+
+
+@app.get("/files/parsed/{filename}")
+def file_parsed(filename: str):
+    name = sources.safe_filename(filename)
+    if not name or name not in sources.PARSED_ALLOW:
+        raise HTTPException(404, "unknown parsed file")
+    path = sources.PARSED / name
+    if not path.is_file():
+        raise HTTPException(404, "file not found")
+    mt = "application/json" if name.endswith(".json") else "text/csv; charset=utf-8"
+    return FileResponse(path, filename=name, media_type=mt)
+
+
+@app.get("/files/source/{filename}")
+def file_source(filename: str, page: str | None = None):
+    name = sources.safe_filename(filename)
+    if not name:
+        raise HTTPException(404, "bad filename")
+    pdf = sources.find_pdf(name)
+    if pdf:
+        return FileResponse(
+            pdf, filename=name, media_type="application/pdf",
+            headers={"Content-Disposition": f'inline; filename="{name}"'},
+        )
+    extra = sources.evidence_names(load_bridges()["by_sn"].values())
+    if not sources.known_source(name, extra):
+        raise HTTPException(404, f"no source on file for {name}")
+    return HTMLResponse(sources.extract_html(name, page=page))
 
 
 @app.get("/api/review-row/{bdept}")
 def api_review_row(bdept: str):
-    """Row number of this Bridge ID in review.xlsx (1 = header), or null when absent / no openpyxl."""
-    out = {"exists": REVIEW_XLSX.exists(), "row": None}
-    if not out["exists"]:
-        return out
+    """Row number of this Bridge ID in the served review.xlsx (1 = header), or null when absent."""
+    if REVIEW_XLSX.exists():
+        try:
+            row = xlsx.find_row(REVIEW_XLSX, bdept)
+        except Exception:
+            row = None
+        return {"exists": True, "source": "b2", "row": row}
     try:
-        from openpyxl import load_workbook
-        ws = load_workbook(REVIEW_XLSX, read_only=True, data_only=True).worksheets[0]
-        rows = ws.iter_rows(values_only=True)
-        head = [str(h).strip().lower() if h else "" for h in next(rows)]
-        i = head.index("bridge id")
-        for n, r in enumerate(rows, start=2):
-            if r[i] and str(r[i]).strip() == bdept:
-                out["row"] = n
-                break
+        row = xlsx.find_row_in_bytes(fallback_review()["data"], bdept)
     except Exception:
-        pass
-    return out
+        row = None
+    return {"exists": True, "source": "fallback", "row": row}
 
 
 @app.get("/api/replies/{bdept}")
@@ -114,7 +188,10 @@ def api_replies(bdept: str):
 @app.get("/api/config")
 def api_config():
     c = config()
-    return {"review_xlsx": REVIEW_XLSX.exists(), "mode": c["mode"], "webhook_configured": bool(c["webhook_url"]), "source": load_bridges()["source"],
+    src = load_bridges()["source"]
+    xsrc = "b2" if REVIEW_XLSX.exists() else ("fallback-sample" if src == "sample" else "fallback-engine")
+    return {"review_xlsx": True, "review_xlsx_source": xsrc, "mode": c["mode"],
+            "webhook_configured": bool(c["webhook_url"]), "source": src,
             "decision_log": str(dl.log_path().relative_to(REPO)) if dl.log_path().is_relative_to(REPO) else str(dl.log_path())}
 
 
@@ -133,6 +210,16 @@ def api_decision(d: DecisionIn):
     if not b:
         raise HTTPException(404, f"unknown bridge {d.bridge}")
     dec = d.decision.strip().capitalize()
+    if dec == "Withdrawn":
+        last = dl.latest_row(d.bridge)
+        if not last or last["decision"] == "Withdrawn":
+            raise HTTPException(400, "nothing to undo (no current decision)")
+        note = d.note.strip() or f"Withdraws the decision logged at {last['when']}"
+        try:
+            return dl.append_decision(d.who, d.bridge, "Withdrawn", original=dl.shown_original(b),
+                                      note=note, source="ui", bdept=b["bdept"])
+        except ValueError as e:
+            raise HTTPException(400, str(e))
     edited = {k: v for k, v in (d.edited or {}).items() if v not in (None, "")}
     original = dl.shown_original(b)
     if dec == "Edit":

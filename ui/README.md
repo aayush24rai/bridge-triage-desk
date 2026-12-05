@@ -76,14 +76,15 @@ the file is not part of this PR, and the page only creates it on the first decis
 4. **Decision** and history.
 5. Collapsed `<details>` with counts: Reasons and rules, Evidence, NBI vs report ratings, Findings, Plan details. Bridges with no contractor work go straight from the summary to the decision and the collapsed details.
 
-**Decision buttons.** Prompt: "Do you agree with this recommendation?" Buttons: **Approve and prepare email** (or **Approve plan** when there is no email draft) = `Approve`; **Change something first** opens the editable fields = `Edit`; **Not right, dismiss** needs a short reason = `Reject`. The log values stay `Approve` / `Edit` / `Reject`, so the decision log and Excel are unchanged. After a click the panel shows a plain line, e.g. "Approved by Priya at 11:40 AM ET, email ready to send".
+**Decision buttons.** Prompt: "Do you agree with this recommendation?" Buttons: **Approve and prepare email** (or **Approve plan** when there is no email draft) = `Approve`; **Change something first** opens the editable fields = `Edit`; **Not right, dismiss** starts a confirm step that needs a short reason = `Reject`. **Cancel** (grey outline) appears in the edit and dismiss steps and backs out without writing to the log, restoring the original values. After a click the panel shows a plain line, e.g. "Approved by Priya at 11:40 AM ET, email ready to send", plus **Undo this decision**. Undo appends a `Withdrawn` row (the log stays append-only; the note cites the original row's `when`) and returns the bridge to undecided. The current decision is the latest non-Withdrawn row.
 
 **Map.** Selecting a bridge (list, pin, search or link) flies the map to zoom 15 (0.8 s), opens the pin popup and enlarges the pin. Clear selection (x or Esc) or changing the group filter zooms back out to fit the visible pins. This is part of the `map.js` interface (`select(sn)`, `select(null)`, `fitVisible()`), so keep it when swapping in `map/bridge-map.html`.
 
 ## Links
 
 - Deep link: `#bridge=<structure_number>` (the page opens to it and keeps the hash in sync; `?select=<bdept>` still works).
-- **Open in Excel sheet:** `/files/review.xlsx` serves `engine/output/review.xlsx` when it exists (label includes the Bridge ID and the row when found); otherwise the link is disabled with the tooltip "review.xlsx not built yet (B2)".
+- **Open in Excel sheet:** `/files/review.xlsx` serves `engine/output/review.xlsx` when B2 has built it. If that file is missing, the server generates a fallback workbook from the current bridges data with the same columns (including a Decision dropdown). The fallback is marked SAMPLE when it comes from sample data and is never written over B2's path. The label includes the Bridge ID and the row when found. The header also links to this file, the decision log, CONTEXT.md, DESIGN_NOTES.md, and SOURCES.md.
+- **Evidence citations:** source PDF names link to `/files/source/<filename>` (bundled simulated PDFs, or a parsed extract plus a known public URL). Rule tags link to CONTEXT.md. A source with no file and no recorded public URL is shown as plain text, except that a cited filename still opens a 200 extract page so the in-app link is not dead.
 - Each reason shows the CONTEXT.md rule that fired (e.g. "Rule 3: verify"; cost and schedule notes point to section 5).
 
 ## Contractor replies (placeholder list)
