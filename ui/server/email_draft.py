@@ -142,11 +142,27 @@ def load_contractors(path=None) -> list[dict]:
                 "address": (row.get("address") or "").strip(),
                 "email": email,
             })
+    # Public emails researched from each firm's official website live on the profile
+    # (email_guess=True means a domain guess, never treat it as confirmed).
+    profiles = {}
+    prof_path = UI / "data" / "contractor_profiles.json"
+    try:
+        raw = json.loads(prof_path.read_text(encoding="utf-8"))
+        profiles = raw if isinstance(raw, dict) else {}
+    except Exception:
+        profiles = {}
+    for c in out:
+        rec = profiles.get(c["name"]) or {}
+        if not c.get("email") and rec.get("email") and valid_email(rec.get("email")):
+            c["email"] = rec["email"]
+            c["email_guess"] = bool(rec.get("email_guess"))
+            c["email_source"] = rec.get("email_source") or ""
     local = load_local_emails()
     for c in out:
-        if not c.get("email") and local.get(c["name"]):
+        if local.get(c["name"]):
             c["email"] = local[c["name"]]
-            c["email_source"] = "local"
+            c["email_guess"] = False
+            c["email_source"] = "typed on this server"
     return [c for c in out if c["name"]]
 
 

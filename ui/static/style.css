@@ -326,3 +326,5 @@ button.sec:hover{background:#f3f5f8}
 
 .rfp-checked{font-size:12px;color:var(--mute);margin:-4px 0 8px}
 .rfp-row.rfp-new{outline:2px solid #0b3d6e;background:#e7f0fb}
+
+.bcc-chip.need.guess{background:#fef3c7;border-color:#f5c453;color:#92400e}

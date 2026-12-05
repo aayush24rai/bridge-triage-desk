@@ -281,9 +281,14 @@ def test_contractor_local_email(tmp_path, monkeypatch):
     cons = drafts.load_contractors()
     mig = next(c for c in cons if c["name"] == "MIG Corporation")
     assert mig["email"] == "mig.quotes@example.com"
-    # CSV still has no invented emails for others
+    assert mig.get("email_guess") is False  # a typed local address is confirmed
     bare = next(c for c in cons if c["name"] == "S&R Corporation")
-    assert not bare.get("email")
+    # Public contact from the firm's site, or a flagged guess — never an unmarked invention.
+    if bare.get("email_guess"):
+        assert bare.get("email_source")
+    elif bare.get("email"):
+        assert bare.get("email_source")
+        assert "sandrcorp.com" in bare["email"]
     # write_approved_draft includes cc/bcc
     out = drafts.write_approved_draft("B-16-129", {
         "to": "district@example.com", "cc": "assistant@example.com",

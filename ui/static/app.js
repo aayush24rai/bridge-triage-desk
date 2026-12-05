@@ -941,14 +941,17 @@ function renderBccChips() {
     return;
   }
   box.innerHTML = names.map(name => {
+    const c = (contractors || []).find(x => x.name === name) || {};
     const em = firmEmail(name);
+    if (em && c.email_guess)
+      return `<button type="button" class="bcc-chip need guess" data-name="${esc(name)}" title="${esc(c.email_source || 'Guessed from the firm website domain; verify before sending')}">${esc(name)}: ${esc(em)} (guess, verify)</button>`;
     if (em) return `<span class="bcc-chip" data-name="${esc(name)}" title="${esc(em)}">${esc(name)} <span class="muted">${esc(em)}</span></span>`;
     return `<button type="button" class="bcc-chip need" data-name="${esc(name)}">${esc(name)}: email needed</button>`;
   }).join('');
   box.querySelectorAll('.bcc-chip.need').forEach(b => b.onclick = () => addFirmEmail(b.dataset.name));
 }
 async function addFirmEmail(name) {
-  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo):', '') || '').trim();
+  const email = (prompt('Email for ' + name + ' (saved only on this server, not committed to the repo). If this is a guess, verify it first:', firmEmail(name) || '') || '').trim();
   if (!email) return;
   try {
     const r = await j('/api/contractors/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email }) });
@@ -958,7 +961,7 @@ async function addFirmEmail(name) {
     });
     else {
       const c = (contractors || []).find(x => x.name === name);
-      if (c) c.email = r.email;
+      if (c) { c.email = r.email; c.email_guess = false; }
     }
     renderBccChips(); updateMailto();
     $('em_msg').textContent = 'Saved ' + name + ' email on this server only.';
