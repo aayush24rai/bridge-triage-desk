@@ -172,3 +172,26 @@ button.sec:hover{background:#f3f5f8}
   .sheet-dialog{width:100%;height:100%;max-height:none;border-radius:0}
   .sheet-table th,.sheet-table td{white-space:nowrap;max-width:none}
 }
+
+/* RFP replies panel */
+#rfp{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fafbfd;margin:0 0 8px}
+.rfp-h{margin:0 0 8px;font-size:14px;color:var(--ink);font-weight:700}
+.rfp-row{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px;background:#fff;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.rfp-row.low{border-color:#16a34a;background:#f0fdf4}
+.rfp-row.wait{background:#fafbfd}
+.rfp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.rfp-firm{font-weight:650;min-width:0}
+.rfp-amt{font-weight:700;text-align:right;flex:0 0 auto;white-space:nowrap}
+.rfp-status{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rfp-meta{color:var(--mute);font-size:12px}
+.rfp-gap.under{color:#166534}.rfp-gap.over{color:#92400e}
+#rfp .prof{margin-left:0}
+.rfp-add{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.rfp-add label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.rfp-add input,.rfp-add select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--ink);text-transform:none;letter-spacing:0;min-width:0}
+.rfp-add button{padding:6px 10px;border-radius:6px;border:1px solid #c5cdd6;background:#fff;font:inherit;font-weight:600;cursor:pointer;min-height:36px}
+.rfp-sample{background:#fef3c7;color:#92400e;border-radius:4px;padding:0 6px;font-size:10.5px;font-weight:700;margin-left:6px;letter-spacing:.3px}
+@media (max-width: 800px){
+  .rfp-add{flex-direction:column;align-items:stretch}
+  .rfp-add input,.rfp-add select,.rfp-add button{width:100%;min-height:44px}
+}

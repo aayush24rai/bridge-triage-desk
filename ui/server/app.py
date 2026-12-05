@@ -10,7 +10,9 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -32,6 +34,8 @@ GROUPS = ["act", "contract", "verify", "plan", "none", "noreport"]
 app = FastAPI(title="Bridge Triage Desk")
 _cache = {"key": None, "data": None}
 _xlsx_cache = {"key": None, "data": None, "source": None}
+ET = ZoneInfo("America/New_York")
+SAMPLE_REPLIES = UI / "sample" / "replies"
 
 
 def asset_version() -> str:
@@ -205,21 +209,136 @@ def api_review_sheet():
     return preview
 
 
+def _replies_path(bdept: str) -> Path:
+    safe = "".join(ch for ch in bdept if ch.isalnum() or ch in "-_.")
+    if not safe or safe != bdept:
+        raise HTTPException(400, "bad bridge id")
+    return REPLIES_DIR / f"{safe}.json"
+
+
+def _load_replies_file(bdept: str) -> tuple[list, str | None, bool]:
+    """Prefer engine/output/replies/<bdept>.json; else the marked sample file."""
+    real = _replies_path(bdept)
+    sample = SAMPLE_REPLIES / f"{bdept}.json"
+    def _rel(path: Path) -> str:
+        try:
+            return str(path.resolve().relative_to(REPO))
+        except ValueError:
+            return str(path)
+    if real.exists():
+        raw = json.loads(real.read_text(encoding="utf-8"))
+        src = _rel(real)
+    elif sample.exists():
+        raw = json.loads(sample.read_text(encoding="utf-8"))
+        src = _rel(sample)
+    else:
+        return [], None, False
+    sample_flag = bool(raw.get("sample")) if isinstance(raw, dict) else False
+    rows = raw.get("replies", []) if isinstance(raw, dict) else raw
+    if not isinstance(rows, list):
+        rows = []
+    if any(isinstance(r, dict) and (r.get("sample") or r.get("source") == "sample") for r in rows):
+        sample_flag = True
+    return rows, src, sample_flag
+
+
+def _annotate_replies(rows: list, est_cost=None) -> list:
+    ok = [r for r in rows if isinstance(r.get("amount"), (int, float)) and r.get("responsible", True) is not False]
+    low = min((r["amount"] for r in ok), default=None)
+    out = []
+    for r in rows:
+        item = dict(r)
+        item["lowest"] = low is not None and r in ok and r["amount"] == low
+        if isinstance(item.get("amount"), (int, float)) and est_cost is not None:
+            item["vs_estimate"] = item["amount"] - float(est_cost)
+        else:
+            item["vs_estimate"] = None
+        out.append(item)
+    out.sort(key=lambda r: (0, r["amount"]) if isinstance(r.get("amount"), (int, float)) else (1, 0))
+    return out
+
+
+
+def _bridge_by_bdept(bdept: str) -> dict | None:
+    """A Bridge ID can appear more than once (different structure numbers). Prefer the
+    actionable record with a cost, not a noreport sibling."""
+    hits = [x for x in load_bridges()["by_sn"].values() if x.get("bdept") == bdept]
+    if not hits:
+        return None
+    def score(b):
+        g = b.get("group")
+        return (
+            0 if b.get("contract_needed") or g in ("act", "contract", "plan", "verify") else 1,
+            0 if b.get("est_cost") is not None else 1,
+        )
+    hits.sort(key=score)
+    return hits[0]
+
+
+def _invited_for(b: dict) -> list[str]:
+    try:
+        d = drafts.draft_for(b)
+        return list(d.get("selected") or [])
+    except Exception:
+        return []
+
+
 @app.get("/api/replies/{bdept}")
 def api_replies(bdept: str):
-    """Contractor replies from engine/output/replies/<bdept>.json: [{firm, received, amount, note}]
-    (a {"replies": [...]} wrapper is accepted). Optional "responsible": false drops a quote from the
-    lowest-quote highlight. Missing file = no replies yet."""
-    p = REPLIES_DIR / f"{bdept}.json"
-    if not p.exists():
-        return {"replies": [], "source": None}
-    data = json.loads(p.read_text(encoding="utf-8"))
-    data = data.get("replies", []) if isinstance(data, dict) else data
-    ok = [r for r in data if isinstance(r.get("amount"), (int, float)) and r.get("responsible", True) is not False]
-    low = min((r["amount"] for r in ok), default=None)
-    for r in data:
-        r["lowest"] = low is not None and r in ok and r["amount"] == low
-    return {"replies": data, "source": str(p.relative_to(REPO))}
+    """Contractor replies from engine/output/replies/<bdept>.json, else ui/sample/replies.
+    Each item: {firm, received, amount, note, source}. Lowest responsible quote is flagged.
+    invited is the draft shortlist (or suggested contractors)."""
+    rows, src, sample_flag = _load_replies_file(bdept)
+    b = _bridge_by_bdept(bdept)
+    invited = _invited_for(b) if b else []
+    for r in rows:
+        if r.get("firm") and r["firm"] not in invited:
+            invited.append(r["firm"])
+    est = b.get("est_cost") if b else None
+    return {
+        "replies": _annotate_replies(rows, est),
+        "source": src,
+        "sample": sample_flag,
+        "invited": invited,
+        "est_cost": est,
+        "replied": sum(1 for r in rows if isinstance(r.get("amount"), (int, float))),
+        "invited_count": len(invited),
+    }
+
+
+class ReplyIn(BaseModel):
+    firm: str
+    amount: float
+    note: str = ""
+
+
+@app.post("/api/replies/{bdept}")
+def api_add_reply(bdept: str, body: ReplyIn):
+    """Append a manual reply to engine/output/replies/<bdept>.json (seeds from the sample file if needed)."""
+    firm = (body.firm or "").strip()
+    if not firm:
+        raise HTTPException(400, "firm is required")
+    if body.amount is None or body.amount < 0:
+        raise HTTPException(400, "amount must be a number 0 or greater")
+    b = _bridge_by_bdept(bdept)
+    if not b:
+        raise HTTPException(404, f"unknown bridge {bdept}")
+    rows, src, sample_flag = _load_replies_file(bdept)
+    entry = {
+        "firm": firm,
+        "received": datetime.now(ET).isoformat(timespec="seconds"),
+        "amount": body.amount,
+        "note": (body.note or "").strip(),
+        "source": "manual",
+    }
+    rows = list(rows) + [entry]
+    payload = {"replies": rows}
+    if sample_flag:
+        payload["sample"] = True
+    path = _replies_path(bdept)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return api_replies(bdept)
 
 
 @app.get("/api/config")

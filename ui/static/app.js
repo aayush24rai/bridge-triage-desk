@@ -167,7 +167,7 @@ function renderDetail() {
       <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
 
   const draftBlock = contr ? '<h3>Contractor email draft</h3><div id="email-draft">Loading draft…</div>' : '';
-  const repliesBlock = contr ? '<h3>Contractor replies</h3><div id="replies" class="muted">Loading…</div>' : '';
+  const repliesBlock = contr ? '<h3 class="rfp-h">RFP replies</h3><div id="rfp"><div class="muted">Loading…</div></div>' : '';
 
   const prompt = `<h3>Decision</h3><div class="ask">Do you agree with this recommendation?</div>
     <div id="editbox" hidden></div>
@@ -272,16 +272,80 @@ function bindSheetModal() {
   $('sheet-close').onclick = () => closeSheetModal();
   m.querySelector('.sheet-backdrop').onclick = () => closeSheetModal();
 }
+function fmtReceived(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  } catch { return iso; }
+}
+function gapTxt(v) {
+  if (v == null || typeof v !== 'number') return '';
+  const abs = money(Math.abs(v));
+  if (v < 0) return `<span class="rfp-gap under">${abs} under estimate</span>`;
+  if (v > 0) return `<span class="rfp-gap over">${abs} over estimate</span>`;
+  return `<span class="rfp-gap">matches estimate</span>`;
+}
+function contractorByName(name) { return (contractors || []).find(c => c.name === name); }
 async function fillReplies(b) {
-  const box = $('replies'); if (!box) return;
+  const box = $('rfp'); if (!box) return;
   try {
     const d = await j('/api/replies/' + encodeURIComponent(b.bdept));
-    if (!d.replies.length) { box.innerHTML = 'No replies yet'; return; }
-    box.className = '';
-    box.innerHTML = d.replies.map(r => `<div class="reply ${r.lowest ? 'low' : ''}"><b>${esc(r.firm)}</b> <span class="muted">${esc(r.received || '')}</span>
-      <span class="amt">${typeof r.amount === 'number' ? money(r.amount) : esc(r.amount ?? '')}</span>${r.lowest ? '<span class="badge good">lowest quote</span>' : ''}${r.note ? `<div class="cite">${esc(r.note)}</div>` : ''}</div>`).join('') +
-      '<div class="cite">Lowest quote is highlighted; the engineer confirms it is responsible and eligible before award.</div>';
-  } catch (e) { box.textContent = 'Could not load replies: ' + e.message; }
+    const byFirm = Object.fromEntries((d.replies || []).map(r => [r.firm, r]));
+    const invited = d.invited && d.invited.length ? d.invited.slice() : Object.keys(byFirm);
+    for (const r of d.replies || []) if (r.firm && !invited.includes(r.firm)) invited.push(r.firm);
+    const n = d.replied || (d.replies || []).filter(r => typeof r.amount === 'number').length;
+    const m = invited.length;
+    const sample = d.sample ? '<span class="rfp-sample">SAMPLE</span>' : '';
+    const title = `<div class="rfp-h">RFP replies (${n} of ${m} invited)${sample}</div>`;
+    let rows = '';
+    if (!invited.length) {
+      rows = '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Nothing has been invited yet — shortlist firms in the email draft above.</div>';
+    } else {
+      const ordered = invited.map(name => {
+        const r = byFirm[name];
+        return { name, r, amount: r && typeof r.amount === 'number' ? r.amount : Infinity };
+      }).sort((a, b) => a.amount - b.amount);
+      rows = ordered.map(({ name, r }) => {
+        const c = contractorByName(name) || { name };
+        const replied = r && typeof r.amount === 'number';
+        const status = replied ? '<span class="badge good">Replied</span>' : '<span class="badge">Waiting</span>';
+        const lowest = r && r.lowest ? '<span class="badge good">Lowest</span>' : '';
+        const amt = replied ? money(r.amount) : '—';
+        const when = r && r.received ? fmtReceived(r.received) : '';
+        const note = r && r.note ? `<div class="cite">${esc(r.note)}</div>` : '';
+        const samp = r && (r.sample || r.source === 'sample') ? '<span class="rfp-sample">SAMPLE</span>' : '';
+        const prof = c.profile || c.name ? profileHtml(c) : '';
+        return `<div class="rfp-row ${r && r.lowest ? 'low' : (replied ? '' : 'wait')}">
+          <div class="rfp-top"><div class="rfp-firm">${esc(name)}${samp}</div><div class="rfp-amt">${amt}</div></div>
+          <div class="rfp-status">${status}${lowest}${replied ? gapTxt(r.vs_estimate) : ''}</div>
+          <div class="rfp-meta">${esc(when)}${note}</div>
+          ${prof}
+        </div>`;
+      }).join('');
+    }
+    const firmOpts = (invited.length ? invited : (contractors||[]).map(c=>c.name)).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+      + (contractors||[]).filter(c => !invited.includes(c.name)).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+    const emptyHint = (!n && invited.length) ? '<div class="muted">Replies show up here when contractors answer the RFP or quote request. Waiting on the invited firms.</div>' : '';
+    const form = `<form class="rfp-add" id="rfpAdd">
+      <label>Firm <select name="firm" required>${firmOpts}</select></label>
+      <label>Amount <input name="amount" type="number" min="0" step="0.01" required placeholder="0"></label>
+      <label>Note <input name="note" placeholder="optional"></label>
+      <button type="submit">Add reply</button>
+      <div class="cite" id="rfpMsg"></div>
+    </form>`;
+    box.innerHTML = title + (d.sample ? '<div class="cite">Placeholder SAMPLE quotes for the demo — not real bids.</div>' : '') + emptyHint + rows + form;
+    const formEl = $('rfpAdd');
+    formEl.onsubmit = async ev => {
+      ev.preventDefault();
+      const fd = new FormData(formEl);
+      const body = { firm: fd.get('firm'), amount: Number(fd.get('amount')), note: fd.get('note') || '' };
+      $('rfpMsg').textContent = 'Saving…';
+      try {
+        await j('/api/replies/' + encodeURIComponent(b.bdept), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        fillReplies(b);
+      } catch (e) { $('rfpMsg').textContent = e.message; }
+    };
+  } catch (e) { box.innerHTML = '<div class="muted">Could not load replies: ' + esc(e.message) + '</div>'; }
 }
 
 /* ----- decisions (written by the server through engine/decision_log.py; values stay Approve / Edit / Reject / Withdrawn) ----- */
