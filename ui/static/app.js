@@ -1048,7 +1048,7 @@ $('bubble').onclick = () => { $('chat').classList.toggle('open'); updateCtx(); $
 const addMsg = (t, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; };
 $('cform').onsubmit = async ev => {
   ev.preventDefault(); const t = $('cq').value.trim(); if (!t) return; $('cq').value = ''; addMsg(t, 'u');
-  const th = addMsg('thinking…', 'b');
+  const th = addMsg('Grok Bot is thinking (up to 2 minutes)…', 'b');
   try { th.textContent = (await j('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: t, context: context() }) })).answer; }
   catch (e) { th.textContent = 'Bot unavailable: ' + e.message; }
 };
