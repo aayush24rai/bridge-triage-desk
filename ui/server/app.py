@@ -512,6 +512,11 @@ def index():
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
+import importlib.util as _ilu, pathlib as _pl
+_spec = _ilu.spec_from_file_location("bot_inbox", _pl.Path(__file__).with_name("bot_inbox.py"))
+bot_inbox = _ilu.module_from_spec(_spec); _spec.loader.exec_module(bot_inbox)
+app.include_router(bot_inbox.router)  # Grok Bot inbox
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8787")))

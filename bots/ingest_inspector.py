@@ -127,7 +127,8 @@ def main(argv):
     for p in files:
         data = json.loads(p.read_text())
         objs = data if isinstance(data, list) else [data]
-        shutil.copy(p, ARCHIVE / p.name)
+        if p.resolve() != (ARCHIVE / p.name).resolve():
+            shutil.copy(p, ARCHIVE / p.name)
         for rep in objs:
             row, drows = to_rows(rep, f"data/parsed/inspector/{p.name}")
             if not row["structure_number_008"] or not row["report_date"]:
