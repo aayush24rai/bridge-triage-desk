@@ -1057,6 +1057,26 @@ function bindRightResize() {
   });
 }
 
+async function reloadBridges() {
+  const d = await j('/api/bridges');
+  bridges = d.bridges.map(enrichBridge);
+  source = d.source;
+  decisions = d.latest_decisions || {};
+  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
+  const banner = $('sample-banner');
+  if (banner) banner.hidden = source !== 'sample';
+  const note = $('mapnote');
+  if (note) note.textContent = d.path;
+  if (window.BridgeMap) {
+    BridgeMap.setBridges(bridges);
+    BridgeMap.fitVisible();
+  }
+  await loadHist();
+  renderAll();
+  if (sel && byKey[sel]) renderDetail();
+}
+window.reloadBridges = reloadBridges;
+
 /* ----- boot ----- */
 bindSheetModal(); bindMobile(); bindRightResize();
 document.addEventListener('click', ev => {
@@ -1084,12 +1104,7 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
   cfg = await j('/api/config');
   $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
-  const d = await j('/api/bridges');
-  bridges = d.bridges.map(enrichBridge); source = d.source; decisions = d.latest_decisions || {};
-  byKey = Object.fromEntries(bridges.map(b => [b.structure_number, b]));
-  $('sample-banner').hidden = source !== 'sample';
-  $('mapnote').textContent = d.path;
-  BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
+  await reloadBridges();
   askEngineer(false);
   const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
 })().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });

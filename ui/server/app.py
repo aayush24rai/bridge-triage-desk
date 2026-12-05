@@ -507,7 +507,7 @@ app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
 def index():
     html = (UI / "static" / "index.html").read_text(encoding="utf-8")
     v = asset_version()
-    for name in ("style.css", "map.js", "app.js"):
+    for name in ("style.css", "map.js", "app.js", "upload.js"):
         html = html.replace(f"/static/{name}", f"/static/{name}?v={v}")
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
