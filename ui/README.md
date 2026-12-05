@@ -41,10 +41,16 @@ Fields the page reads that are not in section 6: optional `suggested_action` (el
 
 | Panel | What it shows | Bot behind it |
 |---|---|---|
-| Left: **list** (group chips with counts, search). PDF intake is a stub | Bridges filtered by group; `≠` marks `records_disagree`; badge shows the latest decision | **Inspector** (PDF intake trigger comes later) |
+| Left: **list** (group chips with counts, search). Drop a PDF (or **Add inspection report**) to send it to the Inspector | Bridges filtered by group; `≠` marks `records_disagree`; badge shows the latest decision | **Inspector** reads the uploaded PDF and posts extraction to the bot inbox |
 | Center: **map** (`static/map.js`, Leaflet) | Pins colored by `group`; click a pin to select | **Risk Engineer** assigns the group |
 | Right: **detail + decision** | reasons, evidence (source + page), NBI vs report ratings (differences in red), `records_disagree`, findings, est_cost (null shows "no price yet" + reason), buying_path, earliest_start, crew, contractor email draft (when contractor work is needed); Approve / Edit / Reject + note | **Clerk** drafts the paperwork; a human approves |
 | Bottom-right: **Grok Bot bubble** | Chat that sends the current screen as context (selected bridge, filters, visible IDs, counts, map view, latest decision, data source) | Grok Bot via webhook (**mock only now**) |
+
+## Add an inspection report
+
+Drop a PDF onto the list panel, or use **Add inspection report** in the header (Menu on a phone). The page sends the raw PDF to `POST /api/intake` (`Content-Type: application/pdf`, header `X-Filename: <file name>`). The server saves it under `data/incoming/` and triggers the Inspector routine (see `ui/server/intake.py`).
+
+The page shows the response `note`, then polls `GET /api/inbox/status` every 5 seconds until a new Inspector entry (`kind: inspector`) is `done` or `failed`, and refreshes the list. If the Inspector trigger is not configured, the file is still saved and the `note` tells you to send the Inspector the link. Nothing is sent outward from this page.
 
 ## Decisions and the shared log
 
@@ -184,11 +190,12 @@ request the per-project eligible list from MassDOT.
 
 ```
 ui/server/app.py          FastAPI: /api/bridges, /api/decision, /api/draft/email, /api/contractors, /api/ask
+ui/server/intake.py       POST /api/intake (raw PDF) and GET /files/incoming; triggers the Inspector routine
 ui/server/bot_hook.py     mock bot + the webhook stub
 ui/server/email_draft.py  deterministic Clerk email / IFB template + Clerk-file hook
 ui/data/contractors.csv   shortlist (public names only; see SOURCES.md)
 ui/data/contractor_profiles.json  per-firm profile with a source URL per field
-ui/static/                index.html, app.js, style.css, map.js
+ui/static/                index.html, app.js, upload.js, style.css, map.js
 ui/sample/                bridges.sample.json (SAMPLE), make_sample.py
 ui/design/                wireframe.png, screenshots
 engine/decision_log.py    shared decision-log writer + Excel import
