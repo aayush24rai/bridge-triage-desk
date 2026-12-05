@@ -359,3 +359,110 @@ def test_suggested_action_act_null_cost_and_safety():
     assert "Today: site visit" in dl.suggested_action(b2)
     b3 = {"group": "act", "nbi_status": "K", "nbi_ratings": {"deck": 2, "super": 2, "sub": 6}}
     assert "Closed" in dl.suggested_action(b3)
+
+
+MIN_PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+
+
+@pytest.fixture
+def intake_env(client, tmp_path, monkeypatch):
+    """Point intake at a temp folder and never read ui/config.json."""
+    import app as ui_app
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    status = tmp_path / "bot_inbox_status.json"
+    monkeypatch.setattr(ui_app.intake, "INCOMING", incoming)
+    monkeypatch.setattr(ui_app.intake, "STATUS", status)
+    monkeypatch.setattr(ui_app.intake, "_cfg", lambda: {"public_base_url": "http://test.example"})
+    return ui_app, incoming, status
+
+
+def _post_intake(client, body, name="report.pdf", **headers):
+    hdrs = {"Content-Type": "application/pdf", "X-Filename": name}
+    hdrs.update(headers)
+    try:
+        return client.post("/api/intake", content=body, headers=hdrs)
+    except TypeError:
+        return client.post("/api/intake", data=body, headers=hdrs)
+
+
+def test_intake_rejects_non_pdf(intake_env, client):
+    r = _post_intake(client, b"this is not a pdf", name="notes.txt")
+    assert r.status_code == 415
+
+
+def test_intake_saves_pdf_when_trigger_is_missing(intake_env, client):
+    ui_app, incoming, status = intake_env
+    r = _post_intake(client, MIN_PDF, name="A-13-014_routine.pdf")
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["status"] == "saved"
+    assert "note" in data and data["note"]
+    assert data["report_url"].startswith("http://test.example/files/incoming/")
+    name = data["report_url"].rsplit("/", 1)[-1]
+    assert name.endswith(".pdf")
+    stored = incoming / name
+    assert stored.is_file() and stored.read_bytes().startswith(b"%PDF")
+    got = client.get("/files/incoming/" + name)
+    assert got.status_code == 200
+    assert got.headers["content-type"].startswith("application/pdf")
+    rows = json.loads(status.read_text())
+    assert rows and rows[-1]["kind"] == "intake"
+    assert rows[-1]["state"] == "saved_no_trigger"
+    assert rows[-1]["file"] == "A-13-014_routine.pdf"
+
+
+def test_intake_triggers_inspector_and_returns_note(intake_env, client, monkeypatch):
+    ui_app, incoming, status = intake_env
+    monkeypatch.setattr(ui_app.intake, "_cfg", lambda: {
+        "public_base_url": "http://test.example",
+        "inspector_trigger_url": "http://example.invalid/hook",
+        "inspector_trigger_key": "test-key",
+    })
+    called = {}
+
+    def fake_trigger(url, key, report_url):
+        called["url"] = url
+        called["key"] = key
+        called["report_url"] = report_url
+        return True, "HTTP 200"
+
+    monkeypatch.setattr(ui_app.intake, "_trigger", fake_trigger)
+    r = _post_intake(client, MIN_PDF, name="B-16-044.pdf")
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["status"] == "sent_to_inspector"
+    assert "Inspector" in data["note"]
+    assert called["url"] == "http://example.invalid/hook"
+    assert called["key"] == "test-key"
+    assert called["report_url"] == data["report_url"]
+    rows = json.loads(status.read_text())
+    assert rows[-1]["state"] == "sent_to_inspector"
+    assert rows[-1]["kind"] == "intake"
+
+
+def test_intake_trigger_failure_is_502(intake_env, client, monkeypatch):
+    ui_app, incoming, _status = intake_env
+    monkeypatch.setattr(ui_app.intake, "_cfg", lambda: {
+        "public_base_url": "http://test.example",
+        "inspector_trigger_url": "http://example.invalid/hook",
+        "inspector_trigger_key": "test-key",
+    })
+    monkeypatch.setattr(ui_app.intake, "_trigger", lambda *a, **k: (False, "HTTP 500: boom"))
+    r = _post_intake(client, MIN_PDF, name="nope.pdf")
+    assert r.status_code == 502
+    assert "Inspector trigger failed" in r.json()["detail"]
+    assert list(incoming.glob("*.pdf")), "PDF should still be saved"
+
+
+def test_incoming_file_rejects_bad_names(intake_env, client):
+    assert client.get("/files/incoming/../secrets.pdf").status_code == 404
+    assert client.get("/files/incoming/missing.pdf").status_code == 404
+
+
+def test_homepage_has_upload_dropzone(client):
+    html = client.get("/").text
+    assert 'id="addReportLink"' in html
+    assert "Add inspection report" in html
+    assert 'id="drop"' in html
+    assert "/static/upload.js" in html
