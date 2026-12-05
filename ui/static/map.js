@@ -4,10 +4,12 @@
  *   BridgeMap.init(elementId, { onSelect: (structure_number) => void })
  *   BridgeMap.setBridges(list)          // list items need: structure_number, lat, lon, group, bdept, town
  *   BridgeMap.setVisible(Set<string>)   // structure_numbers to show (the filtered list)
- *   BridgeMap.select(structure_number)  // highlight + pan
- *   BridgeMap.fitVisible()
+ *   BridgeMap.select(structure_number)  // flyTo zoom ~15 (0.8s), open the pin popup, bigger highlighted pin
+ *   BridgeMap.select(null)              // clear the selection and zoom back out to fit the visible pins
+ *   BridgeMap.fitVisible()              // zoom out to fit visible pins (the page calls it when the group filter changes)
  *   BridgeMap.view()                    // {zoom, bounds} for the bot context
- * If map/bridge-map.html is embedded in an iframe instead, implement these same six calls with postMessage.
+ * If map/bridge-map.html is embedded in an iframe instead, implement these same calls with postMessage
+ * and keep the select / select(null) / fitVisible behaviour above.
  */
 window.GROUP_META = {
   act:      { label: 'Act now',            color: '#d92d20' },
@@ -18,23 +20,34 @@ window.GROUP_META = {
   noreport: { label: 'No report on file',  color: '#8a94a0' },
 };
 window.BridgeMap = (() => {
-  let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, ring = null;
+  const ZOOM_SELECTED = 15, FLY_SECONDS = 0.8;
+  let map, layer, onSelect, markers = {}, bridges = [], visible = null, selected = null, halo = null;
   function style(b) {
     const sel = b.structure_number === selected;
-    return { radius: sel ? 9 : 6, color: sel ? '#111' : 'rgba(0,0,0,.35)', weight: sel ? 3 : 1,
-             fillColor: GROUP_META[b.group]?.color || '#999', fillOpacity: .9 };
+    return { radius: sel ? 13 : 6, color: sel ? '#111' : 'rgba(0,0,0,.35)', weight: sel ? 4 : 1,
+             fillColor: GROUP_META[b.group]?.color || '#999', fillOpacity: .95 };
+  }
+  function popupHtml(b) {
+    const g = GROUP_META[b.group] || {};
+    return `<b>${b.bdept}</b> · ${b.town}<br><span style="color:${g.color}">&#9679;</span> ${g.label || b.group}`;
   }
   function redraw() {
-    layer.clearLayers(); markers = {};
+    layer.clearLayers(); markers = {}; halo = null;
     for (const b of bridges) {
       if (visible && !visible.has(b.structure_number)) continue;
       if (b.lat == null || b.lon == null) continue;
       const m = L.circleMarker([b.lat, b.lon], style(b)).addTo(layer);
-      m.bindTooltip(`${b.bdept} · ${b.town}`);
+      m.bindPopup(popupHtml(b), { autoPan: false, closeButton: false, offset: [0, -8] });
+      if (b.structure_number !== selected) m.bindTooltip(`${b.bdept} · ${b.town}`);
       m.on('click', () => onSelect && onSelect(b.structure_number));
       markers[b.structure_number] = m;
     }
-    if (selected && markers[selected]) markers[selected].bringToFront();
+    if (selected && markers[selected]) {
+      const ll = markers[selected].getLatLng();
+      halo = L.circleMarker(ll, { radius: 22, color: '#0b3d6e', weight: 3, fill: false, interactive: false }).addTo(layer);
+      markers[selected].bringToFront();
+      markers[selected].openPopup();
+    }
   }
   return {
     init(id, opts) {
@@ -45,11 +58,17 @@ window.BridgeMap = (() => {
       new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById(id));
     },
     setBridges(list) { bridges = list; redraw(); },
-    setVisible(set) { visible = set; redraw(); },
+    setVisible(set) {
+      const same = visible && set.size === visible.size && [...set].every(k => visible.has(k));
+      visible = set; if (!same) redraw();
+    },
     select(sn) {
-      selected = sn; redraw();
+      selected = sn || null;
+      if (!selected) { redraw(); this.fitVisible(); return; }
       const b = bridges.find(x => x.structure_number === sn);
-      if (b && b.lat != null) map.panTo([b.lat, b.lon]);
+      if (b && visible && !visible.has(sn)) { visible = null; }
+      redraw();
+      if (b && b.lat != null) map.flyTo([b.lat, b.lon], ZOOM_SELECTED, { duration: FLY_SECONDS });
     },
     fitVisible() {
       const pts = Object.values(markers).map(m => m.getLatLng());

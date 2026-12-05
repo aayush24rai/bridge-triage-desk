@@ -1,0 +1,219 @@
+"""Smoke tests for fallback review.xlsx, source routes, and Withdrawn decisions."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from openpyxl import load_workbook
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "engine"))
+sys.path.insert(0, str(Path(__file__).parent))
+
+import decision_log as dl  # noqa: E402
+import review_xlsx as xlsx  # noqa: E402
+import sources  # noqa: E402
+
+SAMPLE = REPO / "ui" / "sample" / "bridges.sample.json"
+
+
+@pytest.fixture
+def log_path(tmp_path, monkeypatch):
+    p = tmp_path / "decision_log.csv"
+    monkeypatch.setenv("DECISION_LOG_PATH", str(p))
+    return p
+
+
+def _bridges():
+    raw = json.loads(SAMPLE.read_text())
+    for b in raw:
+        b.pop("_sample", None)
+        b.setdefault("suggested_action", dl.suggested_action(b))
+    return raw
+
+
+def test_fallback_xlsx_columns_and_sample_mark():
+    data = xlsx.build_review_xlsx(_bridges(), data_source="sample")
+    wb = load_workbook(io.BytesIO(data))
+    assert wb.sheetnames[0] == "review (SAMPLE)"
+    assert "ABOUT" in wb.sheetnames
+    ws = wb.worksheets[0]
+    headers = [c.value for c in ws[1]]
+    assert headers == xlsx.HEADERS
+    # Decision dropdown lives on column J; cells start blank
+    assert ws["J2"].value is None
+    rows = list(ws.iter_rows(min_row=2, values_only=True))
+    assert rows, "expected actionable bridges"
+    groups = {r[2] for r in rows}
+    assert "none" not in groups and "noreport" not in groups
+    # a known contract bridge is present, a noreport one is not
+    bdepts = {r[0] for r in rows}
+    assert "B-16-044" in bdepts
+    about = wb["ABOUT"]["A1"].value
+    assert "SAMPLE" in about
+    # row lookup
+    assert xlsx.find_row_in_bytes(data, "B-16-044") >= 2
+
+
+def test_fallback_xlsx_import_compatible(log_path, tmp_path):
+    bridges = _bridges()
+    data = xlsx.build_review_xlsx(bridges, data_source="sample")
+    path = tmp_path / "review.xlsx"
+    path.write_bytes(data)
+    # Fill one Decision so the import has something to do
+    from openpyxl import load_workbook as lw
+    wb = lw(path)
+    ws = wb.worksheets[0]
+    headers = [c.value for c in ws[1]]
+    j = headers.index("Decision") + 1
+    i = headers.index("Bridge ID") + 1
+    target = None
+    for r in range(2, ws.max_row + 1):
+        if ws.cell(r, i).value == "B-16-044":
+            ws.cell(r, j).value = "Approve"
+            target = r
+            break
+    assert target
+    wb.save(path)
+    res = dl.import_review_xlsx(path, who="Test Engineer", path=log_path, bridges=bridges)
+    assert res["imported"] == 1
+    latest = dl.latest_decisions(log_path)
+    sn = next(b["structure_number"] for b in bridges if b["bdept"] == "B-16-044")
+    assert latest[sn]["decision"] == "Approve"
+    assert latest[sn]["source"] == "excel"
+    # second import is a no-op
+    res2 = dl.import_review_xlsx(path, who="Test Engineer", path=log_path, bridges=bridges)
+    assert res2["imported"] == 0 and res2["skipped_duplicate"] == 1
+
+
+def test_withdrawn_clears_latest_and_allows_reimport(log_path, tmp_path):
+    bridges = _bridges()
+    b = next(x for x in bridges if x["bdept"] == "B-16-044")
+    row = dl.append_decision("Priya", b["structure_number"], "Approve",
+                             original=dl.shown_original(b), source="ui", bdept=b["bdept"], path=log_path)
+    assert dl.latest_decisions(log_path)[b["structure_number"]]["decision"] == "Approve"
+    dl.append_decision("Priya", b["structure_number"], "Withdrawn",
+                       original=dl.shown_original(b), source="ui", bdept=b["bdept"], path=log_path,
+                       note=f"Withdraws the decision logged at {row['when']}")
+    assert b["structure_number"] not in dl.latest_decisions(log_path)
+    all_rows = dl.read_log(log_path)
+    assert all_rows[-1]["decision"] == "Withdrawn"
+    assert row["when"] in all_rows[-1]["note"]
+    # Excel Approve after a withdraw is imported (not treated as a duplicate of a cleared decision)
+    data = xlsx.build_review_xlsx(bridges, data_source="sample")
+    path = tmp_path / "review.xlsx"
+    path.write_bytes(data)
+    from openpyxl import load_workbook as lw
+    wb = lw(path)
+    ws = wb.worksheets[0]
+    headers = [c.value for c in ws[1]]
+    j, i = headers.index("Decision") + 1, headers.index("Bridge ID") + 1
+    for r in range(2, ws.max_row + 1):
+        if ws.cell(r, i).value == "B-16-044":
+            ws.cell(r, j).value = "Approve"
+            break
+    wb.save(path)
+    res = dl.import_review_xlsx(path, who="Priya", path=log_path, bridges=bridges)
+    assert res["imported"] == 1
+    assert dl.latest_decisions(log_path)[b["structure_number"]]["decision"] == "Approve"
+
+
+def test_simulated_pdfs_are_bundled():
+    name = "B-16-044_4TE_Boston_routine_2021-11-06.pdf"
+    p = sources.find_pdf(name)
+    assert p is not None and p.is_file()
+    assert p.stat().st_size > 100
+
+
+def test_ashfield_extract_has_no_invented_url():
+    # Only Burton Hill has a recorded public URL
+    assert sources.public_url("ashfield_A-13-025_burton_hill_rd_2025.pdf")
+    assert sources.public_url("ashfield_A-13-024_williamsburg_rd_2025.pdf") is None
+    html = sources.extract_html("ashfield_A-13-024_williamsburg_rd_2025.pdf")
+    assert "A-13-024" in html
+    assert "ashfield.org" not in html  # do not reuse the Burton Hill URL
+    html25 = sources.extract_html("ashfield_A-13-025_burton_hill_rd_2025.pdf")
+    assert "ashfield.org/DocumentCenter/View/11869" in html25
+
+
+@pytest.fixture
+def client(log_path, monkeypatch):
+    # Import the app only after the log path is redirected.
+    monkeypatch.setenv("DECISION_LOG_PATH", str(log_path))
+    # Fresh import of app would be ideal; the module reads dl.log_path() at request time, so ok.
+    from fastapi.testclient import TestClient
+    import app as ui_app
+    # reset caches
+    ui_app._cache["key"] = None
+    ui_app._xlsx_cache["key"] = None
+    return TestClient(ui_app.app)
+
+
+def test_internal_routes_200(client):
+    for url in [
+        "/",
+        "/static/app.js",
+        "/static/style.css",
+        "/static/map.js",
+        "/api/bridges",
+        "/api/config",
+        "/api/contractors",
+        "/api/decisions",
+        "/files/review.xlsx",
+        "/files/decision_log.csv",
+        "/files/CONTEXT.md",
+        "/files/DESIGN_NOTES.md",
+        "/files/SOURCES.md",
+        "/files/parsed/reports.csv",
+        "/files/parsed/defs.csv",
+        "/files/source/B-16-044_4TE_Boston_routine_2021-11-06.pdf",
+        "/files/source/ashfield_A-13-024_williamsburg_rd_2025.pdf",
+        "/files/source/ashfield_A-13-025_burton_hill_rd_2025.pdf",
+        "/files/source/ashfield_A-13-028_watson_rd_2025.pdf",
+        "/api/review-row/B-16-044",
+    ]:
+        r = client.get(url)
+        assert r.status_code == 200, f"{url} -> {r.status_code} {r.text[:200]}"
+    # fallback spreadsheet is a real xlsx and is marked SAMPLE
+    wb = load_workbook(io.BytesIO(client.get("/files/review.xlsx").content))
+    assert wb.sheetnames[0] == "review (SAMPLE)"
+    # simulated PDF is served as a PDF; Ashfield (unbundled) is an HTML extract
+    assert client.get("/files/source/B-16-044_4TE_Boston_routine_2021-11-06.pdf").headers["content-type"].startswith("application/pdf")
+    ash = client.get("/files/source/ashfield_A-13-024_williamsburg_rd_2025.pdf")
+    assert "text/html" in ash.headers["content-type"]
+    assert "A-13-024" in ash.text
+    # unknown source is 404, not a made-up URL
+    assert client.get("/files/source/not-a-real-file.pdf").status_code == 404
+    cfg = client.get("/api/config").json()
+    assert cfg["review_xlsx"] is True
+    assert cfg["review_xlsx_source"] == "fallback-sample"
+    row = client.get("/api/review-row/B-16-044").json()
+    assert row["exists"] is True and row["row"]
+
+
+def test_withdraw_api(client):
+    d = client.get("/api/bridges").json()
+    b = next(x for x in d["bridges"] if x["bdept"] == "B-16-044")
+    r = client.post("/api/decision", json={
+        "who": "Priya Shah", "bridge": b["structure_number"], "decision": "Approve",
+    })
+    assert r.status_code == 200, r.text
+    when = r.json()["when"]
+    assert client.get("/api/bridges").json()["latest_decisions"][b["structure_number"]]["decision"] == "Approve"
+    w = client.post("/api/decision", json={
+        "who": "Priya Shah", "bridge": b["structure_number"], "decision": "Withdrawn",
+    })
+    assert w.status_code == 200, w.text
+    assert w.json()["decision"] == "Withdrawn"
+    assert when in w.json()["note"]
+    assert b["structure_number"] not in client.get("/api/bridges").json()["latest_decisions"]
+    # second undo fails
+    again = client.post("/api/decision", json={
+        "who": "Priya Shah", "bridge": b["structure_number"], "decision": "Withdrawn",
+    })
+    assert again.status_code == 400

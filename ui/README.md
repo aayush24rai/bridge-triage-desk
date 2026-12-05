@@ -4,6 +4,8 @@ Review page for the engineer: a filtered list of bridges, the map, and a detail 
 **Approve / Edit / Reject**. Every decision is appended to `engine/output/decision_log.csv`
 through `engine/decision_log.py`, the same writer the Excel import uses.
 
+Design rationale (why the layout, the grouping rules, and where each field comes from): [DESIGN_NOTES.md](DESIGN_NOTES.md).
+
 Wireframe: `design/wireframe.png`. Prototype looks: `design/screenshot.png`, `design/screenshot-chat.png`.
 This page, running on sample data: `design/page-sample-data.png`.
 
@@ -64,6 +66,40 @@ the file is not part of this PR, and the page only creates it on the first decis
 **B2:** call `engine/decision_log.py` from `outputs.py`: `ensure_log()` and `import_review_xlsx("engine/output/review.xlsx", who="...")`
 (usage in the module docstring). Don't write a second CSV writer.
 
+
+
+## Panel order (one screen, no wizard)
+
+1. **Summary card:** bridge ID/town, group badge (with the CONTEXT rule number), one-line why, est cost, buying path, earliest start, `records disagree` chip, Copy link, Open in Excel sheet.
+2. **Contractor email draft** (only when contractor work is needed).
+3. **Contractor replies** (same condition).
+4. **Decision** and history.
+5. Collapsed `<details>` with counts: Reasons and rules, Evidence, NBI vs report ratings, Findings, Plan details. Bridges with no contractor work go straight from the summary to the decision and the collapsed details.
+
+**Decision buttons.** Prompt: "Do you agree with this recommendation?" Buttons: **Approve and prepare email** (or **Approve plan** when there is no email draft) = `Approve`; **Change something first** opens the editable fields = `Edit`; **Not right, dismiss** starts a confirm step that needs a short reason = `Reject`. **Cancel** (grey outline) appears in the edit and dismiss steps and backs out without writing to the log, restoring the original values. After a click the panel shows a plain line, e.g. "Approved by Priya at 11:40 AM ET, email ready to send", plus **Undo this decision**. Undo appends a `Withdrawn` row (the log stays append-only; the note cites the original row's `when`) and returns the bridge to undecided. The current decision is the latest non-Withdrawn row.
+
+**Map.** Selecting a bridge (list, pin, search or link) flies the map to zoom 15 (0.8 s), opens the pin popup and enlarges the pin. Clear selection (x or Esc) or changing the group filter zooms back out to fit the visible pins. This is part of the `map.js` interface (`select(sn)`, `select(null)`, `fitVisible()`), so keep it when swapping in `map/bridge-map.html`.
+
+## Links
+
+- Deep link: `#bridge=<structure_number>` (the page opens to it and keeps the hash in sync; `?select=<bdept>` still works).
+- **Open in Excel sheet:** `/files/review.xlsx` serves `engine/output/review.xlsx` when B2 has built it. If that file is missing, the server generates a fallback workbook from the current bridges data with the same columns (including a Decision dropdown). The fallback is marked SAMPLE when it comes from sample data and is never written over B2's path. The label includes the Bridge ID and the row when found. The header also links to this file, the decision log, CONTEXT.md, DESIGN_NOTES.md, and SOURCES.md.
+- **Evidence citations:** source PDF names link to `/files/source/<filename>` (bundled simulated PDFs, or a parsed extract plus a known public URL). Rule tags link to CONTEXT.md. A source with no file and no recorded public URL is shown as plain text, except that a cited filename still opens a 200 extract page so the in-app link is not dead.
+- Each reason shows the CONTEXT.md rule that fired (e.g. "Rule 3: verify"; cost and schedule notes point to section 5).
+
+## Contractor replies (placeholder list)
+
+If `engine/output/replies/<bdept>.json` exists the panel lists it, otherwise "No replies yet". Format: a list (or `{"replies": [...]}`) of
+
+```json
+{"firm": "MIG Corporation", "received": "2026-12-07", "amount": 31200, "note": "free text", "responsible": true}
+```
+
+`firm`, `received`, `amount` (number, dollars) and `note` are shown; `responsible: false` (optional) drops a quote from the highlight. The lowest remaining `amount` gets a "lowest quote" highlight. The engineer still confirms the firm is responsible and eligible before award.
+
+## Contractor profiles (partial: first round)
+
+Each shortlist firm has a **Profile** expander (`ui/data/contractor_profiles.json`, built by `ui/data/build_profiles.py`): website (checked with curl), MassDOT history from the 3 real bid tabs (contract, rank, amount, low bidder / recommended award, source URL), bridge experience quoted from the firm's own site with the URL, a link to MassDOT prequalification info, and a tag. **Established** = bid on 2+ of the 3 bid tabs; otherwise **Limited history in our data**. Anything no public source states is `not found`. Not done yet: repair-type experience (bearings, diaphragms, scour) and a fuller history beyond these 3 bid tabs.
 
 ## Contractor email draft
 
@@ -133,6 +169,7 @@ ui/server/app.py          FastAPI: /api/bridges, /api/decision, /api/draft/email
 ui/server/bot_hook.py     mock bot + the webhook stub
 ui/server/email_draft.py  deterministic Clerk email / IFB template + Clerk-file hook
 ui/data/contractors.csv   shortlist (public names only; see SOURCES.md)
+ui/data/contractor_profiles.json  per-firm profile with a source URL per field
 ui/static/                index.html, app.js, style.css, map.js
 ui/sample/                bridges.sample.json (SAMPLE), make_sample.py
 ui/design/                wireframe.png, screenshots
