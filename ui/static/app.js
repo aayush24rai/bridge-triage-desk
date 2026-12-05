@@ -51,6 +51,65 @@ function safetyText(b) {
   const ratingBit = low != null && low <= 2 ? `rating ${low} (critical)` : 'critical finding';
   return `Safety alert: ${ratingBit}. Consider load posting or closure now; this is a safety call for the district bridge engineer, not a contract question.`;
 }
+
+const RULE_NAME = {
+  act: 'Rule 1: Act now',
+  contract: 'Rule 2: Needs a contractor',
+  verify: 'Rule 3: Records disagree',
+  plan: 'Rule 4: Plan',
+  none: 'Rule 5: No action',
+  noreport: 'Rule 6: No report on file',
+};
+const ELEM_LABEL = { deck: 'Deck', super: 'Superstructure', sub: 'Substructure' };
+
+function whyThisGroup(b) {
+  const rule = RULE_NAME[b.group] || ('Rule: ' + (b.group || ''));
+  const bits = [];
+  const rated = [];
+  for (const [srcName, src] of [['newest report', b.report_ratings], ['NBI', b.nbi_ratings]]) {
+    if (!src) continue;
+    for (const k of ['deck', 'super', 'sub']) {
+      if (typeof src[k] === 'number') rated.push({ part: k, label: ELEM_LABEL[k], value: src[k], src: srcName, date: src.date });
+    }
+  }
+  const low = rated.length ? rated.reduce((a, c) => (c.value < a.value ? c : a)) : null;
+  const imm = (b.findings || []).filter(f => f.urg === 'Immediate');
+  const urgentContract = (b.findings || []).filter(f => f.contract && (f.urg === 'Immediate' || f.urg === 'ASAP'));
+  const diffs = [];
+  if (b.report_ratings && b.nbi_ratings) {
+    for (const k of ['deck', 'super', 'sub']) {
+      const a = b.report_ratings[k], c = b.nbi_ratings[k];
+      if (typeof a === 'number' && typeof c === 'number' && a !== c) {
+        diffs.push(`${ELEM_LABEL[k]} ${a} (report${b.report_ratings.date ? ' ' + b.report_ratings.date : ''}) vs NBI ${c}${b.nbi_ratings.date ? ' (' + b.nbi_ratings.date + ')' : ''}`);
+      }
+    }
+  }
+  const srcDate = r => r && r.date ? ` (${r.src} ${r.date})` : (r ? ` (${r.src})` : '');
+  if (b.group === 'act') {
+    if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3`);
+    if (imm.length) bits.push(`Immediate finding: ${imm[0].part}: ${imm[0].desc}`);
+    if (!bits.length) bits.push('Urgent condition on this bridge');
+  } else if (b.group === 'contract') {
+    if (urgentContract.length) bits.push(`Urgent contractor work: ${urgentContract[0].part}: ${urgentContract[0].desc}`);
+    else if (low && low.value <= 3) bits.push(`${low.label} rating ${low.value}${srcDate(low)} ≤ 3, contractor work needed`);
+    else bits.push((b.reasons || []).find(r => /contractor/i.test(r)) || 'Urgent work in-house crews cannot do');
+  } else if (b.group === 'verify') {
+    bits.push(diffs.length ? diffs.join('; ') : 'Newest report differs from the NBI record');
+  } else if (b.group === 'plan') {
+    const f = (b.findings || []).find(x => x.urg === 'Prioritize' || x.urg === 'Schedule') || (b.findings || [])[0];
+    bits.push(f ? `${f.urg || 'Planned'} work: ${f.part}` : 'Work to schedule with the district crew');
+  } else if (b.group === 'none') {
+    bits.push(low ? `No urgent findings; lowest rating ${low.value}${srcDate(low)}` : 'No urgent findings; stay on the inspection cycle');
+  } else {
+    bits.push('No report on file; NBI record only' + (low ? `. Lowest NBI rating ${low.value} on ${low.label}` : ''));
+  }
+  return {
+    title: 'Why this is ' + ((window.GROUP_META && GROUP_META[b.group] && GROUP_META[b.group].label) || b.group),
+    line: bits.join('. '),
+    rule,
+  };
+}
+
 function statusBadges(b) {
   const bits = [];
   if (nbiStatus(b) === 'K') bits.push('<span class="badge closed" title="NBI Item 41 = K">Closed</span>');
@@ -310,6 +369,7 @@ function renderDetail() {
   const summary = `<div class="card">
     <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
       <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
+    ${(() => { const w = whyThisGroup(b); return `<div class="why-block"><div class="why-kicker">${esc(w.title)}</div><div class="why-line">${esc(w.line)} → <a class="rule" href="/files/CONTEXT.md" target="_blank" rel="noopener">${esc(w.rule)}</a></div></div>`; })()}
     ${safetyBanner}
     <div class="flags">${statusBadges(b)}<span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
       ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
