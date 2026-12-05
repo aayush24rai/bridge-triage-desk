@@ -48,11 +48,48 @@ function renderList() {
 function renderAll() { renderFilters(); renderList(); $('count').textContent = `${bridges.length} bridges`; updateCtx(); }
 
 function select(sn, fromMap) {
-  sel = sn; BridgeMap.select(sn); renderList(); renderDetail(); updateCtx();
+  const b = byKey[sn];
+  if (b && !active.has(b.group)) { active.add(b.group); renderFilters(); }
+  sel = sn || null;
+  renderList(); renderDetail(); updateCtx();
+  BridgeMap.select(sel);           // after renderList so the redraw doesn't close the popup
+  if (sel) { if (location.hash !== '#bridge=' + sel) history.replaceState(null, '', '#bridge=' + encodeURIComponent(sel)); }
+  else history.replaceState(null, '', location.pathname + location.search);
   const r = document.querySelector('.row.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
 }
+function bridgeFromHash() {
+  const m = location.hash.match(/bridge=([^&]+)/); if (!m) return null;
+  const k = decodeURIComponent(m[1]);
+  return byKey[k] ? k : (bridges.find(x => x.bdept === k && (x.contract_needed || (x.findings || []).length)) || bridges.find(x => x.bdept === k) || {}).structure_number || null;
+}
+window.addEventListener('hashchange', () => { const k = bridgeFromHash(); if (k && k !== sel) select(k); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null); });
 
+/* Which CONTEXT.md section 4 rule fired for a reason text. Group rule numbers: act 1, contract 2, verify 3, plan 4, none 5, noreport 6. */
+const RULE_NO = { act: 1, contract: 2, verify: 3, plan: 4, none: 5, noreport: 6 };
+const ruleTag = (g) => `Rule ${RULE_NO[g]}: ${g}`;
+function ruleFor(reason, group) {
+  const r = reason.toLowerCase();
+  if (/^lowest rating|^immediate finding/.test(r)) return { tag: ruleTag('act'), sec: 'CONTEXT section 4' };
+  if (/status [ek]:|urgency\/severity/.test(r)) return { tag: ruleTag('act') + ' (note)', sec: 'CONTEXT section 8, B1 task 4' };
+  if (/needs contractor/.test(r)) return { tag: ruleTag('contract'), sec: 'CONTEXT section 4' };
+  if (/differs from nbi|report .*nbi/.test(r)) return { tag: ruleTag('verify'), sec: 'CONTEXT section 4' };
+  if (/no report on file/.test(r)) return { tag: ruleTag('noreport'), sec: 'CONTEXT section 4' };
+  if (/price|cost|pay item|crew data/.test(r)) return { tag: 'Cost / schedule', sec: 'CONTEXT section 5' };
+  return { tag: ruleTag(group), sec: 'CONTEXT section 4' };
+}
+const hasContractor = b => !!(b.contract_needed || (b.findings || []).some(f => f.contract));
+const etTime = iso => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; } catch { return iso; } };
+function statusLine(row, b) {
+  if (!row) return '';
+  const t = etTime(row.when);
+  if (row.decision === 'Approve') return `Approved by ${row.who} at ${t}, ` + (row.email_draft && hasContractor(b) ? 'email ready to send' : 'plan approved');
+  if (row.decision === 'Edit') return `Changes saved by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
+  return `Dismissed by ${row.who} at ${t}` + (row.note ? `: ${row.note}` : '');
+}
+const pathShort = p => ({ unknown: 'unknown', under_10k_sound_business_practices: 'under $10k', '10k_50k_three_written_quotes': '$10k to $50k: 3 written quotes', over_50k_advertised_sealed_bid: 'over $50k: advertised sealed bid' }[p] || p);
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
+const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
 function ratingsTable(b) {
   const n = b.nbi_ratings || {}, r = b.report_ratings;
   const rc = k => { const d = r && r[k] != null && n[k] != null && r[k] !== n[k]; return `<td class="${d ? 'diff' : ''}">${r ? rat(r[k]) : '–'}${d ? ' ⚠' : ''}</td>`; };
@@ -63,66 +100,117 @@ function ratingsTable(b) {
 }
 function renderDetail() {
   const b = byKey[sel];
-  if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; $('bar').hidden = true; return; }
-  const gm = GROUP_META[b.group];
-  const cost = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`;
+  if (!b) { $('detail').innerHTML = '<div class="empty">Select a bridge from the list or the map.</div>'; return; }
+  const gm = GROUP_META[b.group], contr = hasContractor(b);
   const hist = (window._hist || []).filter(h => h.bridge === sel).reverse();
-  $('detail').innerHTML = `
-    <div class="bt">${esc(b.bdept)} <span class="muted">BIN ${esc(b.bin)}</span></div>
-    <div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div>
-    <div class="flags"><span class="badge" style="background:${gm.color};color:#fff">${gm.label}</span>
-      ${b.records_disagree ? '<span class="badge rec">records_disagree: report ≠ NBI</span>' : ''}
-      ${b.contract_needed ? '<span class="badge warn">contract_needed</span>' : ''}</div>
-    <h3>Why</h3>${(b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>'}
-    <h3>Ratings: NBI vs report</h3>${ratingsTable(b)}
-    <h3>Evidence</h3>${(b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${esc(e.source)} · ${e.page != null ? 'p.' + esc(e.page) : 'page n/a'}</div></div>`).join('') || '<div class="muted">None.</div>'}
-    <h3>Findings (${(b.findings || []).length})</h3>${(b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>'}
-    <h3>Plan</h3><div class="kv">
-      <span>Suggested action</span><span>${esc(b.suggested_action)}</span>
-      <span>Estimated cost</span><span>${cost}</span>
+  const costTxt = b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : '<b>no price yet</b>';
+  const nDiff = ['deck', 'super', 'sub'].filter(k => b.report_ratings && b.report_ratings[k] != null && b.nbi_ratings[k] != null && b.report_ratings[k] !== b.nbi_ratings[k]).length;
+  const why = (b.reasons || [])[0] ? `${esc(b.reasons[0])} <span class="rule">${esc(ruleFor(b.reasons[0], b.group).tag)}</span>` : `<span class="muted">${esc(ruleTag(b.group))}</span>`;
+  const last = decisions[sel];
+  const link = location.origin + location.pathname + '#bridge=' + encodeURIComponent(b.structure_number);
+
+  const summary = `<div class="card">
+    <div class="ctop"><div><span class="bt">${esc(b.bdept)}</span> <span class="muted">BIN ${esc(b.bin)}</span><div class="bs">${esc(b.town)} · ${esc(b.structure_number)}</div></div>
+      <button class="x" id="clearSel" title="Clear selection and zoom out (Esc)">×</button></div>
+    <div class="flags"><span class="badge" style="background:${gm.color};color:#fff" title="${esc(ruleTag(b.group))}">${gm.label}</span>
+      ${b.records_disagree ? '<span class="badge rec" title="records_disagree: newest report differs from the NBI record">records disagree</span>' : ''}
+      ${contr ? '<span class="badge warn">contractor work</span>' : ''}</div>
+    <div class="why">${why}</div>
+    <div class="kv sm"><span>Est. cost</span><span>${costTxt}</span><span>Buying path</span><span>${esc(pathShort(b.buying_path))}</span>
+      <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span></div>
+    <div class="links"><a href="#bridge=${encodeURIComponent(b.structure_number)}" id="copyLink" title="Copy a link to this bridge">Copy link</a>
+      <a id="xlsxLink" class="off" title="review.xlsx not built yet (B2)">Open in Excel sheet: Bridge ID ${esc(b.bdept)}</a></div></div>`;
+
+  const draftBlock = contr ? '<h3>Contractor email draft</h3><div id="email-draft">Loading draft…</div>' : '';
+  const repliesBlock = contr ? '<h3>Contractor replies</h3><div id="replies" class="muted">Loading…</div>' : '';
+
+  const prompt = `<h3>Decision</h3><div class="ask">Do you agree with this recommendation?</div>
+    <div id="editbox" hidden></div>
+    <textarea id="note" placeholder="Short note (required if you dismiss)"></textarea>
+    <div class="btns">
+      <button class="ok" id="bApprove" title="${contr ? 'Agree with the plan and keep the contractor email as the final draft' : 'Agree with this plan'}">${contr ? 'Approve and prepare email' : 'Approve plan'}</button>
+      <button id="bEdit" title="Change the group, action, cost, buying path, start date or crew (or the email) before approving">Change something first</button>
+      <button class="no" id="bReject" title="Dismiss this recommendation; a short reason is required">Not right, dismiss</button>
+    </div>
+    <div id="msg" class="${last ? 'good' : ''}">${esc(statusLine(last, b))}</div>`;
+  const history = `<div class="hh">History</div>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}`;
+
+  const reasons = (b.reasons || []).length ? `<ul class="rs">${b.reasons.map(r => { const f = ruleFor(r, b.group); return `<li>${esc(r)} <span class="rule" title="${esc(f.sec)}">${esc(f.tag)}</span></li>`; }).join('')}</ul>` : '<div class="muted">No reasons recorded.</div>';
+  const evidence = (b.evidence || []).map(e => `<div class="ev">${esc(e.text)}<div class="cite">${esc(e.source)} · ${e.page != null ? 'p.' + esc(e.page) : 'page n/a'}</div></div>`).join('') || '<div class="muted">None.</div>';
+  const findings = (b.findings || []).map(f => `<div class="find ${esc(f.sev)}">${esc(f.part)}: ${esc(f.desc)}${f.qty != null && f.unit ? ` <span class="muted">(${esc(f.qty)} ${esc(f.unit)})</span>` : ''}<div class="tags"><span class="badge">${esc(f.sev)}</span><span class="badge">${esc(f.urg)}</span>${f.contract ? '<span class="badge warn">contractor</span>' : ''}</div></div>`).join('') || '<div class="muted">No findings.</div>';
+  const plan = `<div class="kv"><span>Suggested action</span><span>${esc(b.suggested_action)}</span>
+      <span>Estimated cost</span><span>${b.est_cost != null ? `<b>${money(b.est_cost)}</b>` : `<b>no price yet</b><div class="cite">${esc(costReason(b).join('; ') || 'No matching bid pay item; the engine never guesses a price.')}</div>`}</span>
       <span>Buying path</span><span>${esc(PATHS[b.buying_path] || b.buying_path)}</span>
       <span>Earliest start</span><span>${esc(b.earliest_start || 'not scheduled')}</span>
-      <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>
-    ${(b.contract_needed || (b.findings || []).some(f => f.contract)) ? '<h3>Contractor email draft</h3><div id="email-draft">Loading draft…</div>' : ''}
-    <h3>Decision history</h3>${hist.map(h => `<div class="hist"><b>${esc(h.decision)}</b> by ${esc(h.who)} · ${esc(h.when)} · ${esc(h.source)}${h.edited ? `<div class="cite">edited: ${esc(h.edited)}</div>` : ''}${h.note ? `<div class="cite">note: ${esc(h.note)}</div>` : ''}</div>`).join('') || '<div class="muted">No decisions yet.</div>'}`;
-  $('bar').hidden = false; closeEdit(); $('note').value = ''; setMsg('');
-  if ($('email-draft')) fillDraft(b);
+      <span>Crew</span><span>${esc(b.crew || 'no crew assigned / no crew data')}</span></div>`;
+  const details = det('Reasons and rules', (b.reasons || []).length, reasons) + det('Evidence', (b.evidence || []).length, evidence) +
+    det('NBI vs report ratings', nDiff ? `${nDiff} differ` : (b.report_ratings ? 'match' : 'no report'), ratingsTable(b)) +
+    det('Findings', (b.findings || []).length, findings) + det('Plan details', 5, plan);
+
+  $('detail').innerHTML = summary + draftBlock + repliesBlock + prompt + history + '<div class="hh">Details</div>' + details + '<div style="height:70px"></div>';
+  $('clearSel').onclick = () => select(null);
+  $('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(link); $('copyLink').textContent = 'Link copied'; };
+  $('bApprove').onclick = () => decide('Approve'); $('bEdit').onclick = () => decide('Edit'); $('bReject').onclick = () => decide('Reject');
+  fillXlsx(b);
+  if (contr) { fillDraft(b); fillReplies(b); }
+  closeEdit();
+}
+async function fillXlsx(b) {
+  const a = $('xlsxLink'); if (!a) return;
+  try {
+    const r = await j('/api/review-row/' + encodeURIComponent(b.bdept));
+    if (!r.exists) return;
+    a.className = ''; a.href = '/files/review.xlsx'; a.target = '_blank'; a.title = 'Open review.xlsx and find this Bridge ID';
+    a.textContent = 'Open in Excel sheet: Bridge ID ' + b.bdept + (r.row ? `, row ${r.row}` : ' (not in the sheet: group ' + b.group + ')');
+  } catch { /* keep disabled */ }
+}
+async function fillReplies(b) {
+  const box = $('replies'); if (!box) return;
+  try {
+    const d = await j('/api/replies/' + encodeURIComponent(b.bdept));
+    if (!d.replies.length) { box.innerHTML = 'No replies yet'; return; }
+    box.className = '';
+    box.innerHTML = d.replies.map(r => `<div class="reply ${r.lowest ? 'low' : ''}"><b>${esc(r.firm)}</b> <span class="muted">${esc(r.received || '')}</span>
+      <span class="amt">${typeof r.amount === 'number' ? money(r.amount) : esc(r.amount ?? '')}</span>${r.lowest ? '<span class="badge good">lowest quote</span>' : ''}${r.note ? `<div class="cite">${esc(r.note)}</div>` : ''}</div>`).join('') +
+      '<div class="cite">Lowest quote is highlighted; the engineer confirms it is responsible and eligible before award.</div>';
+  } catch (e) { box.textContent = 'Could not load replies: ' + e.message; }
 }
 
-/* ----- decisions (written by the server through engine/decision_log.py) ----- */
-const setMsg = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; };
+/* ----- decisions (written by the server through engine/decision_log.py; values stay Approve / Edit / Reject) ----- */
+const setMsg = (t, c) => { const m = $('msg'); if (m) { m.textContent = t; m.className = c || ''; } };
 let editing = false;
 function openEdit() {
-  const b = byKey[sel]; editing = true; $('editbox').hidden = false; $('bEdit').textContent = 'Save edit';
+  const b = byKey[sel]; editing = true; $('editbox').hidden = false; $('bEdit').textContent = 'Save changes';
   $('editbox').innerHTML = `<label>Group</label><select id="e_group">${GROUPS.map(g => `<option value="${g}" ${g === b.group ? 'selected' : ''}>${GROUP_META[g].label}</option>`).join('')}</select>
     <label>Suggested action</label><input id="e_suggested_action" value="${esc(b.suggested_action)}">
     <label>Est. cost ($)</label><input id="e_est_cost" type="number" min="0" value="${b.est_cost ?? ''}" placeholder="no price yet">
     <label>Buying path</label><select id="e_buying_path">${Object.keys(PATHS).map(p => `<option value="${p}" ${p === b.buying_path ? 'selected' : ''}>${esc(PATHS[p])}</option>`).join('')}</select>
     <label>Earliest start</label><input id="e_earliest_start" type="date" value="${esc(b.earliest_start || '')}">
-    <label>Crew</label><input id="e_crew" value="${esc(b.crew || '')}"><span></span><button type="button" id="eCancel">Cancel edit</button>`;
+    <label>Crew</label><input id="e_crew" value="${esc(b.crew || '')}"><span></span><button type="button" id="eCancel">Cancel</button>`;
   $('eCancel').onclick = closeEdit;
 }
-function closeEdit() { editing = false; $('editbox').hidden = true; $('editbox').innerHTML = ''; $('bEdit').textContent = 'Edit'; }
+function closeEdit() { editing = false; const e = $('editbox'); if (e) { e.hidden = true; e.innerHTML = ''; } const be = $('bEdit'); if (be) be.textContent = 'Change something first'; }
 function collectEdits() {
   const b = byKey[sel], o = {};
   const v = { group: $('e_group').value, suggested_action: $('e_suggested_action').value.trim(), est_cost: $('e_est_cost').value === '' ? null : Number($('e_est_cost').value),
     buying_path: $('e_buying_path').value, earliest_start: $('e_earliest_start').value || null, crew: $('e_crew').value.trim() || null };
   for (const k in v) if (String(v[k] ?? '') !== String(b[k] ?? '')) o[k] = v[k];
+  const d = collectEmailDraft(); if (d && window._draft0 && (d.subject !== window._draft0.subject || d.body !== window._draft0.body || d.to !== window._draft0.to)) o.email_draft = 'text changed';
   return o;
 }
 async function decide(kind) {
   if (!sel) return;
-  const who = askEngineer(false); if (!who) { setMsg('Enter your name first.', 'err'); return; }
+  const who = askEngineer(false); if (!who) { setMsg('Enter your name first (top right).', 'err'); return; }
   const note = $('note').value.trim();
-  if (kind === 'Reject' && !note) { setMsg('Add a note: why reject?', 'err'); return; }
+  if (kind === 'Reject' && !note) { setMsg('Please give a short reason to dismiss.', 'err'); $('note').focus(); return; }
   let edited = null;
   if (kind === 'Edit') {
     if (!editing) { openEdit(); return; }
-    edited = collectEdits(); if (!Object.keys(edited).length) { setMsg('Change at least one field to save an edit.', 'err'); return; }
+    edited = collectEdits(); if (!Object.keys(edited).length) { setMsg('Change at least one field (or the email text), then save.', 'err'); return; }
   }
   try {
     const row = await j('/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who, bridge: sel, decision: kind, edited, note, email_draft: collectEmailDraft() }) });
-    decisions[sel] = row; await loadHist(); renderList(); renderDetail(); setMsg(`${kind} recorded by ${row.who} at ${row.when}`, 'good');
+    decisions[sel] = row; await loadHist(); renderList(); renderDetail(); setMsg(statusLine(row, byKey[sel]), 'good');
   } catch (e) { setMsg('Error: ' + e.message, 'err'); }
 }
 async function loadHist() { window._hist = (await j('/api/decisions')).rows; }
@@ -151,6 +239,18 @@ function collectEmailDraft() {
   if (!$('em_subject')) return null;
   return { to: $('em_to').value.trim(), subject: $('em_subject').value.trim(), body: $('em_body').value };
 }
+const NF = 'not found';
+const link = (u, t) => u && u !== NF ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : NF;
+function profileHtml(c) {
+  const p = c.profile; if (!p) return '';
+  const hist = (p.massdot_history || []).map(h => `<li>${esc(h.contract)}: rank ${h.rank} of ${h.bidders}, ${money(h.amount)}${h.low_bidder_recommended_award ? ' <b>(low bidder, recommended award)</b>' : ''} <a href="${esc(h.source)}" target="_blank" rel="noopener">source</a></li>`).join('') || `<li>${NF}: no bids in the 3 real bid tabs we have</li>`;
+  return `<details class="prof"><summary>Profile <span class="tag ${p.tag === 'Established' ? 'est' : ''}">${esc(p.tag)}</span></summary><div class="pbody">
+    <div><b>Website:</b> ${link(p.website)} <span class="cite">(${esc(p.website_check)})</span></div>
+    <div><b>MassDOT history</b> <span class="cite">(${esc(p.tag_basis)})</span><ul>${hist}</ul><div class="cite">${esc(p.massdot_history_note)} On the 2023 CMS004 Bridge-Construction list: ${esc(p.on_2023_cms004_bridge_construction_list)} ${link(p.on_2023_cms004_source, 'source')}</div></div>
+    <div><b>Bridge experience:</b> ${esc(p.bridge_experience)} ${p.bridge_experience_source !== NF ? link(p.bridge_experience_source, 'source') : ''}</div>
+    <div><b>Repair types (bearings, diaphragms, scour):</b> ${esc(p.repair_type_experience)}</div>
+    <div><b>MassDOT prequalification:</b> ${link(p.prequalification_url, 'program info')} <span class="cite">(no public per-firm status; request the unofficial list)</span></div></div></details>`;
+}
 const KIND_LABEL = {
   quote_under_10k: 'Under $10k: quote request to one contractor',
   rfq_10k_50k: '$10k to $50k: RFQ for a written quote against the written scope (3 firms)',
@@ -167,10 +267,11 @@ async function fillDraft(b) {
 }
 function renderEmailForm(d) {
   const box = $('email-draft'); if (!box) return;
+  window._draft0 = { to: d.to || '', subject: d.subject || '', body: d.body || '' };
   const selected = new Set(d.selected || []);
   const firms = (contractors || []).map(c => {
     const place = [c.city, c.state].filter(Boolean).join(', ');
-    return `<label class="firm"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}> ${esc(c.name)}${place ? ` <span class="muted">(${esc(place)})</span>` : ''}</label>`;
+    return `<div class="firmrow"><label class="firm"><input type="checkbox" data-name="${esc(c.name)}" ${selected.has(c.name) ? 'checked' : ''}> ${esc(c.name)}${place ? ` <span class="muted">(${esc(place)})</span>` : ''}</label>${profileHtml(c)}</div>`;
   }).join('');
   const note = d.source === 'clerk'
     ? 'Text supplied by the Clerk bot. You can still edit it before approving.'
@@ -230,9 +331,6 @@ async function copyEmail() {
 /* ----- boot ----- */
 $('who').onclick = () => askEngineer(true);
 $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
-$('bApprove').onclick = () => decide('Approve');
-$('bEdit').onclick = () => decide('Edit');
-$('bReject').onclick = () => decide('Reject');
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
@@ -245,5 +343,5 @@ $('bReject').onclick = () => decide('Reject');
   $('mapnote').textContent = d.path;
   BridgeMap.setBridges(bridges); await loadHist(); renderAll(); BridgeMap.fitVisible();
   askEngineer(false);
-  const p = new URLSearchParams(location.search).get('select'); const matches = bridges.filter(x => x.bdept === p || x.structure_number === p); const b = matches.find(x => x.structure_number === p) || matches.find(x => x.contract_needed || (x.findings || []).length) || matches[0]; if (b) select(b.structure_number);
+  const p = new URLSearchParams(location.search).get('select'); const k = bridgeFromHash() || (p && (byKey[p] ? p : (bridges.find(x => x.bdept === p && hasContractor(x)) || bridges.find(x => x.bdept === p) || {}).structure_number)); if (k) select(k);
 })().catch(e => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red;padding:10px">${esc(e.message)}</pre>`); });
