@@ -43,11 +43,15 @@ def _ev_items(text, report_date=""):
     """Turn the native evidence string into evidence items (report file + page; database field) with a plain description."""
     text = text or ""
     items = []
-    m = re.search(r"([^/\s]+\.pdf)\s+p\.(\d+)", text, re.I)
-    if m:
-        d = f" dated {report_date}" if report_date else ""
+    d = f" dated {report_date}" if report_date else ""
+    insp = bool(re.search(r"\binspector\b|grok-inspector|INSPECTOR_BOT", text, re.I))
+    m = re.search(r"([^/\s]+\.(?:pdf|json))\s+p\.(\d+)", text, re.I)
+    page = int(m.group(2)) if m else (int(p.group(1)) if (p := re.search(r"p\.(\d+)", text, re.I)) else None)
+    if insp:
+        items.append({"source": "Inspector", "page": page, "text": f"Inspector report{d}" + (f", page {page}" if page else "")})
+    elif m:
         items.append({"source": m.group(1), "page": int(m.group(2)), "text": f"Inspection report{d}, page {m.group(2)}"})
-    if "DERIVED" in text or not m:
+    if "DERIVED" in text or (not m and not insp):
         fields = re.findall(r"[A-Z][A-Z0-9_]+_\d{3}[A-Z]?(?:=\w+)?", text)
         what = ("database field " + ", ".join(dict.fromkeys(fields))) if fields else "database record"
         if "PUBLIC_storm" in text: items.append({"source": "PUBLIC_storm_events.csv", "page": None, "text": "NOAA storm events record"})

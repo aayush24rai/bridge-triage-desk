@@ -62,7 +62,7 @@ python3 engine/triage_desk/analysis/alerts.py
 
 Act now > Records disagree, please check > Needs a contractor > Plan > No action.
 
-Latest run on the 200 bridges (2026-12-05): Act now 5, Records disagree 7, Needs a contractor 15, Plan 36, No action 137. With the config switch set to `act_now`: Act now 7, Records disagree 5 (the same other groups).
+Latest run on the 200 bridges (2026-12-05): Act now 5, Records disagree 8, Needs a contractor 15, Plan 35, No action 137 (A-13-014 moved from Plan to Records disagree after its 2025 Inspector report was loaded). With the config switch set to `act_now`: Act now 7, Records disagree 5 (the same other groups).
 
 ## A-13-024: one config switch, two answers from Jack
 
@@ -89,6 +89,18 @@ Switching it moves exactly two bridges: A-13-024 and B-16-117 (both Fair in the 
 - **Possible critical.** The inspector's deficiency code is never changed. If narrative text suggests a beam lost support ("loss of bearing", "lost support", "undermined bearing", "section loss at bearing", "beam end not supported"), the bridge gets "Engineer review: possible critical". `analysis/narrative_scan.py` scans the newest report PDFs and writes `data/parsed/narrative_flags_full.csv` (photo captions are included only where they are text in the PDF). Today one bridge hits: A-13-024.
 - **12-month interval.** Required only when the deck, superstructure, substructure, culvert or scour (Item 113) rating is 3 or lower. Otherwise Poor, posted bridges with Severe findings get "Recommend 12-month interval: District Bridge Engineer to decide."
 - **Posted bridges** get a 30-day sign check, plus a re-rating flag when the condition dropped after the last load rating (the data has no load-rating date, so the database ratings stand in for it).
+
+## Inspector bot reports
+
+The engine treats `parse_method=grok-inspector` rows as real inspection reports, with the same trust as public MassDOT reports (newest-report-first, conflict checks, Fair-to-Poor sub-label, flags, evidence). It loads them on every run from the repo path, so a new Inspector file is picked up without a separate ingest step:
+
+- `data/parsed/inspector/*.json`
+- existing `grok-inspector` rows in `data/parsed/reports_full.csv` and `defs_full.csv`
+- `data/parsed/reports.csv` / `defs.csv` only if those files later carry a `parse_method` column
+
+`bots/ingest_inspector.py` (on main) can also upsert into the `*_full` files; the engine does not depend on that step. When both an Inspector row and our own parse cover the same report (same structure number and date), the Inspector row is kept. Evidence uses the source field `Inspector`.
+
+A-13-014's 2025 Inspector report (superstructure 4 vs database 5; overall Poor vs Fair) is the first of these: with the default config switch it is **Records disagree: database pending update**, the same Fair-to-Poor treatment as A-13-024.
 
 ## One decision log
 

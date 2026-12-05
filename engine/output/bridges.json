@@ -228,24 +228,48 @@
     "town": "Ashfield",
     "lat": 42.55475,
     "lon": -72.80761111111111,
-    "group": "plan",
-    "group_label": "Plan",
-    "sub_label": null,
+    "group": "verify",
+    "group_label": "Records disagree: database pending update",
+    "sub_label": "Records disagree: database pending update",
     "reasons": [
-      "Contractor work (frozen or tipped bearings) marked Prioritize. Plan a contract for it.",
+      "The newest inspection report (dated 2025-07-22) rates this bridge Poor, but the database still says Fair. The database looks out of date rather than wrong: confirm the new ratings and update the database record.",
+      "The newest report and the database disagree on a main rating: superstructure is 5 in the database but 4 in the newest report; substructure is 7 in the database but 6 in the newest report.",
+      "The inspector marked this finding ASAP and it is contractor work (steel beam or girder section loss).",
+      "The inspector marked this finding ASAP and it is contractor work (steel beam or girder section loss).",
+      "The inspector marked this finding ASAP and it is contractor work (steel beam or girder section loss).",
+      "Contractor work (abutment, pier or wingwall concrete) marked Prioritize. Plan a contract for it.",
+      "Contractor work (abutment, pier or wingwall concrete) marked Prioritize. Plan a contract for it.",
       "Contractor work (scour or undermining) marked Prioritize. Plan a contract for it.",
       "Contractor work (scour or undermining) marked Prioritize. Plan a contract for it.",
       "Contractor work (steel beam or girder section loss) marked Prioritize. Plan a contract for it.",
-      "Posted bridge: the 30-day check of the posting signs is due."
+      "Contractor work (steel beam or girder section loss) marked Prioritize. Plan a contract for it.",
+      "Contractor work (steel beam or girder section loss) marked Prioritize. Plan a contract for it.",
+      "Contractor work (structural element (channel) treated as contractor work) marked Prioritize. Plan a contract for it.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (debris). Plan the work.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (debris). Plan the work.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (paint failure on steel (crews can spot-paint)). Plan the work.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (railing). Plan the work.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (railing). Plan the work.",
+      "The inspector marked this finding Prioritize; in-house crews can do it (railing). Plan the work.",
+      "Posted bridge: the 30-day check of the posting signs is due.",
+      "Re-rating flag: the condition dropped after the last load rating (superstructure from 5 to 4; substructure from 7 to 6), so check whether the load rating needs to be redone.",
+      "Recommend 12-month interval: District Bridge Engineer to decide."
     ],
     "flags": [
-      "Posted bridge: the 30-day check of the posting signs is due."
+      "Posted bridge: the 30-day check of the posting signs is due.",
+      "Re-rating flag: the condition dropped after the last load rating (superstructure from 5 to 4; substructure from 7 to 6), so check whether the load rating needs to be redone.",
+      "Recommend 12-month interval: District Bridge Engineer to decide."
     ],
     "evidence": [
       {
-        "source": "A-13-014_0FN_Ashfield_routine_2023-07-25.pdf",
+        "source": "Inspector",
         "page": 1,
-        "text": "Inspection report dated 2023-07-25, page 1"
+        "text": "Inspector report dated 2025-07-22, page 1"
+      },
+      {
+        "source": "DERIVED_bridges.csv",
+        "page": null,
+        "text": "NBI database record"
       }
     ],
     "nbi_ratings": {
@@ -258,43 +282,134 @@
     },
     "report_ratings": {
       "deck": 6,
-      "super": 5,
-      "sub": 7,
+      "super": 4,
+      "sub": 6,
       "channel": 5,
       "culvert": "N",
-      "date": "2023-07-25",
-      "source": "A-13-014_0FN_Ashfield_routine_2023-07-25"
+      "date": "2025-07-22",
+      "source": "A-13-014_0FN_Ashfield_2025-07-22_inspector"
     },
-    "records_disagree": false,
-    "contract_needed": false,
+    "records_disagree": true,
+    "contract_needed": true,
     "findings": [
       {
-        "part": "SUPER / Bearings",
-        "desc": "Bearings frozen and tipped; masonry plate corroded",
-        "sev": "Moderate",
+        "part": "DECK / Deck Condition",
+        "desc": "Scattered hairline/map cracking with efflorescence; spalls up to 8in dia with exposed rebar at North Abutment (Bays 3-5); honeycomb in Bay 4.",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "SUPER / Beams/girders",
-        "desc": "Section loss on bottom flanges near bearings",
-        "sev": "Moderate",
+        "part": "DECK / Curbs",
+        "desc": "West Rail Base has scattered scale up to 1ft diameter x 1in deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "DECK / Railing",
+        "desc": "Heavy rust in posts; isolated rust holes in posts and a rail (knife edge remaining); undersized baseplate bolts; anchor bolt nuts up to 25% section loss, isolated 100%.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "SUPER / Girders or Beams",
+        "desc": "Beams 1 and 6 have isolated heavy rust with up to 100% section loss over abutments; section loss to web and bottom flange (Beam 1 both abutments; Beam 6 south abutment, north abutment, midspan); minor out-of-plane bending top of Beam 6 web at North Abutment.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "SUPER / Bearing Devices",
+        "desc": "Heavy rust with up to 3/16in section loss to masonry and sole plates; anchor bolt nuts up to 90% section loss; one backed-off nut (North Abt Bearing 4); one bearing undermined by scale (North Abt Bearing 6).",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "CHANNEL / Scour",
-        "desc": "Undermining at abutment footing",
-        "sev": "Moderate",
+        "part": "SUPER / Paint/Coating",
+        "desc": "Scattered freckled rust with isolated failed paint; remaining paint chalked.",
+        "sev": "Severe",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "SUB / Pedestals",
+        "desc": "Full-height cracks up to 3/16in wide in Beam 4 pedestal at North Abutment.",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
       },
       {
-        "part": "CHANNEL / Channel",
-        "desc": "Bank erosion near abutment",
-        "sev": "Moderate",
+        "part": "SUB / Bridge Seats",
+        "desc": "Heavy debris buildup at all four corners; scattered scale up to 4in high x 2in deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "SUB / Breastwalls",
+        "desc": "Shrinkage and hairline cracks; scale; abrasion/undermining up to 3in deep (South, below Beam 6) and up to 6in deep (North, Bay 1).",
+        "sev": "Minor",
         "urg": "Prioritize",
         "contract": true
+      },
+      {
+        "part": "SUB / Wingwalls",
+        "desc": "Isolated diagonal cracks up to 1/8in wide with efflorescence and some spalls (NW wingwall); scale and hairline crack (SW wingwall).",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Channel Scour",
+        "desc": "Stream favors south side of channel, up to 2ft deeper than north.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Embankment Erosion",
+        "desc": "SE and SW embankments eroded and cut back, up to 10ft high x 6ft deep.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "CHANNEL / Debris",
+        "desc": "Several small downed trees in upstream channel; debris buildup along South Breastwall below Beam 1.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "CHANNEL / Rip-Rap/Slope Protection",
+        "desc": "Rip-rap removed by high flows along SE and SW wingwalls.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": true
+      },
+      {
+        "part": "TRAFFIC SAFETY / Bridge Railing",
+        "desc": "Traffic-safety rating 4; see Item 58.8 for railing rust holes and section loss.",
+        "sev": "Severe",
+        "urg": "ASAP",
+        "contract": true
+      },
+      {
+        "part": "TRAFFIC SAFETY / Approach Guardrail",
+        "desc": "SW corner has no guardrail; all guardrails have minor collision damage.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
+      },
+      {
+        "part": "TRAFFIC SAFETY / Approach Guardrail Ends",
+        "desc": "Terminal ends not swept from traffic; SW has no end treatment; all ends have moderate to heavy collision damage.",
+        "sev": "Minor",
+        "urg": "Prioritize",
+        "contract": false
       }
     ],
     "est_cost": null,

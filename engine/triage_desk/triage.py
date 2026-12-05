@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # engine/ (shar
 from rules import (TODAY, ASSUMPTIONS, JACK, classify_work, price_rule, UNIT_EQ, procurement_path, MAIN_RATINGS, FLOOD_EVENTS,
                    FAIR_TO_POOR_WITH_NEWER_REPORT, SUB_LABEL_DB_PENDING, SEVERE_SEVERITIES, NARRATIVE_PHRASES)
 from paths import raw_dir, parsed_dir, out_dir, decision_log_path
+from inspector import merge_inspector_rows, merge_core_conflicts, core_conflicts, inspector_narrative_hits
 
 GROUPS = ["Act now", "Records disagree, please check", "Needs a contractor", "Plan", "No action"]
 RANK = {g: i for i, g in enumerate(GROUPS)}
@@ -27,6 +28,8 @@ def load():
     rep = pd.read_csv(parsed / "reports_full.csv", dtype=str).fillna("")
     dfs = pd.read_csv(parsed / "defs_full.csv", dtype=str).fillna("")
     cf = pd.read_csv(parsed / "conflicts_full.csv", dtype=str).fillna("")
+    # Inspector bot rows (parse_method=grok-inspector) are real reports: load them every run from the repo path.
+    rep, dfs = merge_inspector_rows(rep, dfs, parsed)
     uc = pd.read_csv(raw / "DERIVED_unit_costs.csv", dtype=str).fillna("")
     crews = pd.read_csv(raw / "SIMULATED_crews_calendar.csv", dtype=str).fillna("")
     wo = pd.read_csv(raw / "SIMULATED_work_orders.csv", dtype=str).fillna("")
@@ -112,6 +115,10 @@ def run(out, only=None):
     st["lat"] = st.BEGIN_LAT.astype(float); st["lon"] = st.BEGIN_LON.astype(float)
     open_wo = wo[wo.STATUS != "Closed"]
     newest = rep[(rep.is_newest_for_bridge == "Y") & (rep.parse_method != "tesseract-ocr")].set_index("structure_number_008")
+    # Rebuild rating / overall conflicts from the merged newest reports (so a new Inspector row is not ignored).
+    if newest.index.has_duplicates:
+        newest = newest[~newest.index.duplicated(keep="last")]
+    cf = merge_core_conflicts(cf, core_conflicts(db, newest))
     hours = wo.assign(h=pd.to_numeric(wo.EST_HOURS)).groupby("WORK_TYPE").h.median()
     approved = {}   # action_id -> latest decision (Excel rows carry the action id inside the "original" JSON)
     for row in log:
@@ -122,13 +129,19 @@ def run(out, only=None):
             else: approved[aid] = row["decision"]
     nfp = parsed_dir() / "narrative_flags_full.csv"
     narr = pd.read_csv(nfp, dtype=str).fillna("") if nfp.exists() else pd.DataFrame(columns=["report_id", "page", "phrase"])
+    extra_n = inspector_narrative_hits(dfs, NARRATIVE_PHRASES)
+    if len(extra_n):
+        narr = pd.concat([narr, extra_n], ignore_index=True)
     bridges, actions = [], []
     for _, b in db.sort_values("STRUCTURE_NUMBER_008").iterrows():
         sn = b.STRUCTURE_NUMBER_008; bid = f"{b.BDEPT}/{sn[6:9]}"
         r = newest.loc[sn] if sn in newest.index else None
         status = b.OPEN_CLOSED_POSTED_041
         src = "newest report" if r is not None else "DB fallback (no report in repo)"
-        ev_r = f"{r.report_file} p.{r.ratings_page or 1}" if r is not None else ""
+        if r is not None and S(r.parse_method) == "grok-inspector":
+            ev_r = f"Inspector {r.report_file} p.{r.ratings_page or 1}"
+        else:
+            ev_r = f"{r.report_file} p.{r.ratings_page or 1}" if r is not None else ""
         rat = {k: (S(r[k]) if r is not None and S(r[k]) else S(b[d])) for k, d in
                [("deck_058", "DECK_COND_058"), ("super_059", "SUPERSTRUCTURE_COND_059"), ("sub_060", "SUBSTRUCTURE_COND_060"), ("channel_061", "CHANNEL_COND_061"), ("culvert_062", "CULVERT_COND_062")]}
         nums = {k: int(v) for k, v in rat.items() if v.isdigit() and k in MAIN_RATINGS}  # B7: deck/super/sub/culvert only
@@ -192,7 +205,7 @@ def run(out, only=None):
             inh = ",".join(open_wo[(open_wo.STRUCTURE_NUMBER_008 == sn) & (open_wo.WORK_TYPE == wt)].WORK_ORDER_ID.tolist()) if (wt and not contr) else ""
             actions.append(dict(action_id=aid, bridge=bid, structure_number_008=sn, town=b.TOWN, level="finding", group=g, reason=why,
                                 finding=f"{d.component} / {d.element}: {d.description}", qty=d.qty, severity=d.severity, urgency=d.urgency,
-                                needs_contractor="Y" if contr else "N", contractor_basis=basis, evidence=f"{d.report_file} p.{d.page} (def {d.def_id})",
+                                needs_contractor="Y" if contr else "N", contractor_basis=basis, evidence=("Inspector " if S(getattr(d, "source_folder", "")) == "INSPECTOR_BOT" or S(r.parse_method) == "grok-inspector" else "") + f"{d.report_file} p.{d.page} (def {d.def_id})",
                                 **p, procurement_path=procurement_path(p["est_cost"]) if contr else "crew work (no procurement)",
                                 assigned_crew=crew, earliest_start=start, schedule_reason=sreason, crew_work_type=wt,
                                 est_hours=float(hours.get(wt, 8.0)) if wt else "", who_acts=who, in_hand_wo=inh, decision=approved.get(aid, "")))

@@ -21,8 +21,10 @@ db = pd.read_csv(REPO / "DERIVED_bridges.csv", dtype=str).fillna("")
 el = pd.read_csv(REPO / "DERIVED_elements.csv", dtype=str).fillna("")
 wo = pd.read_csv(REPO / "SIMULATED_work_orders.csv", dtype=str).fillna("")
 crews = pd.read_csv(REPO / "SIMULATED_crews_calendar.csv", dtype=str).fillna("")
+from inspector import merge_inspector_rows
 rep = pd.read_csv(PARSED / "reports_full.csv", dtype=str).fillna("")
 dfs = pd.read_csv(PARSED / "defs_full.csv", dtype=str).fillna("")
+rep, dfs = merge_inspector_rows(rep, dfs, PARSED)
 db["BDEPT"] = db.STRUCTURE_NUMBER_008.str[0] + "-" + db.STRUCTURE_NUMBER_008.str[1:3] + "-" + db.STRUCTURE_NUMBER_008.str[3:6]
 
 def db_date(mmyy):
@@ -39,8 +41,10 @@ def ym(d): return d.strftime("%Y-%m") if d else ""
 # digital (non-OCR) reports are trusted for comparisons; OCR rows only count as "report exists but not machine-readable"
 rep["digital"] = rep.parse_method != "tesseract-ocr"
 dig = rep[rep.digital & (rep.in_200_bridge_set == "Y") & (rep.report_date != "")].copy()
-dig = dig.sort_values(["structure_number_008", "report_date", "source_folder"])
-newest = dig.groupby("structure_number_008").tail(1).set_index("structure_number_008")
+dig = dig.copy()
+dig["_trust"] = dig.parse_method.map(lambda x: {"grok-inspector": 3, "pdftotext-layout": 2, "pdftotext-bbox": 2, "tesseract-ocr": 0}.get(str(x), 1))
+dig = dig.sort_values(["structure_number_008", "report_date", "_trust"])
+newest = dig.groupby("structure_number_008").tail(1).drop(columns=["_trust"], errors="ignore").set_index("structure_number_008")
 prior = dig.groupby("structure_number_008").apply(lambda g: g.iloc[-2] if len(g) > 1 else None, include_groups=False).dropna()
 ocr_only = set(rep[(~rep.digital)].br_dept_no) - set(dig.br_dept_no)
 

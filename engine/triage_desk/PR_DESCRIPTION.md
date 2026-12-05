@@ -1,3 +1,20 @@
+## Follow-up: treat Inspector bot reports as real inspection reports
+
+PR #4 is still open (not merged) with the earlier engine follow-up. This change sits on top of that work.
+
+The Inspector bot writes JSON under `data/parsed/inspector/` and `bots/ingest_inspector.py` upserts those rows into `data/parsed/reports_full.csv` and `defs_full.csv` with `parse_method=grok-inspector`. The engine previously ignored a newer Inspector report when our `*_full` snapshot or `conflicts_full.csv` was stale (A-13-014's 2025 report: superstructure 4 vs database 5).
+
+`engine/triage_desk/inspector.py` now loads those rows on every run from the repo path (`data/parsed/inspector/*.json`, existing grok-inspector rows in the `*_full` tables, and `reports.csv`/`defs.csv` if they later gain a `parse_method` column), maps them to our schema, and treats them with the same trust as public MassDOT reports: newest-report-first, conflict checks, the Fair-to-Poor sub-label, flags, and evidence. The evidence `source` field for these rows is `Inspector`. When both an Inspector row and our own parse describe the same report (same structure number and date), the Inspector row is kept.
+
+A-13-014 moves from Plan to **Records disagree: database pending update** (default switch). It is the only bridge whose group changed. Flags match the same logic as A-13-024: 30-day posting-sign check, re-rating (superstructure 5→4 and substructure 7→6), and "Recommend 12-month interval: District Bridge Engineer to decide." Evidence `source` is `Inspector`.
+
+Group counts, 200 bridges: Act now 5, Records disagree 8, Needs a contractor 15, Plan 35, No action 137 (immediately before this change: 5 / 7 / 15 / 36 / 137).
+
+Inspector rows used: 1 report and 17 findings from `data/parsed/inspector/upper-clesson-brook-2025.json` (also present as a `grok-inspector` row in `reports_full.csv` after ingest on main). `reports_full.csv` is 110 rows (was 109); `defs_full.csv` is 450 (was 433).
+
+The four test bridges are unchanged and still PASS. Determinism sha256 `1a5b5e34b6465f9b1dd189fde4f638c9de5b0e4a0f83bb6fe4c4b18f0a6c5d32`, IDENTICAL=True.
+
+
 ## Follow-up to PR #3 (Jack's latest rules, one decision log, plain-language reasons)
 
 PR #3 is merged. This follow-up changes `engine/triage_desk/` and the adapter outputs only.
