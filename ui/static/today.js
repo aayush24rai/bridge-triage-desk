@@ -108,6 +108,10 @@
       return (a.bdept || '').localeCompare(c.bdept || '');
     });
     const hazIds = new Set(hazards.map(b => b.structure_number));
+    const stOf = b => (typeof nbiStatus === 'function') ? nbiStatus(b) : b._status;
+    const closed = hazards.filter(b => stOf(b) === 'K');
+    const openHaz = hazards.filter(b => stOf(b) !== 'K');
+    const hazDecided = bridges.filter(b => isHaz(b) && decided(decisions, b.structure_number)).length;
 
     const act = bridges.filter(b => b.group === 'act' && !decided(decisions, b.structure_number) && !hazIds.has(b.structure_number));
     const sev = b => {
@@ -169,19 +173,25 @@
     }
     done.sort((a, c) => String(c.decision.when || '').localeCompare(String(a.decision.when || '')));
 
-    return { hazards, act, verify, replyItems, pending, done, repliesReady, inboxReady };
+    return { hazards, openHaz, closed, hazDecided, act, verify, replyItems, pending, done, repliesReady, inboxReady };
   }
 
   function summaryText(w) {
+    // Same sets as the sections below and the header chip (isSafetyHazard), so the numbers add up.
     const nHaz = w.hazards.length, nAct = w.act.length, nVer = w.verify.length;
     const nRep = w.replyItems.length, nPend = w.pending.length;
     const decisionBits = [];
-    if (nHaz) decisionBits.push(plural(nHaz, 'safety hazard', 'safety hazards'));
-    if (nAct) decisionBits.push(plural(nAct, 'Act now bridge', 'Act now bridges'));
+    if (nHaz) {
+      let h = plural(nHaz, 'safety hazard', 'safety hazards');
+      if (w.closed.length) h += ` (${w.openHaz.length} open, ${w.closed.length} already closed)`;
+      decisionBits.push(h);
+    }
+    if (nAct) decisionBits.push(plural(nAct, nHaz ? 'other Act now bridge' : 'Act now bridge', nHaz ? 'other Act now bridges' : 'Act now bridges'));
     if (nVer) decisionBits.push(plural(nVer, 'record to verify', 'records to verify'));
     if (decisionBits.length) {
       const verb = (nHaz + nAct + nVer) === 1 ? 'needs' : 'need';
-      return joinAnd(decisionBits) + ' ' + verb + ' a decision today.';
+      const dec = w.hazDecided ? ` ${plural(w.hazDecided, 'hazard is', 'hazards are')} already decided.` : '';
+      return joinAnd(decisionBits) + ' ' + verb + ' a decision today.' + dec;
     }
     const other = [];
     if (nRep) other.push(plural(nRep, 'new contractor reply', 'new contractor replies'));
@@ -222,12 +232,12 @@
     if (w.verify.length) jumps.push({ filter: 'review', label: 'Records disagree', n: w.verify.length, cls: '' });
     if (w.replyItems.length) jumps.push({ filter: 'review', label: 'New contractor replies', n: w.replyItems.length, cls: '' });
     if (w.pending.length) jumps.push({ filter: 'review', label: 'Waiting on the Inspector', n: w.pending.length, cls: '' });
-    const top = w.hazards.slice(0, 3).map(b => ({ sn: b.structure_number, b, action: 'Open' }));
+    const top = w.hazards.slice(0, 3).map(b => ({ sn: b.structure_number, b, action: 'View' }));
     const jumpHtml = jumps.length ? `<div class="today-jumps">${jumps.map(j =>
       `<button type="button" class="today-jump ${j.cls}" data-filter="${esc(j.filter)}">${esc(j.label)} <b>${j.n}</b></button>`
     ).join('')}</div>` : '';
     const topHtml = top.length ? `<ul class="today-top">${top.map(it => itemBtn(it.sn,
-      `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'Open')).join('')}</ul>` : '';
+      `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'View')).join('')}</ul>` : '';
     const more = caught ? '' : `<button type="button" class="today-more" data-filter="review">See full list</button>`;
     return `<div class="today-box today-compact">
       <h3 class="today-title">Do now</h3>
@@ -240,7 +250,8 @@
     if (compact) return compactHtml(w);
     const caught = !w.hazards.length && !w.act.length && !w.verify.length && !w.replyItems.length && !w.pending.length && w.repliesReady && w.inboxReady;
     const sumCls = caught ? 'today-sum today-ok' : 'today-sum';
-    const hazItems = w.hazards.slice(0, CAP).map(b => ({ sn: b.structure_number, b }));
+    const hazItems = w.openHaz.slice(0, CAP).map(b => ({ sn: b.structure_number, b }));
+    const closedItems = w.closed.slice(0, CAP).map(b => ({ sn: b.structure_number, b }));
     const actItems = w.act.slice(0, CAP).map(b => ({ sn: b.structure_number, b }));
     const verItems = w.verify.slice(0, CAP).map(b => ({ sn: b.structure_number, b }));
     const repItems = w.replyItems.slice(0, CAP).map(it => ({ sn: it.bridge.structure_number, ...it }));
@@ -250,8 +261,10 @@
       return { sn: b ? b.structure_number : '', entry: e, b };
     });
 
-    const hazHtml = section('Safety hazards', 'today-haz', hazItems, w.hazards.length, 'Open',
-      it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'safety');
+    const hazHtml = section('Safety hazards', 'today-haz', hazItems, w.openHaz.length, 'View',
+      it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'safety')
+      + section('Closed: confirm closure', 'today-closed', closedItems, w.closed.length, 'View',
+      it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b).replace(/(^| · )Closed(?= · |$)/, '$1').replace(/^ · | · $/g, ''))}`, 'safety');
     const actHtml = section('Act now', 'today-actsec', actItems, w.act.length, 'Review & decide',
       it => `<b>${esc(it.b.bdept)}</b> ${esc(it.b.town)}: ${esc(shortReason(it.b))}`, 'act');
     const verHtml = section('Records disagree', 'today-ver', verItems, w.verify.length, 'Check records',
@@ -287,7 +300,7 @@
           const st = (e.state === 'processing' || e.state === 'sent_to_inspector')
             ? 'Inspector is reading…'
             : 'Waiting on the Inspector';
-          const action = it.sn ? 'Open' : '';
+          const action = it.sn ? 'View' : '';
           const dis = it.sn ? '' : 'disabled';
           return itemBtn(it.sn, `<b>${esc(label)}</b>${esc(town)}: ${esc(st)}`, action, dis);
         }).join('')}</ul>
@@ -303,7 +316,7 @@
           const who = it.decision.who ? ' · ' + it.decision.who : '';
           return itemBtn(it.bridge.structure_number,
             `<b>${esc(it.bridge.bdept)}</b> ${esc(it.bridge.town)}: ${esc(it.decision.decision)}${esc(who)}`,
-            'Open');
+            'View');
         }).join('')}</ul>
       </details>`;
     }
