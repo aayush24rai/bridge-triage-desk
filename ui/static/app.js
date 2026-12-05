@@ -208,7 +208,7 @@ const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json(
 const money = v => v == null ? null : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const rat = v => v == null ? '–' : v;
 const ENGINEER_KEY = 'triage.engineer';
-const ENGINEER_DEFAULT = 'Demo Engineer';
+const ENGINEER_DEFAULT = 'Demo engineer';
 function readStore(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -220,19 +220,19 @@ function writeStore(key, val) {
 }
 function engineer() {
   const n = (readStore(ENGINEER_KEY) || '').trim();
-  return n || ENGINEER_DEFAULT;
+  return (n && !/^test$/i.test(n)) ? n : ENGINEER_DEFAULT;
 }
 function paintEngineer() {
   const el = $('who');
   if (el) el.textContent = 'Engineer: ' + engineer();
 }
 function askEngineer(force) {
-  // Never prompt on boot. The name is "Demo Engineer" until someone clicks to change it.
+  // Never prompt on boot. The name is "Demo engineer" until someone clicks to change it.
   // Never leave the button or the log unset.
   if (force) {
     const typed = prompt('Engineer name (goes in the decision log "who" column):', engineer());
     if (typed !== null && typed.trim()) writeStore(ENGINEER_KEY, typed.trim());
-  } else if (!(readStore(ENGINEER_KEY) || '').trim()) {
+  } else if (!(readStore(ENGINEER_KEY) || '').trim() || /^test$/i.test((readStore(ENGINEER_KEY) || '').trim())) {
     writeStore(ENGINEER_KEY, ENGINEER_DEFAULT);
   }
   paintEngineer();
@@ -502,7 +502,12 @@ const pathShort = p => {
 };
 function costReason(b) { return (b.reasons || []).filter(r => /price|cost|pay item/i.test(r)); }
 const det = (title, count, inner) => `<details class="sec"><summary>${title} <span class="cnt">${count}</span></summary><div class="secbody">${inner}</div></details>`;
+const isInspectorSource = src => /(^inspector$|_inspector$|INSPECTOR_BOT|parsed\/inspector|grok-inspector)/i.test(String(src || '').trim());
+const inspectorTag = src => isInspectorSource(src) ? ' <span class="by-inspector" title="This evidence was read from the uploaded report by the Inspector bot">Read by Inspector (Grok Bot)</span>' : '';
 function sourceLink(source, page) {
+  return sourceLinkBase(source, page) + inspectorTag(source);
+}
+function sourceLinkBase(source, page) {
   const m = String(source || '').match(/([A-Za-z0-9][A-Za-z0-9._-]*\.pdf)/i);
   const pageBit = page != null && page !== '' ? ' · p.' + page : (m ? '' : '');
   if (!m) return esc(source || '') + (page != null && page !== '' ? ' · p.' + esc(page) : '');
@@ -1370,7 +1375,8 @@ $('search').oninput = e => { q = e.target.value; renderList(); updateCtx(); };
 (async () => {
   BridgeMap.init('map', { onSelect: sn => select(sn, true) });
   cfg = await j('/api/config');
-  $('modepill').textContent = 'bot: ' + cfg.mode + (cfg.mode === 'mock' ? ' (demo)' : '');
+  $('modepill').textContent = 'chat: preview';
+  $('modepill').title = 'The chat bubble is a demo preview. The Inspector, Clerk and Contractor bots are live.';
   contractors = (await j('/api/contractors').catch(() => ({ contractors: [] }))).contractors || [];
   await reloadBridges();
   askEngineer(false);
