@@ -10,6 +10,16 @@ Inspection reports pile up faster than MassDOT engineers can act on them. The Tr
 report, sorts every bridge by what it needs next, drafts the paperwork, and puts it in front of an
 engineer, who approves, edits or rejects. Nothing is sent or changed without a person signing off.
 
+
+**Grok reads. Rules sort. Engineers decide.**
+
+**Try it in 3 minutes** at https://bridges.sunandbean.com
+1. Open **A-13-024** (Ashfield): the database says fair, its 2025 inspection says poor. Click the report link to see the page.
+2. Read the Clerk bot's draft letter to the town, then click **Approve** and open the **Decision log**.
+3. Ask the Grok Bot chat "How much will it cost?" (instant), or a question the record can't answer (Grok Bot, up to 2 minutes).
+4. Upload a report with **Add inspection report**: the Inspector Grok Bot reads it and the desk re-sorts on its own.
+
+
 ## The pitch
 
 MassDOT's inspection reports pile up faster than engineers can act on them, and the state database lags
